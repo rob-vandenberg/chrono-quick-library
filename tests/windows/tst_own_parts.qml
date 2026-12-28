@@ -41,6 +41,8 @@ TestCase {
     }
     property CSettingsWindow settings: null
     CSwitch { id: toggle; y: 200 }
+    property int setting: 5
+    CNumberField { id: number; y: 280; from: 1; to: 100; value: test.setting; onValueModified: test.setting = value }
     CButton { id: named; y: 240; text: "&Go && stay" }
     CAboutBox { id: about }
     function init() {
@@ -88,6 +90,18 @@ TestCase {
         toggle.checked = true
         tryVerify(() => knob.x > track.width * 0.4)
         compare(track.color, toggle.colours.sliderFill)
+    }
+    // After a number is typed and Enter, the field still follows its setting.
+    function test_aNumberFieldGoesOnFollowingItsSetting() {
+        number.contentItem.forceActiveFocus()
+        keyClick(Qt.Key_A, Qt.ControlModifier)
+        keyClick(Qt.Key_6)
+        keyClick(Qt.Key_0)
+        keyClick(Qt.Key_Return)
+        compare(test.setting, 60)
+        test.setting = 7
+        compare(number.value, 7)
+        compare(number.contentItem.text, "7")
     }
     // The "&" names a letter and is never drawn; two of them, which Qt itself reads, draw one.
     function test_theAmpersandIsNotDrawn() {

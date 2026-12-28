@@ -19,9 +19,10 @@ import QtQuick.Layouts
 import QtQuick.Templates as T
 
 // --- Version ------------------------------------------------------------
-// CNumberField.qml 0.0.2
+// CNumberField.qml 0.0.5
 
 // --- Version history ----------------------------------------------------
+// v0.0.5: After Enter it still follows the value it was given
 // v0.0.2: Initial release
 
 // A field for a number, with an arrow for more and one for less.
@@ -83,7 +84,11 @@ T.SpinBox {
         const number = valueFromText(contentItem.text, locale)
         if (number === value)
             return
-        value = number
+        // As one step of its own: "value = number" would end what it follows, such as the setting it shows.
+        const step = stepSize
+        stepSize = from <= to ? number - value : value - number
+        increase()
+        stepSize = step
         valueModified()
     }
     component Step: Rectangle {

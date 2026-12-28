@@ -1,10 +1,11 @@
 cmake_minimum_required(VERSION 3.21)
-project(chrono-quick-library VERSION 0.0.4 LANGUAGES CXX)
+project(chrono-quick-library VERSION 0.0.5 LANGUAGES CXX)
 
 # --- Version ------------------------------------------------------------
-# CMakeLists.txt 0.0.4
+# CMakeLists.txt 0.0.5
 
 # --- Version history ----------------------------------------------------
+# v0.0.5: A number field that keeps following its setting
 # v0.0.4: What Chrono Vault needs
 # v0.0.3: The UI Theme Editor
 # v0.0.2: The library: target chrono_quick, QML module Chrono.Quick

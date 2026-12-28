@@ -6,6 +6,11 @@ Append-only: one entry per finished task.
 
 The project folder prepared: rules, settings, delivery scripts, license, requirements and documents.
 
+## 0.0.5 (28 December 2026)
+
+A number field goes on following the setting it shows after a number was typed and Enter pressed. What it taught: a property set from a
+script inside a control ends what it was given in QML; the control's own step function does not.
+
 ## 0.0.4 (28 December 2026)
 
 What Chrono Vault 2.0 needed, found by converting it: buttons a program makes itself in a dialog, a restart taken back when the user
