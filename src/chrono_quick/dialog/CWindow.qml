@@ -17,9 +17,10 @@
 import QtQuick
 
 // --- Version ------------------------------------------------------------
-// CWindow.qml 0.0.2
+// CWindow.qml 0.0.3
 
 // --- Version history ----------------------------------------------------
+// v0.0.3: A place to open at the first time
 // v0.0.2: Initial release
 
 // The main window of a program. It keeps its size, its place and whether it was maximized; its size does not follow the UI scaling.
@@ -28,6 +29,8 @@ Window {
     // The name its size and place are kept under.
     property string placeKey: "main-window"
     property size firstSize: Qt.size(1000, 700)
+    // Where it opens the first time; without it, in the middle of the screen.
+    property alias firstPlace: place.firstPlace
     color: CStyle.colours.windowBackground
     visible: false
     CWindowPlace {

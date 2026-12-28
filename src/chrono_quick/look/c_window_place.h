@@ -27,9 +27,10 @@
 #include <QtQml/qqmlregistration.h>
 
 // --- Version ------------------------------------------------------------
-// c_window_place.h 0.0.2
+// c_window_place.h 0.0.3
 
 // --- Version history ----------------------------------------------------
+// v0.0.3: A place to open at the first time
 // v0.0.2: Initial release
 
 namespace chrono_quick {
@@ -47,6 +48,8 @@ class CWindowPlace : public QObject, public QQmlParserStatus
     Q_PROPERTY(QString key MEMBER m_key)
     // At 100%.
     Q_PROPERTY(QSizeF first MEMBER m_first NOTIFY firstChanged)
+    // Where it opens as long as no place is kept, on a screen; without it, centred.
+    Q_PROPERTY(QPointF firstPlace MEMBER m_firstPlace)
     // Whether its size follows the UI scaling: every window but the main window.
     Q_PROPERTY(bool scales MEMBER m_scales)
     // Opens centred every time, in its first size.
@@ -90,6 +93,7 @@ private:
     QPointer<QWindow> m_window;
     QString m_key;
     QSizeF m_first;
+    QPointF m_firstPlace{qQNaN(), qQNaN()};
     QSizeF m_own; // at 100%; the size the user gave it
     QSize m_given; // what it was last told to be
     QPoint m_place;

@@ -37,9 +37,10 @@
 #include <algorithm>
 
 // --- Version ------------------------------------------------------------
-// c_program.cpp 0.0.2
+// c_program.cpp 0.0.3
 
 // --- Version history ----------------------------------------------------
+// v0.0.3: After a factory reset no window writes its place
 // v0.0.2: Initial release
 
 namespace chrono_quick {
@@ -374,6 +375,7 @@ void CProgram::factoryReset()
         m_facts.settings->clear();
         m_facts.settings->sync();
         QFile::remove(besideSettings(m_facts.settings));
+        setSettingsDeleted();
     }
     emit settingsDeleted();
     emit restartRequested();

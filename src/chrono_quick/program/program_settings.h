@@ -17,9 +17,10 @@
 #pragma once
 
 // --- Version ------------------------------------------------------------
-// program_settings.h 0.0.2
+// program_settings.h 0.0.3
 
 // --- Version history ----------------------------------------------------
+// v0.0.3: After a factory reset no window writes its place
 // v0.0.2: Initial release
 
 class QSettings;
@@ -30,5 +31,8 @@ namespace chrono_quick {
 // before its first window and keeps it alive; without one nothing is kept.
 void setProgramSettings(QSettings* settings);
 QSettings* programSettings();
+// After a factory reset no window keeps its place: the windows that close then would bring them back.
+void setSettingsDeleted();
+bool areSettingsDeleted();
 
 } // namespace chrono_quick

@@ -6,6 +6,13 @@ Append-only: one entry per finished task.
 
 The project folder prepared: rules, settings, delivery scripts, license, requirements and documents.
 
+## 0.0.3 (28 December 2026)
+
+The UI Theme Editor on this library, one on one with the editor made with Qt Widgets: the same files, the sample windows with the new
+controls, every color role on screen. Three rounds of review. What they taught: a window declared inside another belongs to it, closes with
+it and stays in front of it, so a window that must stand on its own says `transientParent: null`; one window that refuses to close stops
+the end of the whole program; and a factory reset must also keep the closing windows from writing their places back.
+
 ## 0.0.2 (28 December 2026)
 
 The library itself: the controls, dialog boxes, the windows for files and folders, the window with sections, Preferences, Keyboard

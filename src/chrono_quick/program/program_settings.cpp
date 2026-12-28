@@ -17,9 +17,10 @@
 #include "chrono_quick/program/program_settings.h"
 
 // --- Version ------------------------------------------------------------
-// program_settings.cpp 0.0.2
+// program_settings.cpp 0.0.3
 
 // --- Version history ----------------------------------------------------
+// v0.0.3: After a factory reset no window writes its place
 // v0.0.2: Initial release
 
 namespace chrono_quick {
@@ -31,17 +32,29 @@ QSettings*& inUse()
     static QSettings* settings = nullptr;
     return settings;
 }
+bool isDeleted = false;
 
 } // namespace
 
 void setProgramSettings(QSettings* settings)
 {
     inUse() = settings;
+    isDeleted = false;
 }
 
 QSettings* programSettings()
 {
     return inUse();
+}
+
+void setSettingsDeleted()
+{
+    isDeleted = true;
+}
+
+bool areSettingsDeleted()
+{
+    return isDeleted;
 }
 
 } // namespace chrono_quick

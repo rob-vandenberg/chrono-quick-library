@@ -18,9 +18,10 @@ import QtQuick
 import QtQuick.Layouts
 
 // --- Version ------------------------------------------------------------
-// CDialog.qml 0.0.2
+// CDialog.qml 0.0.3
 
 // --- Version history ----------------------------------------------------
+// v0.0.3: A place to open at the first time
 // v0.0.2: Initial release
 
 // What dialog boxes and dialog windows share: the colours, the edge, the buttons, the keys, and our own blocking.
@@ -49,6 +50,7 @@ Window {
     readonly property real wantedHeight: layout.implicitHeight + 2 * edge
     property alias placeKey: place.key
     property alias firstSize: place.first
+    property alias firstPlace: place.firstPlace
     property alias isForgetting: place.forgets
     readonly property alias place: place
 

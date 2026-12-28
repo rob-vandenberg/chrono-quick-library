@@ -4,7 +4,8 @@ The windows and controls that Chrono programs share, made with Qt Quick, for com
 later, nothing of Qt Widgets. The version is in `CMakeLists.txt`.
 
 Every part has its page in `docs/`; the [class overview](docs/class-hierarchy.md) names them all. `example/` shows every
-control and window: `build/example/chrono_quick_example`.
+control and window: `build/example/chrono_quick_example`. The [UI Theme Editor](docs/ui-theme-editor.md) makes the colors:
+`build/ui-theme-editor/chrono-ui-theme-editor`.
 
 ## Using it in a program
 

@@ -30,9 +30,10 @@
 #include <QDBusConnectionInterface>
 
 // --- Version ------------------------------------------------------------
-// c_window_place.cpp 0.0.2
+// c_window_place.cpp 0.0.3
 
 // --- Version history ----------------------------------------------------
+// v0.0.3: A place to open at the first time
 // v0.0.2: Initial release
 
 #endif
@@ -187,8 +188,11 @@ void CWindowPlace::restore()
     }
     fit();
     const QRect kept = m_hasPlace ? wholeOnScreen(QRect(m_place, m_window->size())) : QRect();
+    const QRect asked = m_hasPlace || qIsNaN(m_firstPlace.x()) ? QRect() : wholeOnScreen(QRect(m_firstPlace.toPoint(), m_window->size()));
     if (kept.isValid())
         m_window->setPosition(kept.topLeft());
+    else if (asked.isValid())
+        m_window->setPosition(asked.topLeft());
     else
         centre();
     if (settings != nullptr && settings->value(m_key + QStringLiteral("-maximized")).toBool())
@@ -277,7 +281,7 @@ void CWindowPlace::keep()
         m_place = m_window->position();
         m_hasPlace = true;
     }
-    QSettings* settings = m_key.isEmpty() ? nullptr : programSettings();
+    QSettings* settings = m_key.isEmpty() || areSettingsDeleted() ? nullptr : programSettings();
     if (settings == nullptr)
         return;
     settings->setValue(m_key + QStringLiteral("-maximized"), isMaximized);

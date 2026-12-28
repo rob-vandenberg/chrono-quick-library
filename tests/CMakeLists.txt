@@ -1,7 +1,8 @@
 # --- Version ------------------------------------------------------------
-# CMakeLists.txt 0.0.2
+# CMakeLists.txt 0.0.3
 
 # --- Version history ----------------------------------------------------
+# v0.0.3: The test of the UI Theme Editor
 # v0.0.2: Initial release
 
 find_package(Qt6 6.10 REQUIRED COMPONENTS Test QuickTest)
@@ -27,6 +28,8 @@ chrono_quick_test(test_update_check)
 chrono_quick_test(test_program_restart)
 chrono_quick_test(test_colours_in_code)
 chrono_quick_test(test_translations)
+chrono_quick_test(test_ui_theme_editor)
+target_link_libraries(test_ui_theme_editor PRIVATE chrono_ui_theme_editor_parts chrono_ui_theme_editor_partsplugin)
 target_compile_definitions(test_colour_table PRIVATE TEST_FOLDER="${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_definitions(test_ui_theme_file PRIVATE TEST_FOLDER="${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_definitions(test_colours_in_code PRIVATE SOURCE_FOLDER="${PROJECT_SOURCE_DIR}")
@@ -45,3 +48,5 @@ endforeach()
 
 add_test(NAME test_no_widgets COMMAND "${CMAKE_COMMAND}" "-DSOURCES=${PROJECT_SOURCE_DIR}/src"
     "-DPROGRAM=$<TARGET_FILE:chrono_quick_example>" -P "${PROJECT_SOURCE_DIR}/cmake/check_no_widgets.cmake")
+add_test(NAME test_no_widgets_in_the_editor COMMAND "${CMAKE_COMMAND}" "-DSOURCES=${PROJECT_SOURCE_DIR}/ui-theme-editor"
+    "-DPROGRAM=$<TARGET_FILE:chrono-ui-theme-editor>" -P "${PROJECT_SOURCE_DIR}/cmake/check_no_widgets.cmake")

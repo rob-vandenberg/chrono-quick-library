@@ -1,10 +1,11 @@
 cmake_minimum_required(VERSION 3.21)
-project(chrono-quick-library VERSION 0.0.2 LANGUAGES CXX)
+project(chrono-quick-library VERSION 0.0.3 LANGUAGES CXX)
 
 # --- Version ------------------------------------------------------------
-# CMakeLists.txt 0.0.2
+# CMakeLists.txt 0.0.3
 
 # --- Version history ----------------------------------------------------
+# v0.0.3: The UI Theme Editor
 # v0.0.2: The library: target chrono_quick, QML module Chrono.Quick
 # v0.0.1: Initial release: the project's name and version, no code yet
 
@@ -304,5 +305,6 @@ add_custom_target(chrono_quick_no_widgets ALL
 if(PROJECT_IS_TOP_LEVEL)
     enable_testing()
     add_subdirectory(example)
+    add_subdirectory(ui-theme-editor)
     add_subdirectory(tests)
 endif()

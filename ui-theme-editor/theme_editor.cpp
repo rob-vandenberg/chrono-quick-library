@@ -1,0 +1,649 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+//
+// The Chrono Quick library, shared by every Chrono program.
+// Copyright (C) 2026 Rob Vandenberg <RobVandenberg64@gmail.com>
+//
+// This program is free software: you can redistribute it and/or modify it
+// under the terms of the GNU Affero General Public License version 3 as
+// published by the Free Software Foundation.
+//
+// This program is distributed in the hope that it will be useful, but
+// WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU Affero
+// General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+#include "theme_editor.h"
+
+#include "application_theme.h"
+#include "colour_names.h"
+#include "element_roles.h"
+#include "hsv_table_file.h"
+#include "role_layout.h"
+
+#include "chrono_quick/look/ui_theme_entries.h"
+#include "chrono_quick/look/ui_theme_file.h"
+
+#include <QCoreApplication>
+#include <QDir>
+#include <QFileInfo>
+#include <QQmlEngine>
+#include <QUndoCommand>
+
+#include <algorithm>
+#include <functional>
+
+// --- Version ------------------------------------------------------------
+// theme_editor.cpp 0.0.3
+
+// --- Version history ----------------------------------------------------
+// v0.0.3: Initial release
+
+using chrono_quick::BaseColour;
+using chrono_quick::ColourRole;
+
+namespace {
+
+ThemeEditor* theEditor = nullptr;
+constexpr int undoSteps = 10;
+
+// One step of Undo: the theme before and after a change. The change is made already when the step is kept.
+class ThemeStep : public QUndoCommand
+{
+public:
+    ThemeStep(EditedTheme before, EditedTheme after, std::function<void(const EditedTheme&)> put)
+        : m_before(std::move(before)), m_after(std::move(after)), m_put(std::move(put)) {}
+    void undo() override { m_put(m_before); }
+    void redo() override
+    {
+        if (std::exchange(m_isFirst, false))
+            return;
+        m_put(m_after);
+    }
+
+private:
+    EditedTheme m_before;
+    EditedTheme m_after;
+    std::function<void(const EditedTheme&)> m_put;
+    bool m_isFirst = true;
+};
+
+QString keyOf(BaseColour base) { return QStringLiteral("base/") + QString(chrono_quick::baseColourKey(base)); }
+QString keyOf(ColourRole role) { return QStringLiteral("role/") + QString(chrono_quick::colourRoleKey(role)); }
+
+std::optional<BaseColour> baseIn(const QString& key)
+{
+    return key.startsWith(QLatin1String("base/")) ? chrono_quick::baseColourFromKey(key.sliced(5)) : std::nullopt;
+}
+
+std::optional<ColourRole> roleIn(const QString& key)
+{
+    if (!key.startsWith(QLatin1String("role/")))
+        return {};
+    const QList<ColourRole> roles = chrono_quick::rolesNamed(key.sliced(5));
+    return roles.isEmpty() ? std::nullopt : std::optional(roles.constFirst());
+}
+
+// {application, name}; empty for another key.
+std::pair<QString, QString> applicationIn(const QString& key)
+{
+    if (!key.startsWith(QLatin1String("application/")))
+        return {};
+    return {key.section(QLatin1Char('/'), 1, 1), key.section(QLatin1Char('/'), 2)};
+}
+
+QStringList keysOf(const QList<ColourRole>& roles)
+{
+    QStringList keys;
+    for (const ColourRole role : roles)
+        keys.append(keyOf(role));
+    return keys;
+}
+
+QVariantMap box(const QString& name, const QVariantList& rows, bool isBase = false)
+{
+    return {{QStringLiteral("name"), name}, {QStringLiteral("rows"), rows}, {QStringLiteral("isBase"), isBase}};
+}
+
+} // namespace
+
+ThemeEditor::Side::Side(bool dark) : theme(builtInTheme(dark)), kept(theme), defaults(theme)
+{
+    history.setUndoLimit(undoSteps);
+}
+
+ThemeEditor::ThemeEditor(QSettings* settings) : m_sides{Side(true), Side(false)}, m_colours(m_sides[0].theme)
+{
+    if (settings != nullptr) {
+        m_last.emplace(*settings);
+        m_isDark = m_last->isDark();
+        m_colours.setTable(theme());
+    }
+}
+
+void ThemeEditor::use(ThemeEditor* editor)
+{
+    theEditor = editor;
+}
+
+ThemeEditor* ThemeEditor::create(QQmlEngine*, QJSEngine*)
+{
+    QJSEngine::setObjectOwnership(theEditor, QJSEngine::CppOwnership);
+    return theEditor;
+}
+
+void ThemeEditor::setDark(bool dark)
+{
+    if (dark == m_isDark)
+        return;
+    m_isDark = dark;
+    if (m_last)
+        m_last->setDark(dark);
+    emit sideChanged();
+    emit pageChanged();
+    tellChanged();
+}
+
+QString ThemeEditor::title() const
+{
+    QString theme = fileName(file());
+    if (editsApplication()) {
+        QStringList names;
+        for (const QString& application : m_applications)
+            names.append(applicationInWords(application));
+        theme = QStringLiteral("%1 (%2)").arg(theme, names.join(QStringLiteral(", ")));
+    } else if (theme.isEmpty()) {
+        theme = m_isDark ? QStringLiteral("ui-theme-dark.json (Library)") : QStringLiteral("ui-theme-light.json (Library)");
+    }
+    return theme + QStringLiteral(" - UI Theme Editor");
+}
+
+QVariantList ThemeEditor::groups() const
+{
+    const auto entry = [](const QString& name, bool isBold) { return QVariantMap{{QStringLiteral("name"), name}, {QStringLiteral("isBold"), isBold}}; };
+    QVariantList list{entry(QStringLiteral("Base colors"), m_clickedBase.has_value())};
+    for (const RoleGroup& group : roleGroups()) {
+        const QList<ColourRole> roles = group.roles();
+        list.append(entry(group.name, std::any_of(m_clicked.begin(), m_clicked.end(), [&](ColourRole one) { return roles.contains(one); })));
+    }
+    for (const QString& application : m_applications)
+        list.append(entry(applicationInWords(application), false));
+    return list;
+}
+
+void ThemeEditor::setGroup(int group)
+{
+    if (group == m_group || group < 0 || group > roleGroups().size() + m_applications.size())
+        return;
+    m_group = group;
+    emit pageChanged();
+}
+
+bool ThemeEditor::canChange() const
+{
+    return !editsApplication() || m_group > roleGroups().size();
+}
+
+bool ThemeEditor::canTick() const
+{
+    return editsApplication() ? m_group > roleGroups().size() : m_group != 0;
+}
+
+void ThemeEditor::setColourSpace(int space)
+{
+    if (space == colourSpace())
+        return;
+    m_space = space == 1 ? ColourSpace::Rgb : ColourSpace::Hsv;
+    emit colourSpaceChanged();
+}
+
+QVariantMap ThemeEditor::baseRow(BaseColour base) const
+{
+    QStringList keys{keyOf(base)};
+    const std::optional<BaseColour> bottom = pairedBase(base);
+    if (bottom)
+        keys.append(keyOf(*bottom));
+    return {{QStringLiteral("name"), baseRowName(base)}, {QStringLiteral("background"), keys},
+            {QStringLiteral("isFound"), m_clickedBase == base || (bottom && m_clickedBase == bottom)}};
+}
+
+QVariantMap ThemeEditor::rowOf(const RoleRow& row) const
+{
+    const QList<ColourRole> roles = row.roles();
+    QStringList codes;
+    for (const ColourRole role : roles)
+        codes.append(roleCodeName(role));
+    QVariantMap map{{QStringLiteral("name"), row.name}, {QStringLiteral("codes"), codes.join(QStringLiteral(", "))},
+                    {QStringLiteral("hasGap"), row.gapBefore}, {QStringLiteral("foreground"), keysOf(row.foreground)},
+                    {QStringLiteral("background"), keysOf(row.background)}, {QStringLiteral("border"), keysOf(row.border)},
+                    {QStringLiteral("isFound"), std::any_of(roles.begin(), roles.end(), [this](ColourRole one) { return m_framed.contains(one); })}};
+    if (const std::optional<ColourRole> behind = backgroundOfText(roles.constFirst()))
+        map.insert(QStringLiteral("behind"), keyOf(*behind));
+    return map;
+}
+
+QVariantMap ThemeEditor::applicationBox(const QString& application) const
+{
+    QVariantList rows;
+    for (const QString& name : coloursOfApplication(theme(), application))
+        rows.append(QVariantMap{{QStringLiteral("name"), applicationColourInWords(name)}, {QStringLiteral("codes"), name},
+                                {QStringLiteral("foreground"), QStringList{QStringLiteral("application/%1/%2").arg(application, name)}}});
+    return box(applicationInWords(application), rows);
+}
+
+QVariantMap ThemeEditor::page() const
+{
+    QVariantList boxes;
+    QString title;
+    if (m_group < 0) {
+        title = m_clickedName.isEmpty() ? QStringLiteral("Clicked item") : QStringLiteral("Clicked item: ") + m_clickedName;
+        // The base colour it shows first, then a block for every box with one of its colours, in the order of the list.
+        for (const BaseGroup& group : baseGroups()) {
+            if (m_clickedBase && group.bases.contains(*m_clickedBase))
+                boxes.append(box(group.name, {baseRow(*m_clickedBase)}, true));
+        }
+        for (const RoleGroup& group : roleGroups()) {
+            for (const RoleBox& one : group.boxes) {
+                QVariantList rows;
+                for (const RoleRow& row : one.rows) {
+                    const QList<ColourRole> roles = row.roles();
+                    if (std::any_of(roles.begin(), roles.end(), [this](ColourRole role) { return m_clicked.contains(role); }))
+                        rows.append(rowOf(row));
+                }
+                if (!rows.isEmpty())
+                    boxes.append(box(one.name, rows));
+            }
+        }
+    } else if (m_group == 0) {
+        for (const BaseGroup& group : baseGroups()) {
+            QVariantList rows;
+            for (const BaseColour base : group.bases)
+                rows.append(baseRow(base));
+            boxes.append(box(group.name, rows, true));
+        }
+    } else if (m_group > roleGroups().size()) {
+        boxes.append(applicationBox(m_applications.at(m_group - 1 - roleGroups().size())));
+    } else {
+        for (const RoleBox& one : roleGroups().at(m_group - 1).boxes) {
+            QVariantList rows;
+            for (const RoleRow& row : one.rows)
+                rows.append(rowOf(row));
+            boxes.append(box(one.name, rows));
+        }
+    }
+    return {{QStringLiteral("title"), title}, {QStringLiteral("boxes"), boxes}};
+}
+
+void ThemeEditor::show(const ClickedElement& element)
+{
+    if (element.roles.isEmpty() && !element.base)
+        return;
+    m_clicked = element.roles;
+    m_framed = element.part.isEmpty() ? element.roles : element.part;
+    m_clickedName = element.name;
+    m_clickedBase = element.base;
+    // Only a base colour: its row in the section of them.
+    m_group = element.roles.isEmpty() ? 0 : -1;
+    emit pageChanged();
+}
+
+QColor ThemeEditor::colour(const QString& key) const
+{
+    if (const std::optional<ColourRole> role = roleIn(key))
+        return theme().colour(*role);
+    if (const std::optional<BaseColour> base = baseIn(key))
+        return theme().base(*base);
+    const auto [application, name] = applicationIn(key);
+    return application.isEmpty() ? QColor() : theme().applicationHsv(application, name).colour();
+}
+
+QString ThemeEditor::code(const QString& key) const
+{
+    return chrono_quick::uiThemeColourText(colour(key));
+}
+
+QVariantMap ThemeEditor::hsv(const QString& key) const
+{
+    if (const std::optional<ColourRole> role = roleIn(key))
+        return theme().roleHsv(*role).map();
+    if (const std::optional<BaseColour> base = baseIn(key))
+        return theme().baseHsv(*base).map();
+    const auto [application, name] = applicationIn(key);
+    return application.isEmpty() ? QVariantMap() : theme().applicationHsv(application, name).map();
+}
+
+QString ThemeEditor::nameOf(const QString& key) const
+{
+    if (const std::optional<ColourRole> role = roleIn(key))
+        return roleName(*role);
+    if (const std::optional<BaseColour> base = baseIn(key))
+        return baseColourName(*base);
+    return applicationColourInWords(applicationIn(key).second);
+}
+
+bool ThemeEditor::isOwn(const QString& key) const
+{
+    if (const std::optional<ColourRole> role = roleIn(key))
+        return theme().ownColour(*role).isValid();
+    const auto [application, name] = applicationIn(key);
+    return application.isEmpty() || !theme().applicationColours().value(application + QLatin1Char('/') + name).followed;
+}
+
+QString ThemeEditor::followed(const QString& key) const
+{
+    if (const std::optional<ColourRole> role = roleIn(key))
+        return keyOf(theme().followed(*role));
+    const auto [application, name] = applicationIn(key);
+    return application.isEmpty() ? QString() : keyOf(theme().applicationFollowed(application, name));
+}
+
+QVariantList ThemeEditor::choices(bool isGradient)
+{
+    QVariantList list;
+    for (const BaseGroup& group : baseGroups()) {
+        // A group is all gradients or has none.
+        if (pairedBase(group.bases.constFirst()).has_value() != isGradient)
+            continue;
+        if (!isGradient)
+            list.append(QVariantMap{{QStringLiteral("name"), group.name}, {QStringLiteral("top"), QString()}, {QStringLiteral("bottom"), QString()}});
+        for (const BaseColour base : group.bases)
+            list.append(QVariantMap{{QStringLiteral("name"), baseRowName(base)}, {QStringLiteral("top"), keyOf(base)},
+                                    {QStringLiteral("bottom"), keyOf(pairedBase(base).value_or(base))}});
+    }
+    return list;
+}
+
+void ThemeEditor::tellChanged()
+{
+    ++m_revision;
+    m_colours.setTable(theme());
+    emit changed();
+}
+
+void ThemeEditor::tryColour(const QString& key, const QVariantMap& hsv)
+{
+    const HsvColour given = HsvColour::of(hsv);
+    if (const std::optional<ColourRole> role = roleIn(key))
+        side().theme.setColour(*role, given);
+    else if (const std::optional<BaseColour> base = baseIn(key))
+        side().theme.setBase(*base, given);
+    else if (const auto [application, name] = applicationIn(key); !application.isEmpty())
+        side().theme.setApplicationColour(application, name, given);
+    tellChanged();
+}
+
+void ThemeEditor::keep()
+{
+    if (theme() == side().kept)
+        return;
+    const bool dark = m_isDark;
+    side().history.push(new ThemeStep(side().kept, theme(), [this, dark](const EditedTheme& theme) { put(dark, theme); }));
+    side().kept = theme();
+    tellChanged();
+}
+
+void ThemeEditor::put(bool dark, const EditedTheme& theme)
+{
+    sideOf(dark).theme = theme;
+    sideOf(dark).kept = theme;
+    if (dark == m_isDark)
+        tellChanged();
+}
+
+void ThemeEditor::tick(const QStringList& keys, bool own)
+{
+    EditedTheme& theme = side().theme;
+    for (const QString& key : keys) {
+        if (const std::optional<ColourRole> role = roleIn(key)) {
+            if (own && !theme.ownColour(*role).isValid())
+                theme.setColour(*role, theme.roleHsv(*role));
+            else if (!own)
+                theme.clearColour(*role);
+        } else if (const auto [application, name] = applicationIn(key); !application.isEmpty()) {
+            if (own)
+                theme.setApplicationColour(application, name, theme.applicationHsv(application, name));
+            else
+                theme.setApplicationFollowed(application, name, theme.applicationFollowed(application, name));
+        }
+    }
+    keep();
+}
+
+QStringList ThemeEditor::shownKeys() const
+{
+    QStringList keys;
+    for (const QVariant& one : page().value(QStringLiteral("boxes")).toList()) {
+        if (one.toMap().value(QStringLiteral("isBase")).toBool())
+            continue;
+        for (const QVariant& row : one.toMap().value(QStringLiteral("rows")).toList()) {
+            for (const char* column : {"foreground", "background", "border"})
+                keys.append(row.toMap().value(QLatin1String(column)).toStringList());
+        }
+    }
+    return keys;
+}
+
+void ThemeEditor::tickAll(bool own)
+{
+    if (canTick())
+        tick(shownKeys(), own);
+}
+
+void ThemeEditor::follow(const QStringList& keys, const QString& top)
+{
+    const std::optional<BaseColour> base = baseIn(top);
+    if (!base || keys.isEmpty())
+        return;
+    if (const std::optional<ColourRole> first = roleIn(keys.constFirst())) {
+        side().theme.setFollowed(*first, *base);
+        if (const std::optional<ColourRole> last = roleIn(keys.constLast()); keys.size() > 1 && last)
+            side().theme.setFollowed(*last, pairedBase(*base).value_or(*base));
+    } else if (const auto [application, name] = applicationIn(keys.constFirst()); !application.isEmpty()) {
+        side().theme.setApplicationFollowed(application, name, *base);
+    }
+    keep();
+}
+
+void ThemeEditor::undo()
+{
+    side().history.undo();
+    emit changed();
+}
+
+void ThemeEditor::redo()
+{
+    side().history.redo();
+    emit changed();
+}
+
+void ThemeEditor::resetToDefaults()
+{
+    side().theme = side().defaults;
+    keep();
+    side().history.setClean();
+    emit changed();
+}
+
+bool ThemeEditor::isUnsaved(bool dark) const
+{
+    // Back at the state opened or saved, by Undo or Redo, counts as saved.
+    return !m_sides[dark ? 0 : 1].history.isClean();
+}
+
+std::optional<EditedTheme> ThemeEditor::themeIn(const QString& path, ColourSpace space, QString* problem) const
+{
+    const std::optional<chrono_quick::ColourTable> inRgb = chrono_quick::loadUiTheme(path, problem);
+    if (!inRgb)
+        return {};
+    std::optional<EditedTheme> theme(*inRgb);
+    if (!readHsvTable(path, space, *theme, problem))
+        return {};
+    return theme;
+}
+
+void ThemeEditor::begin(const EditedTheme& theme, const QString& file)
+{
+    // As it was opened: nothing to save, a fresh Undo, and Reset defaults comes back to it.
+    Side& side = sideOf(theme.isDark());
+    side.theme = theme;
+    side.kept = theme;
+    side.defaults = theme;
+    side.file = file;
+    side.history.clear();
+    side.isSettled = true;
+}
+
+void ThemeEditor::start(const EditedTheme& theme, const QString& file)
+{
+    leaveApplication(theme.isDark());
+    begin(theme, file);
+    if (theme.isDark() != m_isDark) {
+        setDark(theme.isDark());
+        return;
+    }
+    emit pageChanged();
+    tellChanged();
+}
+
+void ThemeEditor::leaveApplication(bool newIsDark)
+{
+    if (!editsApplication())
+        return;
+    m_applications.clear();
+    if (m_group > roleGroups().size())
+        m_group = 0;
+    begin(builtInTheme(!newIsDark), QString());
+    sideOf(!newIsDark).isSettled = false;
+}
+
+QString ThemeEditor::openLast()
+{
+    const QString path = m_last ? m_last->file(m_isDark) : QString();
+    if (path.isEmpty())
+        return QStringLiteral("none");
+    // No question about its colour tables: the one of the color space in use, else the RGB table every file has.
+    const ColourSpace space = m_space == ColourSpace::Hsv && spacesOf(path).hasHsvTable ? ColourSpace::Hsv : ColourSpace::Rgb;
+    QString problem;
+    const std::optional<EditedTheme> found = themeIn(path, space, &problem);
+    if (!found)
+        return problem;
+    if (found->isDark() != m_isDark)
+        return found->isDark() ? QStringLiteral("%1 is a dark UI theme now, not a light one.").arg(path)
+                               : QStringLiteral("%1 is a light UI theme now, not a dark one.").arg(path);
+    start(*found, path);
+    return {};
+}
+
+int ThemeEditor::savedIn(const QString& path)
+{
+    const std::optional<ColourSpace> space = QFileInfo(path).isFile() ? spacesOf(path).savedIn : std::nullopt;
+    return space ? static_cast<int>(*space) : -1;
+}
+
+QVariantMap ThemeEditor::about(const QString& path)
+{
+    QString problem;
+    const std::optional<chrono_quick::ColourTable> theme = chrono_quick::loadUiTheme(path, &problem);
+    return {{QStringLiteral("isTheme"), theme.has_value()}, {QStringLiteral("isDark"), theme && theme->isDark()}, {QStringLiteral("problem"), problem},
+            {QStringLiteral("hasHsvTable"), spacesOf(path).hasHsvTable}, {QStringLiteral("savedIn"), savedIn(path)}};
+}
+
+QString ThemeEditor::open(const QString& path, int space)
+{
+    QString problem;
+    const std::optional<EditedTheme> theme = themeIn(path, static_cast<ColourSpace>(space), &problem);
+    if (!theme)
+        return problem;
+    const QString file = QFileInfo(path).absoluteFilePath();
+    if (m_last)
+        m_last->setFile(theme->isDark(), file);
+    start(*theme, file);
+    return {};
+}
+
+void ThemeEditor::openBuiltIn()
+{
+    // The file that was open stays the one remembered for the next start, until this theme is saved.
+    start(builtInTheme(m_isDark), QString());
+}
+
+QString ThemeEditor::save(const QString& path, int space)
+{
+    QString problem;
+    if (!chrono_quick::saveUiTheme(path, theme(), QStringLiteral("Chrono UI Theme Editor"), QCoreApplication::applicationVersion(), &problem,
+                                   hsvParts(theme(), static_cast<ColourSpace>(space))))
+        return problem;
+    side().file = QFileInfo(path).absoluteFilePath();
+    if (m_last)
+        m_last->setFile(m_isDark, side().file);
+    side().defaults = theme();
+    side().history.setClean();
+    emit changed();
+    return {};
+}
+
+QString ThemeEditor::jsonPath(const QString& path)
+{
+    QString json = path;
+    for (const QString& other : {QStringLiteral(".ini"), QStringLiteral(".xml")}) {
+        if (json.endsWith(other, Qt::CaseInsensitive))
+            json.chop(other.size());
+    }
+    return json.endsWith(QStringLiteral(".json"), Qt::CaseInsensitive) ? json : json + QStringLiteral(".json");
+}
+
+QString ThemeEditor::fileName(const QString& path)
+{
+    return QFileInfo(path).fileName();
+}
+
+bool ThemeEditor::exists(const QString& path)
+{
+    return QFileInfo::exists(path);
+}
+
+QString ThemeEditor::applicationProblem(const QString& folder)
+{
+    const QString darkFile = applicationThemeFile(folder, true);
+    const QString lightFile = applicationThemeFile(folder, false);
+    if (!QFileInfo(darkFile).isFile() || !QFileInfo(lightFile).isFile())
+        return QStringLiteral("The theme files were not found in %1. This application may not have been converted yet.")
+            .arg(QDir::toNativeSeparators(applicationThemeFolder(folder)));
+    QString problem;
+    if (loadApplicationTheme(darkFile, true, &problem))
+        loadApplicationTheme(lightFile, false, &problem);
+    return problem;
+}
+
+void ThemeEditor::openApplication(const QString& folder)
+{
+    QString problem;
+    const std::optional<EditedTheme> dark = loadApplicationTheme(applicationThemeFile(folder, true), true, &problem);
+    const std::optional<EditedTheme> light = loadApplicationTheme(applicationThemeFile(folder, false), false, &problem);
+    if (!dark || !light)
+        return;
+    begin(*dark, applicationThemeFile(folder, true));
+    begin(*light, applicationThemeFile(folder, false));
+    m_applications = applicationsIn(*dark) + applicationsIn(*light);
+    m_applications.sort();
+    m_applications.removeDuplicates();
+    // Files that give no colour of its own: the section has the name of the folder, and no rows.
+    if (m_applications.isEmpty())
+        m_applications.append(QFileInfo(folder).fileName());
+    m_group = static_cast<int>(roleGroups().size()) + 1;
+    emit pageChanged();
+    tellChanged();
+}
+
+QString ThemeEditor::saveApplication(bool dark)
+{
+    QString problem;
+    Side& side = sideOf(dark);
+    if (!saveApplicationColours(side.file, side.theme, &problem))
+        return problem;
+    side.defaults = side.theme;
+    side.history.setClean();
+    emit changed();
+    return {};
+}
