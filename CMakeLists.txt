@@ -1,10 +1,11 @@
 cmake_minimum_required(VERSION 3.21)
-project(chrono-quick-library VERSION 0.0.3 LANGUAGES CXX)
+project(chrono-quick-library VERSION 0.0.4 LANGUAGES CXX)
 
 # --- Version ------------------------------------------------------------
-# CMakeLists.txt 0.0.3
+# CMakeLists.txt 0.0.4
 
 # --- Version history ----------------------------------------------------
+# v0.0.4: What Chrono Vault needs
 # v0.0.3: The UI Theme Editor
 # v0.0.2: The library: target chrono_quick, QML module Chrono.Quick
 # v0.0.1: Initial release: the project's name and version, no code yet
@@ -62,6 +63,8 @@ qt_add_qml_module(chrono_quick
         src/chrono_quick/drag_and_drop/drop_answer.h
         src/chrono_quick/files/c_files.cpp
         src/chrono_quick/files/c_files.h
+        src/chrono_quick/files/desktop_places.cpp
+        src/chrono_quick/files/desktop_places.h
         src/chrono_quick/files/c_folder_model.cpp
         src/chrono_quick/files/c_folder_model.h
         src/chrono_quick/import_export/c_exchange.cpp
@@ -277,6 +280,8 @@ qt_add_resources(chrono_quick chrono_quick_icons PREFIX "/chrono_quick" BASE art
     art/icons-light/toolbar-more.svg
     art/icons-light/view-detail.svg
     art/icons-light/view-list.svg
+    art/marks/arrow.svg
+    art/marks/tick.svg
 )
 # The built-in UI themes, and those of 4.0.71 of the library made with Qt Widgets, which every UI theme file is read onto
 qt_add_resources(chrono_quick chrono_quick_ui_themes PREFIX "/chrono_quick" BASE src FILES

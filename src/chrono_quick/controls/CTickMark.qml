@@ -15,12 +15,13 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 import QtQuick
-import QtQuick.Shapes
+import QtQuick.Controls.impl
 
 // --- Version ------------------------------------------------------------
-// CTickMark.qml 0.0.2
+// CTickMark.qml 0.0.4
 
 // --- Version history ----------------------------------------------------
+// v0.0.4: A picture, which stays inside its page
 // v0.0.2: Initial release
 
 // The box of a tick box or a ticked menu item.
@@ -40,20 +41,13 @@ Rectangle {
                   : enabled ? (isOn ? colours.tickOnBorder : colours.tickOffBorder)
                             : isOn ? colours.tickOnDisabledBorder : colours.tickOffDisabledBorder
     readonly property color mark: enabled ? colours.tickOnMark : colours.tickOnDisabledMark
-    Shape {
+    // A picture, not a Shape: without a graphics card a Shape is drawn past the edge of a page that scrolls.
+    ColorImage {
         anchors.fill: parent
         visible: box.state === Qt.Checked
-        preferredRendererType: Shape.CurveRenderer
-        ShapePath {
-            strokeColor: box.mark
-            strokeWidth: Math.max(1.5, 2 * CScale.factor)
-            fillColor: "transparent"
-            capStyle: ShapePath.RoundCap
-            joinStyle: ShapePath.RoundJoin
-            startX: box.width * 0.24; startY: box.height * 0.52
-            PathLine { x: box.width * 0.43; y: box.height * 0.71 }
-            PathLine { x: box.width * 0.77; y: box.height * 0.30 }
-        }
+        source: "qrc:/chrono_quick/marks/tick.svg"
+        sourceSize: Qt.size(width, height)
+        color: box.mark
     }
     Rectangle {
         anchors.centerIn: parent

@@ -30,9 +30,10 @@
 #include <QDBusConnectionInterface>
 
 // --- Version ------------------------------------------------------------
-// c_window_place.cpp 0.0.3
+// c_window_place.cpp 0.0.4
 
 // --- Version history ----------------------------------------------------
+// v0.0.4: A window that keeps its size again reads it again
 // v0.0.3: A place to open at the first time
 // v0.0.2: Initial release
 
@@ -171,6 +172,7 @@ void CWindowPlace::restore()
     if (m_forgets) {
         m_own = QSizeF();
         m_hasPlace = false;
+        m_isRead = false; // one that keeps its size again reads it again
     } else if (settings != nullptr && !m_isRead) {
         m_isRead = true;
         m_own = settings->value(m_key + QStringLiteral("-size")).toSizeF();
@@ -205,7 +207,11 @@ void CWindowPlace::show()
         return;
     const QWindow* main = mainWindowOf(m_window);
     m_isOverMain = main != m_window && main->isVisible();
-    m_window->setVisible(true);
+    // Shown the plain way, a window that was hidden forgets that it was maximized.
+    if (m_window->windowStates() & Qt::WindowMaximized)
+        m_window->showMaximized();
+    else
+        m_window->setVisible(true);
 }
 
 void CWindowPlace::fit()
@@ -274,7 +280,8 @@ void CWindowPlace::noteSize()
 void CWindowPlace::keep()
 {
     m_wait.stop();
-    if (m_window == nullptr || m_forgets)
+    // Minimized says nothing about how the user left it.
+    if (m_window == nullptr || m_forgets || (m_window->windowStates() & Qt::WindowMinimized))
         return;
     const bool isMaximized = m_window->windowStates() & Qt::WindowMaximized;
     if (m_window->windowStates() == Qt::WindowNoState) {

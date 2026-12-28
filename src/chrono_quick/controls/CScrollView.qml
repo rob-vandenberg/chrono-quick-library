@@ -18,9 +18,10 @@ import QtQuick
 import QtQuick.Templates as T
 
 // --- Version ------------------------------------------------------------
-// CScrollView.qml 0.0.2
+// CScrollView.qml 0.0.4
 
 // --- Version history ----------------------------------------------------
+// v0.0.4: Room around the content
 // v0.0.2: Initial release
 
 // A page that scrolls when it is taller than its room. It stops at its ends and is never pulled past them.
@@ -28,8 +29,12 @@ T.ScrollView {
     id: control
     implicitWidth: contentWidth + leftPadding + rightPadding
     implicitHeight: contentHeight + topPadding + bottomPadding
-    rightPadding: bar.visible && !mirrored ? bar.width : 0
-    leftPadding: bar.visible && mirrored ? bar.width : 0
+    // Room around the content, beside the scroll bar.
+    property real edge: 0
+    topPadding: edge
+    bottomPadding: edge
+    rightPadding: edge + (bar.visible && !mirrored ? bar.width : 0)
+    leftPadding: edge + (bar.visible && mirrored ? bar.width : 0)
     T.ScrollBar.vertical: CScrollBar {
         id: bar
         parent: control

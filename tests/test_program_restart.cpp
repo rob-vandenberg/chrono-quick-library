@@ -23,9 +23,10 @@
 #include <QtTest>
 
 // --- Version ------------------------------------------------------------
-// test_program_restart.cpp 0.0.2
+// test_program_restart.cpp 0.0.4
 
 // --- Version history ----------------------------------------------------
+// v0.0.4: A restart taken back
 // v0.0.2: Taken over from the library made with Qt Widgets
 
 using namespace chrono_quick;
@@ -41,6 +42,7 @@ private slots:
     void afterAnUpdateTheInstalledProgramStarts();
     void aFileThatIsMissingIsSkipped();
     void itStartsOnce();
+    void takenBackNothingStarts();
 
 private:
     QStringList m_started;
@@ -74,6 +76,15 @@ void TestProgramRestart::theProgramThatRunsStartsAgainAfterItsFilesAreDeleted()
     QVERIFY(CProgramRestart::run());
     QVERIFY(!QFile::exists(settings));
     QCOMPARE(m_started, QStringList{QCoreApplication::applicationFilePath()});
+}
+
+void TestProgramRestart::takenBackNothingStarts()
+{
+    CProgramRestart::ask();
+    CProgramRestart::takeBack();
+    QVERIFY(!CProgramRestart::isAsked());
+    QVERIFY(!CProgramRestart::run());
+    QVERIFY(m_started.isEmpty());
 }
 
 void TestProgramRestart::afterAnUpdateTheInstalledProgramStarts()

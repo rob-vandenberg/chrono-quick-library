@@ -1,7 +1,8 @@
 # --- Version ------------------------------------------------------------
-# CMakeLists.txt 0.0.3
+# CMakeLists.txt 0.0.4
 
 # --- Version history ----------------------------------------------------
+# v0.0.4: The tests of the desktop's places and of what a program adds itself
 # v0.0.3: The test of the UI Theme Editor
 # v0.0.2: Initial release
 
@@ -26,6 +27,7 @@ chrono_quick_test(test_colour_table)
 chrono_quick_test(test_ui_theme_file)
 chrono_quick_test(test_update_check)
 chrono_quick_test(test_program_restart)
+chrono_quick_test(test_desktop_places)
 chrono_quick_test(test_colours_in_code)
 chrono_quick_test(test_translations)
 chrono_quick_test(test_ui_theme_editor)
@@ -38,7 +40,7 @@ target_compile_definitions(test_translations PRIVATE CHRONO_QUICK_LIBRARY_TRANSL
 # The tests in windows/ are QML: one program runs them, a file at a time
 qt_add_executable(test_in_windows test_in_windows.cpp)
 target_link_libraries(test_in_windows PRIVATE chrono_quick chrono_quickplugin Qt6::Test Qt6::QuickTest)
-foreach(name IN ITEMS settings shortcuts files exchange updates panels formats)
+foreach(name IN ITEMS settings shortcuts files exchange updates panels formats own_parts)
     add_test(NAME test_${name} COMMAND test_in_windows -input "${CMAKE_CURRENT_SOURCE_DIR}/windows/tst_${name}.qml")
     set(home "${CMAKE_CURRENT_BINARY_DIR}/home/${name}")
     file(MAKE_DIRECTORY "${home}/config" "${home}/data" "${home}/cache")

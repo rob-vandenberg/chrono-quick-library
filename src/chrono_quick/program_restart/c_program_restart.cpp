@@ -24,9 +24,10 @@
 #include <utility>
 
 // --- Version ------------------------------------------------------------
-// c_program_restart.cpp 0.0.2
+// c_program_restart.cpp 0.0.4
 
 // --- Version history ----------------------------------------------------
+// v0.0.4: A restart taken back when the program stays
 // v0.0.2: Taken over from the library made with Qt Widgets
 
 
@@ -61,6 +62,11 @@ void CProgramRestart::ask(const QStringList &files, const QString &program)
 bool CProgramRestart::isAsked()
 {
     return !asked().program.isEmpty();
+}
+
+void CProgramRestart::takeBack()
+{
+    asked() = {};
 }
 
 bool CProgramRestart::run()

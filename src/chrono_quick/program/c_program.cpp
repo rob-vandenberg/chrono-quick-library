@@ -19,6 +19,7 @@
 #include "chrono_quick/look/library_look.h"
 #include "chrono_quick/look/program_scale.h"
 #include "chrono_quick/program/program_settings.h"
+#include "chrono_quick/program_restart/c_program_restart.h"
 #include "chrono_quick/regional_formats/c_regional_formats.h"
 #include "chrono_quick/updates/c_updater.h"
 
@@ -37,9 +38,10 @@
 #include <algorithm>
 
 // --- Version ------------------------------------------------------------
-// c_program.cpp 0.0.3
+// c_program.cpp 0.0.4
 
 // --- Version history ----------------------------------------------------
+// v0.0.4: A restart taken back when the program stays
 // v0.0.3: After a factory reset no window writes its place
 // v0.0.2: Initial release
 
@@ -379,6 +381,11 @@ void CProgram::factoryReset()
     }
     emit settingsDeleted();
     emit restartRequested();
+}
+
+void CProgram::stay()
+{
+    CProgramRestart::takeBack();
 }
 
 void CProgram::openRepository() const

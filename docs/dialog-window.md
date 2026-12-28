@@ -10,3 +10,5 @@
 7. A main window that closes, closes its windows first; one that still asks something keeps it open. A program that settles this
    itself sets `closesOthersFirst: false`. A window with buttons of its own and no Cancel names one of them in `escapeButton`: its
    title bar closes it with that one.
+8. Buttons a program makes itself go in `ownAtLeft` and `ownAtRight`, beside those of the lists and as wide. `defaultItem` names the
+   one of them that Enter presses. With `enterNeedsButton: true` Enter presses only the button that has the keyboard.

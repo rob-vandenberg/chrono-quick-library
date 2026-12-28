@@ -15,12 +15,13 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 import QtQuick
-import QtQuick.Shapes
+import QtQuick.Controls.impl
 
 // --- Version ------------------------------------------------------------
-// CArrow.qml 0.0.2
+// CArrow.qml 0.0.4
 
 // --- Version history ----------------------------------------------------
+// v0.0.4: A picture, which stays inside its page
 // v0.0.2: Initial release
 
 // The arrow of dropdowns, number fields, menus and scroll bars; it points down, "rotation" turns it.
@@ -30,17 +31,13 @@ Item {
     property real size: 7 * CScale.factor
     implicitWidth: 20 * CScale.factor
     implicitHeight: size
-    Shape {
+    // A picture, not a Shape: without a graphics card a Shape is drawn past the edge of a page that scrolls.
+    ColorImage {
         anchors.centerIn: parent
         width: control.size
         height: control.size * 0.6
-        preferredRendererType: Shape.CurveRenderer
-        ShapePath {
-            strokeWidth: -1
-            fillColor: control.color
-            startX: 0; startY: 0
-            PathLine { x: control.size; y: 0 }
-            PathLine { x: control.size / 2; y: control.size * 0.6 }
-        }
+        source: "qrc:/chrono_quick/marks/arrow.svg"
+        sourceSize: Qt.size(Math.ceil(width), Math.ceil(height))
+        color: control.color
     }
 }

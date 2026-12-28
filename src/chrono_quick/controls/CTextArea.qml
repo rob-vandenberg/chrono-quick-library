@@ -19,9 +19,10 @@ import QtQuick.Layouts
 import QtQuick.Templates as T
 
 // --- Version ------------------------------------------------------------
-// CTextArea.qml 0.0.2
+// CTextArea.qml 0.0.4
 
 // --- Version history ----------------------------------------------------
+// v0.0.4: A text that wraps takes the width of its room
 // v0.0.2: Initial release
 
 // A field for several lines of text, which scrolls when the text is longer.
@@ -51,7 +52,9 @@ T.Pane {
     function redo() { typed.redo() }
     function insert(position: int, words: string) { typed.insert(position, words) }
 
-    implicitWidth: Math.max(implicitBackgroundWidth, typed.implicitWidth * CScale.factor + leftPadding + rightPadding)
+    // Text that wraps is as wide as its room: a width of its own would follow the lines, and the lines the width.
+    implicitWidth: typed.wrapMode !== TextEdit.NoWrap ? implicitBackgroundWidth
+                   : Math.max(implicitBackgroundWidth, typed.implicitWidth * CScale.factor + leftPadding + rightPadding)
     implicitHeight: Math.max(implicitBackgroundHeight, typed.implicitHeight * CScale.factor + topPadding + bottomPadding)
     padding: 1
     Layout.preferredWidth: CScale.whole(implicitWidth)
@@ -68,6 +71,11 @@ T.Pane {
         boundsBehavior: Flickable.StopAtBounds
         contentWidth: typed.width * CScale.factor
         contentHeight: typed.height * CScale.factor
+        // Seen a moment later: the height of the text follows its width, and the width the scroll bar.
+        property bool overflows: false
+        function look() { overflows = contentHeight > height + 1 }
+        onContentHeightChanged: Qt.callLater(look)
+        onHeightChanged: Qt.callLater(look)
         T.ScrollBar.vertical: CScrollBar {}
         T.ScrollBar.horizontal: CScrollBar { policy: typed.wrapMode === TextEdit.NoWrap ? T.ScrollBar.AsNeeded : T.ScrollBar.AlwaysOff }
         function follow() {
@@ -90,7 +98,7 @@ T.Pane {
         T.TextArea {
             id: typed
             focus: true
-            readonly property real room: (view.width - (view.contentHeight > view.height + 1 ? view.T.ScrollBar.vertical.width : 0)) / CScale.factor
+            readonly property real room: (view.width - (view.overflows ? view.T.ScrollBar.vertical.width : 0)) / CScale.factor
             width: wrapMode === TextEdit.NoWrap ? Math.max(room, implicitWidth) : room
             height: Math.max(view.height / CScale.factor, implicitHeight)
             scale: CScale.factor

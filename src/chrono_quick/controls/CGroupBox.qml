@@ -19,9 +19,10 @@ import QtQuick.Layouts
 import QtQuick.Templates as T
 
 // --- Version ------------------------------------------------------------
-// CGroupBox.qml 0.0.2
+// CGroupBox.qml 0.0.4
 
 // --- Version history ----------------------------------------------------
+// v0.0.4: Its content on whole pixels
 // v0.0.2: Initial release
 
 // A group of a settings page: its title above a filled frame.
@@ -32,8 +33,9 @@ T.GroupBox {
     Layout.preferredWidth: CScale.whole(implicitWidth)
     Layout.preferredHeight: CScale.whole(implicitHeight)
     spacing: 6 * CScale.factor
-    padding: 9 * CScale.factor
-    topPadding: padding + (title === "" ? 0 : implicitLabelHeight + spacing)
+    // On whole pixels, or the edges of what stands in it get lost.
+    padding: Math.round(9 * CScale.factor)
+    topPadding: padding + (title === "" ? 0 : Math.round(implicitLabelHeight + spacing))
     label: CText {
         width: control.width
         text: control.title

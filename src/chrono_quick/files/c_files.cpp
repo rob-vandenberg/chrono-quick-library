@@ -16,6 +16,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 #include "chrono_quick/files/c_files.h"
 
+#include "chrono_quick/files/desktop_places.h"
 #include "chrono_quick/program/program_settings.h"
 
 #include <QDir>
@@ -26,9 +27,10 @@
 #include <QStorageInfo>
 
 // --- Version ------------------------------------------------------------
-// c_files.cpp 0.0.2
+// c_files.cpp 0.0.4
 
 // --- Version history ----------------------------------------------------
+// v0.0.4: The places of the desktop's file manager
 // v0.0.2: Initial release
 
 namespace chrono_quick {
@@ -64,9 +66,20 @@ QVariantList CFiles::places()
         known.append(clean);
         places.append(QVariantMap{{QStringLiteral("name"), name}, {QStringLiteral("path"), clean}, {QStringLiteral("icon"), icon}});
     };
-    add(tr("Home"), QDir::homePath(), QStringLiteral("folder"));
+    // The places the user sees in the file manager, by the same names; without them the usual folders.
+    const QList<DesktopPlace> theirs = desktopPlaces();
+    for (const DesktopPlace& place : theirs) {
+        known.append(place.path);
+        const bool isComputer = place.path == QLatin1String("/");
+        places.append(QVariantMap{{QStringLiteral("name"), isComputer ? tr("Computer") : place.path == QDir::homePath() ? tr("Home") : place.name},
+                                  {QStringLiteral("path"), place.path}, {QStringLiteral("icon"), isComputer ? QStringLiteral("drive") : QStringLiteral("folder")}});
+    }
+    if (theirs.isEmpty())
+        add(tr("Home"), QDir::homePath(), QStringLiteral("folder"));
     for (const auto place : {QStandardPaths::DesktopLocation, QStandardPaths::DocumentsLocation, QStandardPaths::DownloadLocation,
                              QStandardPaths::MusicLocation, QStandardPaths::PicturesLocation, QStandardPaths::MoviesLocation}) {
+        if (!theirs.isEmpty())
+            break;
         const QString path = QStandardPaths::writableLocation(place);
         add(QFileInfo(path).fileName(), path, QStringLiteral("folder"));
     }

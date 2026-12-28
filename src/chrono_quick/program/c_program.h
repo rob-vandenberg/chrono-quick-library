@@ -31,9 +31,10 @@
 #include <memory>
 
 // --- Version ------------------------------------------------------------
-// c_program.h 0.0.2
+// c_program.h 0.0.4
 
 // --- Version history ----------------------------------------------------
+// v0.0.4: A restart taken back when the program stays
 // v0.0.2: Initial release
 
 class QJSEngine;
@@ -128,6 +129,8 @@ public:
 
     // One step down (-1) or up (1), or back to 100% (0), and kept at once: the program's own keys and menu for the UI scaling.
     Q_INVOKABLE void stepScale(int direction);
+    // The user cancelled the end of the program: a restart that was asked for is taken back.
+    Q_INVOKABLE static void stay();
     // "" when it is all kept, else the file that can't be written.
     Q_INVOKABLE QString save();
     // Writes the settings to the disk now: "" when that went well, else their file.

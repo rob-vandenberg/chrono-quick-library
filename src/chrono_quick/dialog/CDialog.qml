@@ -18,9 +18,10 @@ import QtQuick
 import QtQuick.Layouts
 
 // --- Version ------------------------------------------------------------
-// CDialog.qml 0.0.3
+// CDialog.qml 0.0.4
 
 // --- Version history ----------------------------------------------------
+// v0.0.4: Buttons a program makes itself; Enter only on the button that has the keyboard
 // v0.0.3: A place to open at the first time
 // v0.0.2: Initial release
 
@@ -34,6 +35,12 @@ Window {
     property alias leftButtons: row.atLeft
     property alias defaultButton: row.defaultButton
     property alias escapeButton: row.escapeButton
+    // Buttons the program makes itself, beside those of the lists.
+    property alias ownAtLeft: row.ownAtLeft
+    property alias ownAtRight: row.ownAtRight
+    property alias defaultItem: row.defaultItem
+    // Whether Enter presses nothing but the button that has the keyboard.
+    property bool enterNeedsButton: false
     // Whether everything behind it waits while it is open.
     property bool isBlocking: true
     // The button that was clicked, once it has closed.
@@ -44,7 +51,7 @@ Window {
     readonly property bool dialogDesign: true
     property real edge: 16 * CScale.factor
     property real aboveButtons: 16 * CScale.factor
-    readonly property bool hasButtons: row.all.length > 0
+    readonly property bool hasButtons: row.all.length > 0 || row.hasOwn
     readonly property real buttonsWidth: row.implicitWidth
     readonly property real wantedWidth: layout.implicitWidth + 2 * edge
     readonly property real wantedHeight: layout.implicitHeight + 2 * edge
@@ -99,7 +106,7 @@ Window {
     // Where the keyboard starts: the item the program names, else the first field, else the default button.
     property Item firstItem: null
     function focusFirst() {
-        const target = firstItem || firstField(contents) || button(row.defaultKey)
+        const target = firstItem || firstField(contents) || defaultItem || button(row.defaultKey)
         if (target)
             target.forceActiveFocus(Qt.TabFocusReason)
     }
@@ -166,8 +173,8 @@ Window {
                 event.accepted = true
                 dialog.pressEscape()
             } else if ((event.key === Qt.Key_Return || event.key === Qt.Key_Enter) && !event.isAutoRepeat) {
-                const target = dialog.button(row.defaultKey)
-                if (target && target.enabled && target.visible) {
+                const target = dialog.defaultItem || dialog.button(row.defaultKey)
+                if (!dialog.enterNeedsButton && target && target.enabled && target.visible) {
                     event.accepted = true
                     target.click()
                 }

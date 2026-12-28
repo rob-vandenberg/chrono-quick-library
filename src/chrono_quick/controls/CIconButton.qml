@@ -19,9 +19,10 @@ import QtQuick.Layouts
 import QtQuick.Templates as T
 
 // --- Version ------------------------------------------------------------
-// CIconButton.qml 0.0.2
+// CIconButton.qml 0.0.4
 
 // --- Version history ----------------------------------------------------
+// v0.0.4: Its mark can have a color of its own
 // v0.0.2: Initial release
 
 // A small round button with an icon ("icon.source") or a symbol ("text"). "checkable" makes it one that is switched on and off.
@@ -33,7 +34,7 @@ T.Button {
     readonly property CColours colours: CStyle.colours
     readonly property bool isActive: enabled && (down || checked)
     readonly property bool isHovered: enabled && hovered
-    readonly property color mark: !enabled ? colours.textDisabled : isActive ? colours.iconButtonActiveIcon
+    property color mark: !enabled ? colours.textDisabled : isActive ? colours.iconButtonActiveIcon
                                   : isHovered ? colours.iconButtonHoverIcon : colours.iconButtonIcon
     implicitWidth: Math.round(size * CScale.factor)
     implicitHeight: implicitWidth

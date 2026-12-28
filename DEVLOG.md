@@ -6,6 +6,15 @@ Append-only: one entry per finished task.
 
 The project folder prepared: rules, settings, delivery scripts, license, requirements and documents.
 
+## 0.0.4 (28 December 2026)
+
+What Chrono Vault 2.0 needed, found by converting it: buttons a program makes itself in a dialog, a restart taken back when the user
+cancels the end of the program, and the places of the desktop's file manager in the file windows. What the conversion taught: without a
+graphics card Qt draws a Shape past the edge of a page that scrolls, so ticks and arrows are pictures now; and a row with nothing visible
+in it still takes its share of the height, so the row above the pages says that it does not fill.
+The main window has its place however it is shown first, also minimized or from the tray. And a program without Qt Widgets must be tried
+with KDE's own plugin loaded: that plugin can make a widget itself, such as the menu of a tray icon, and that ends the program.
+
 ## 0.0.3 (28 December 2026)
 
 The UI Theme Editor on this library, one on one with the editor made with Qt Widgets: the same files, the sample windows with the new

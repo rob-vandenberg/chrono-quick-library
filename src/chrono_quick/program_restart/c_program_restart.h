@@ -23,9 +23,10 @@
 #include <functional>
 
 // --- Version ------------------------------------------------------------
-// c_program_restart.h 0.0.2
+// c_program_restart.h 0.0.4
 
 // --- Version history ----------------------------------------------------
+// v0.0.4: A restart taken back when the program stays
 // v0.0.2: Taken over from the library made with Qt Widgets
 
 
@@ -41,6 +42,8 @@ public:
     // empty, the installed one after an update (CUpdater::installedProgramFile). Called while the QGuiApplication lives.
     static void ask(const QStringList &files = {}, const QString &program = {});
     static bool isAsked();
+    // The program stays after all: a later end of it is an ordinary one.
+    static void takeBack();
     // When asked for: deletes the files, skipping one that cannot be deleted, and starts the program again.
     // Returns whether it was started.
     static bool run();

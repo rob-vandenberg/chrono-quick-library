@@ -18,9 +18,10 @@ import QtQuick
 import QtQuick.Layouts
 
 // --- Version ------------------------------------------------------------
-// CDialogButtons.qml 0.0.2
+// CDialogButtons.qml 0.0.4
 
 // --- Version history ----------------------------------------------------
+// v0.0.4: Buttons a program makes itself
 // v0.0.2: Initial release
 
 // The buttons of a dialog: a group at the left and one at the right, in the order of the lists. Each entry is a predefined button
@@ -32,6 +33,13 @@ CExactRow {
     property var atRight: []
     property var defaultButton: null
     property var escapeButton: null
+    // Buttons a program makes itself, right of those at the left and left of those at the right; they answer their own click.
+    property alias ownAtLeft: ownLeft.data
+    property alias ownAtRight: ownRight.data
+    // The one of them that is the default button.
+    property Item defaultItem: null
+    readonly property bool hasOwn: ownLeft.children.length + ownRight.children.length > 0
+    Binding { target: row.defaultItem; property: "isDefault"; value: true }
     gap: 8 * CScale.factor
 
     signal clicked(var button)
@@ -76,14 +84,32 @@ CExactRow {
         }
         return null
     }
-    function widest(group) {
+    // The widest button of a group: those of the lists and the program's own.
+    function widest(group, own) {
         let most = 0
+        for (const one of own.children) {
+            if (one instanceof CButton && one.visible)
+                most = Math.max(most, one.implicitWidth)
+        }
         for (let index = 0; index < group.count; ++index) {
             const one = group.itemAt(index)
             if (one && one.visible)
                 most = Math.max(most, one.implicitWidth)
         }
         return Math.ceil(most)
+    }
+    component Own: CExactRow {
+        id: own
+        required property Repeater group
+        gap: row.gap
+        // Never hidden itself: its buttons would say they are hidden too, and stay so. Empty, it takes back the gap beside it.
+        readonly property bool isEmpty: !Array.from(children).some(one => one.visible)
+        onChildrenChanged: {
+            for (const one of children) {
+                if (one instanceof CButton)
+                    one.Layout.preferredWidth = Qt.binding(() => row.widest(own.group, own))
+            }
+        }
     }
     component Entry: CButton {
         required property var modelData
@@ -94,7 +120,7 @@ CExactRow {
         text: hasMore && modelData.text !== undefined ? modelData.text : typeof key === "number" ? CStandardButton.words(key) : key
         enabled: !hasMore || modelData.enabled !== false
         visible: !hasMore || modelData.visible !== false
-        isDefault: key === row.defaultKey
+        isDefault: row.defaultItem === null && key === row.defaultKey
         icon.source: iconName === "" ? "" : CIcons.source(iconName, CStyle.colours.isDark)
         icon.color: "transparent"
         onClicked: row.clicked(key)
@@ -108,12 +134,14 @@ CExactRow {
     Repeater {
         id: leftButtons
         model: row.atLeft
-        Entry { Layout.preferredWidth: row.widest(leftButtons) }
+        Entry { Layout.preferredWidth: row.widest(leftButtons, ownLeft) }
     }
+    Own { id: ownLeft; group: leftButtons; Layout.leftMargin: isEmpty ? -row.gap : 0 }
     Item { Layout.fillWidth: true }
+    Own { id: ownRight; group: rightButtons; Layout.rightMargin: isEmpty ? -row.gap : 0 }
     Repeater {
         id: rightButtons
         model: row.atRight
-        Entry { Layout.preferredWidth: row.widest(rightButtons) }
+        Entry { Layout.preferredWidth: row.widest(rightButtons, ownRight) }
     }
 }

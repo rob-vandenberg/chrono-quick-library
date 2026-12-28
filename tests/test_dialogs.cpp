@@ -17,6 +17,7 @@
 #include "chrono_quick/dialog/c_standard_button.h"
 #include "chrono_quick/dialog/c_window_blocker.h"
 #include "chrono_quick/look/library_look.h"
+#include "chrono_quick/look/c_window_place.h"
 #include "chrono_quick/look/program_scale.h"
 #include "chrono_quick/program/program_settings.h"
 
@@ -34,9 +35,10 @@
 #include <QtQml/QQmlExtensionPlugin>
 
 // --- Version ------------------------------------------------------------
-// test_dialogs.cpp 0.0.2
+// test_dialogs.cpp 0.0.4
 
 // --- Version history ----------------------------------------------------
+// v0.0.4: A kept place on no screen
 // v0.0.2: Initial release
 
 Q_IMPORT_QML_PLUGIN(Chrono_QuickPlugin)
@@ -215,6 +217,24 @@ CWindow {
         beside->close();
         open("beside");
         QCOMPARE(beside->windowStates(), Qt::WindowStates(Qt::WindowMaximized));
+        beside->close();
+    }
+
+    // A place kept on a screen that is gone, or past the edge: whole on a screen that is there.
+    void aKeptPlaceIsMovedOntoAScreen()
+    {
+        const QRect screen = QGuiApplication::primaryScreen()->availableGeometry();
+        const QRect fine(screen.topLeft() + QPoint(10, 10), QSize(200, 150));
+        QCOMPARE(chrono_quick::CWindowPlace::wholeOnScreen(fine), fine);
+        const QRect past(screen.right() - 300, screen.bottom() - 200, 555, 440);
+        const QRect inside = chrono_quick::CWindowPlace::wholeOnScreen(past);
+        QCOMPARE(inside.size(), past.size());
+        QVERIFY(screen.contains(inside));
+        QVERIFY(!chrono_quick::CWindowPlace::wholeOnScreen(QRect(screen.right() + 5000, screen.bottom() + 5000, 300, 200)).isValid());
+        m_settings->setValue(QStringLiteral("beside-size"), QSizeF(300, 200));
+        m_settings->setValue(QStringLiteral("beside-position"), screen.bottomRight() + QPoint(5000, 5000));
+        QQuickWindow* beside = open("beside");
+        QVERIFY(screen.contains(beside->geometry()));
         beside->close();
     }
 

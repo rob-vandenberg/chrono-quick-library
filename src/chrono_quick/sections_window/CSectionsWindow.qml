@@ -19,9 +19,10 @@ import QtQuick.Templates as T
 import QtQuick.Layouts
 
 // --- Version ------------------------------------------------------------
-// CSectionsWindow.qml 0.0.2
+// CSectionsWindow.qml 0.0.4
 
 // --- Version history ----------------------------------------------------
+// v0.0.4: A row above the page takes no room while it shows nothing
 // v0.0.2: Initial release
 
 // A window with a list of sections on the left, the page of the open section on the right, and a row of buttons below. Above the list
@@ -231,6 +232,9 @@ CDialogWindow {
                     onTextEdited: window.look(true)
                     Keys.onUpPressed: window.step(-1)
                     Keys.onDownPressed: window.step(1)
+                    // Enter after typed words is the end of the search, never the OK of the window.
+                    Keys.onReturnPressed: event => event.accepted = text !== ""
+                    Keys.onEnterPressed: event => event.accepted = text !== ""
                 }
                 Rectangle {
                     Layout.fillWidth: true
@@ -302,11 +306,14 @@ CDialogWindow {
             ColumnLayout {
                 Layout.fillWidth: true
                 Layout.fillHeight: true
-                spacing: 8 * CScale.factor
+                spacing: 0
                 RowLayout {
                     id: aboveRow
                     visible: children.length > 0
                     Layout.fillWidth: true
+                    // Only as high as what it shows; with nothing it takes no room, its distance to the page included.
+                    Layout.fillHeight: false
+                    Layout.bottomMargin: implicitHeight > 0 ? 8 * CScale.factor : 0
                     spacing: 8 * CScale.factor
                 }
                 Item {

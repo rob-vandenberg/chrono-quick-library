@@ -1,0 +1,149 @@
+import QtQuick
+import QtQuick.Layouts
+import QtQuick.Templates as T
+import QtTest
+import Chrono.Quick
+
+// What a program adds to the library's windows itself: buttons in a dialog, and a row above the pages of the settings.
+TestCase {
+    id: test
+    name: "OwnParts"
+    when: windowShown
+    visible: true
+    width: 400
+    height: 300
+    property CDialog dialog: null
+    property int pressed: 0
+    property int answered: 0
+    Component {
+        id: dialogMaker
+        CDialog {
+            id: made
+            property alias own: own
+            property alias field: field
+            title: "Own"
+            buttons: [CStandardButton.Cancel]
+            CTextField { id: field; Layout.preferredWidth: 200 }
+            ownAtRight: CButton { id: own; text: "Go on"; onClicked: ++test.pressed }
+            defaultItem: own
+            onFinished: ++test.answered
+        }
+    }
+    Component {
+        id: settingsMaker
+        CSettingsWindow {
+            property string problem
+            property alias page: page
+            id: made
+            abovePage: [CText { text: made.problem; visible: text !== ""; Layout.fillWidth: true }]
+            CSettingsSection { id: page; title: "Page"; CTickBox { text: "Tick" } }
+        }
+    }
+    property CSettingsWindow settings: null
+    CSwitch { id: toggle; y: 200 }
+    CButton { id: named; y: 240; text: "&Go && stay" }
+    CAboutBox { id: about }
+    function init() {
+        pressed = 0
+        answered = 0
+    }
+    function cleanup() {
+        for (const window of [dialog, settings]) {
+            if (window) {
+                window.hide()
+                window.destroy()
+            }
+        }
+        dialog = null
+        settings = null
+    }
+    function openDialog() {
+        dialog = dialogMaker.createObject(test)
+        dialog.open()
+        tryVerify(() => Outside.front() === dialog && dialog.activeFocusItem !== null)
+    }
+    function test_anOwnButtonIsTheOneOfEnter() {
+        openDialog()
+        Outside.press(Qt.Key_Return)
+        compare(pressed, 1)
+        verify(dialog.visible)
+        compare(answered, 0)
+    }
+    function test_enterPressesNothingWithoutAButton() {
+        openDialog()
+        dialog.enterNeedsButton = true
+        dialog.field.forceActiveFocus()
+        Outside.press(Qt.Key_Return)
+        compare(pressed, 0)
+        dialog.own.forceActiveFocus()
+        Outside.press(Qt.Key_Return)
+        compare(pressed, 1)
+    }
+    // Off: the knob at the left; on: at the right, in the accent color.
+    function test_aSwitchShowsItsState() {
+        const track = toggle.indicator
+        const knob = track.children[0]
+        toggle.checked = false
+        tryVerify(() => knob.x + knob.width < track.width * 0.6)
+        toggle.checked = true
+        tryVerify(() => knob.x > track.width * 0.4)
+        compare(track.color, toggle.colours.sliderFill)
+    }
+    // The "&" names a letter and is never drawn; two of them, which Qt itself reads, draw one.
+    function test_theAmpersandIsNotDrawn() {
+        const drawn = Array.from(named.contentItem.children).map(each => String(each.text ?? "").replace(/<[^>]*>/g, "").replace("&&", "&"))
+        verify(drawn.includes("Go & stay"), drawn.join("|"))
+    }
+    // The license: the program's own file and nothing else, read with the keys, which stop at its ends; Esc closes.
+    function test_theLicenseIsReadWithTheKeys() {
+        about.open()
+        tryVerify(() => Outside.front() === about && about.activeFocusItem !== null)
+        const license = about.activeFocusItem
+        compare(license.text, CProgram.licenseText)
+        license.text = "A line\n".repeat(400)
+        const page = license.parent.parent
+        tryVerify(() => page.contentHeight > page.height * 3)
+        compare(page.contentY, 0)
+        Outside.press(Qt.Key_Up)
+        compare(page.contentY, 0)
+        Outside.press(Qt.Key_Down)
+        verify(page.contentY > 0)
+        const line = page.contentY
+        Outside.press(Qt.Key_PageDown)
+        verify(page.contentY > line + page.height / 2)
+        Outside.press(Qt.Key_End)
+        compare(page.contentY, page.contentHeight - page.height)
+        Outside.press(Qt.Key_Home)
+        compare(page.contentY, 0)
+        // The scroll bar stands beside the text, never over it.
+        const bar = page.T.ScrollBar.vertical
+        verify(bar.mapToItem(null, 0, 0).x >= page.mapToItem(null, page.width, 0).x)
+        Outside.press(Qt.Key_Escape)
+        tryVerify(() => !about.visible)
+    }
+    // Enter is OK, but after words typed in the search it closes nothing.
+    function test_enterInTheSearchClosesNothing() {
+        settings = settingsMaker.createObject(test)
+        settings.open()
+        tryVerify(() => Outside.front() === settings && settings.searchField.activeFocus)
+        settings.searchField.text = "tick"
+        Outside.press(Qt.Key_Return)
+        verify(settings.visible)
+        settings.searchField.text = ""
+        Outside.press(Qt.Key_Return)
+        tryVerify(() => !settings.visible)
+    }
+    // With nothing to say the row above the page takes no room at all.
+    function test_theRowAboveThePageTakesNoRoomWhileEmpty() {
+        settings = settingsMaker.createObject(test)
+        settings.open()
+        tryVerify(() => settings.page.height > 0)
+        const from = () => settings.page.mapToItem(null, 0, 0).y
+        const field = settings.searchField.mapToItem(null, 0, 0).y
+        tryVerify(() => Math.abs(from() - field) < 2, 1000, "the page starts at " + from() + ", the search field at " + field)
+        settings.problem = "Something went wrong"
+        tryVerify(() => from() > field + 10 && from() < field + 60)
+        settings.problem = ""
+        tryVerify(() => Math.abs(from() - field) < 2)
+    }
+}

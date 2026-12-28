@@ -18,9 +18,10 @@ import QtQuick
 import QtQuick.Layouts
 
 // --- Version ------------------------------------------------------------
-// CGeneralSection.qml 0.0.2
+// CGeneralSection.qml 0.0.4
 
 // --- Version history ----------------------------------------------------
+// v0.0.4: A name for the tests
 // v0.0.2: Initial release
 
 // The page General: Language, User-interface theme, User-interface scaling, Check for updates when the program has an updater, the
@@ -134,6 +135,7 @@ CSettingsSection {
                 rowSpacing: 8 * CScale.factor
                 CDropDown {
                     id: howOften
+                    objectName: "updateInterval"
                     model: [qsTr("Daily"), qsTr("Weekly"), qsTr("Monthly"), qsTr("Quarterly"), qsTr("Never")]
                     currentIndex: page.program.howOften
                     // 30% wider than its longest choice needs.

@@ -18,9 +18,10 @@ import QtQuick
 import QtQuick.Layouts
 
 // --- Version ------------------------------------------------------------
-// CSettingsWindow.qml 0.0.2
+// CSettingsWindow.qml 0.0.4
 
 // --- Version history ----------------------------------------------------
+// v0.0.4: Enter is OK
 // v0.0.2: Initial release
 
 // A window with settings: sections of the program, and the buttons Restore Defaults, OK, Apply and Cancel with their rules. Every change
@@ -29,6 +30,8 @@ import QtQuick.Layouts
 // CShortcutsWindow.
 CSectionsWindow {
     id: window
+    // Enter is OK, except where a field or a button uses it itself.
+    defaultItem: ok
     // Settings without a page, which go along with those of the pages: objects as "settings" of CSettingsSection.
     property var parts: []
     // The import and export of the program; without it the buttons stay away.
@@ -79,14 +82,16 @@ CSectionsWindow {
         if (save())
             finish(CStandardButton.Ok)
     }
-    // Asks what to do with unsaved changes, does it, and goes on with "then"; not when the user wants to go on as it was.
+    // Asks what to do with unsaved changes, does it, and goes on with "then"; with "otherwise" when the user wants to go on as it was.
     property var next: null
-    function settleChanges(then) {
+    property var otherwise: null
+    function settleChanges(then, otherwise) {
         if (!hasChanges) {
             then()
             return
         }
         next = then
+        window.otherwise = otherwise ?? null
         unsaved.open()
     }
     // Esc, Cancel and the title bar.
@@ -190,12 +195,16 @@ CSectionsWindow {
         defaultButton: CStandardButton.Cancel
         onFinished: button => {
             const then = window.next
+            const otherwise = window.otherwise
             window.next = null
+            window.otherwise = null
             if (button === leftButtons[0].text) {
                 window.revert()
                 then()
             } else if (button === buttons[0].text && window.save()) {
                 then()
+            } else if (otherwise) {
+                otherwise()
             }
         }
     }

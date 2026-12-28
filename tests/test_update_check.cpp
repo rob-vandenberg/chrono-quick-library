@@ -26,9 +26,10 @@
 #include <QTest>
 
 // --- Version ------------------------------------------------------------
-// test_update_check.cpp 0.0.2
+// test_update_check.cpp 0.0.4
 
 // --- Version history ----------------------------------------------------
+// v0.0.4: A download that breaks off
 // v0.0.2: Taken over from the library made with Qt Widgets
 #include <QTimeZone>
 
@@ -101,6 +102,7 @@ private slots:
     void a_changed_file_is_never_installed();
     void a_refused_install_keeps_the_file_and_restart_closes_the_program();
     void a_cancelled_install_offers_the_install_again_without_a_problem();
+    void a_download_that_breaks_off_can_be_tried_again();
     void no_text_names_the_program();
     void a_check_by_hand_waits_for_the_package_records();
 
@@ -390,6 +392,20 @@ void TestUpdateCheck::a_refused_install_keeps_the_file_and_restart_closes_the_pr
     // Restart goes through the one restart (cpp-application-requirements.md 11.5).
     updater.restart();
     QCOMPARE(restart.count(), 1);
+}
+
+void TestUpdateCheck::a_download_that_breaks_off_can_be_tried_again()
+{
+    QSettings settings(m_folder.filePath(QStringLiteral("settings.ini")), QSettings::IniFormat);
+    CUpdater updater(theProgram(), settings);
+    updater.setInstallKindForTests(InstallKind::Deb);
+    updater.answerForTests(aNewerRelease(), true);
+    updater.downloadingForTests(0.4);
+    QCOMPARE(updater.state(), CUpdater::State::Downloading);
+    updater.downloadFailedForTests();
+    QCOMPARE(updater.state(), CUpdater::State::Available);
+    QVERIFY(!updater.problem().isEmpty());
+    QCOMPARE(updater.newVersion(), QStringLiteral("99.0.0"));
 }
 
 void TestUpdateCheck::a_cancelled_install_offers_the_install_again_without_a_problem()
