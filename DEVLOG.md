@@ -6,6 +6,11 @@ Append-only: one entry per finished task.
 
 The project folder prepared: rules, settings, delivery scripts, license, requirements and documents.
 
+## 0.0.6 (28 December 2026)
+
+While a dialog waits for an answer, one shortcut can go on working, such as the one of Quit; and logging out or shutting down is
+never held up by a dialog. A name with "&" is shown as it is in lists and drop-downs.
+
 ## 0.0.5 (28 December 2026)
 
 A number field goes on following the setting it shows after a number was typed and Enter pressed. What it taught: a property set from a

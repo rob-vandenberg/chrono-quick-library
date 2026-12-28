@@ -1,12 +1,13 @@
 # --- Version ------------------------------------------------------------
-# CMakeLists.txt 0.0.4
+# CMakeLists.txt 0.0.6
 
 # --- Version history ----------------------------------------------------
+# v0.0.6: test_dialogs plays the end of the session
 # v0.0.4: The tests of the desktop's places and of what a program adds itself
 # v0.0.3: The test of the UI Theme Editor
 # v0.0.2: Initial release
 
-find_package(Qt6 6.10 REQUIRED COMPONENTS Test QuickTest)
+find_package(Qt6 6.10 REQUIRED COMPONENTS Test QuickTest GuiPrivate)
 
 # Every test runs on a screen of its own, never on the desktop, with a home folder of its own.
 function(chrono_quick_test name)
@@ -21,6 +22,7 @@ endfunction()
 
 chrono_quick_test(test_every_control)
 chrono_quick_test(test_dialogs)
+target_link_libraries(test_dialogs PRIVATE Qt6::GuiPrivate)
 chrono_quick_test(test_start)
 chrono_quick_test(test_contrast)
 chrono_quick_test(test_colour_table)

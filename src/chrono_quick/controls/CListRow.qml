@@ -19,9 +19,10 @@ import QtQuick.Layouts
 import QtQuick.Templates as T
 
 // --- Version ------------------------------------------------------------
-// CListRow.qml 0.0.2
+// CListRow.qml 0.0.6
 
 // --- Version history ----------------------------------------------------
+// v0.0.6: An "&" in a name is shown; an icon alone stands in the middle
 // v0.0.2: Initial release
 
 // A row of a list with an icon and a text. "isSelected" fills it; the row that has the keyboard too ("highlighted") has the accent.
@@ -44,9 +45,10 @@ T.ItemDelegate {
         spacing: control.spacing
         mirrored: control.mirrored
         display: control.display
-        alignment: Qt.AlignLeft
+        alignment: control.display === T.AbstractButton.IconOnly ? Qt.AlignCenter : Qt.AlignLeft
         icon: control.icon
-        text: control.text
+        // A name in a list, such as "R&D": the sign itself is shown.
+        text: CMnemonics.escaped(control.text)
         font: control.font
         color: !control.enabled ? control.colours.textDisabled
                : control.highlighted ? control.colours.selectionText : control.colours.listText

@@ -44,10 +44,27 @@ TestCase {
     property int setting: 5
     CNumberField { id: number; y: 280; from: 1; to: 100; value: test.setting; onValueModified: test.setting = value }
     CButton { id: named; y: 240; text: "&Go && stay" }
+    CListRow { id: listed; y: 320; width: 200; text: "R&D"; icon.source: CIcons.source("folder") }
+    CDropDown { id: choices; y: 360; model: ["R&D", "Bills & Taxes"] }
     CAboutBox { id: about }
     function init() {
         pressed = 0
         answered = 0
+    }
+    // What an item shows; the sign for Qt's label is a doubled "&".
+    function wordsIn(item) {
+        const found = item.text !== undefined && item.children.length === 0 ? [item.text] : []
+        for (const child of item.children)
+            found.push(...wordsIn(child))
+        return found
+    }
+    function test_aNameWithAnAmpersandInAList() {
+        verify(wordsIn(listed.contentItem).includes("R&&D"))
+        choices.popup.open()
+        tryCompare(choices.popup, "opened", true)
+        const row = choices.popup.contentItem.itemAtIndex(1)
+        verify(wordsIn(row.contentItem).includes("Bills && Taxes"))
+        choices.popup.close()
     }
     function cleanup() {
         for (const window of [dialog, settings]) {

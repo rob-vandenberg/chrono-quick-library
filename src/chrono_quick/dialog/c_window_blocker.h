@@ -24,9 +24,10 @@
 #include <QtQml/qqmlregistration.h>
 
 // --- Version ------------------------------------------------------------
-// c_window_blocker.h 0.0.2
+// c_window_blocker.h 0.0.6
 
 // --- Version history ----------------------------------------------------
+// v0.0.6: A shortcut that goes on working, such as Quit
 // v0.0.2: Initial release
 
 class QJSEngine;
@@ -37,7 +38,8 @@ namespace chrono_quick {
 
 // Our own modal, without Qt's: while a window that blocks is open, the other windows of the program get no keyboard, no mouse, no touch
 // and no shortcut; they go on repainting. A blocked window can be moved, not closed, and refuses a drop. When the window closes, the one
-// that had the keyboard before gets it back.
+// that had the keyboard before gets it back. One shortcut can go on working, such as the one of Quit: a Shortcut with
+// `property bool worksBehind: true`.
 class CWindowBlocker : public QObject
 {
     Q_OBJECT
@@ -59,6 +61,8 @@ public:
     // The window that waits for an answer now, in front of every other. Null when there is none.
     QWindow* current() const;
     Q_INVOKABLE bool isBlocked(QWindow* window) const;
+    // The user logs out or shuts down.
+    Q_INVOKABLE bool isSessionEnding() const;
 
 signals:
     void currentChanged();

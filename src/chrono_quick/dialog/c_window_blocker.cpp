@@ -26,9 +26,10 @@
 #include <algorithm>
 
 // --- Version ------------------------------------------------------------
-// c_window_blocker.cpp 0.0.2
+// c_window_blocker.cpp 0.0.6
 
 // --- Version history ----------------------------------------------------
+// v0.0.6: A shortcut that goes on working, such as Quit; the end of the session is never refused
 // v0.0.2: Initial release
 
 namespace chrono_quick {
@@ -87,6 +88,11 @@ bool CWindowBlocker::isBlocked(QWindow* window) const
 {
     const QWindow* top = current();
     return top != nullptr && window != nullptr && !belongsTo(window, top);
+}
+
+bool CWindowBlocker::isSessionEnding() const
+{
+    return qGuiApp->isSavingSession();
 }
 
 bool CWindowBlocker::close(QWindow* window)
@@ -163,6 +169,8 @@ bool CWindowBlocker::eventFilter(QObject* watched, QEvent* event)
     const bool isShortcut = event->type() == QEvent::Shortcut;
     if (!watched->isWindowType() && !isShortcut)
         return false;
+    if (isShortcut && watched->property("worksBehind").toBool())
+        return false;
     QWindow* window = windowOf(watched);
     if (!isBlocked(window))
         return false;
@@ -196,7 +204,8 @@ bool CWindowBlocker::eventFilter(QObject* watched, QEvent* event)
         front();
         return false;
     case QEvent::Close:
-        if (m_closing == window || !event->spontaneous())
+        // Logging out or shutting down closes everything: the program must get to store what is being typed.
+        if (m_closing == window || !event->spontaneous() || isSessionEnding())
             return false;
         event->ignore();
         emit closeRefused(window);

@@ -18,9 +18,10 @@ import QtQuick
 import QtQuick.Layouts
 
 // --- Version ------------------------------------------------------------
-// CDialog.qml 0.0.4
+// CDialog.qml 0.0.6
 
 // --- Version history ----------------------------------------------------
+// v0.0.6: The end of the session closes it without a question
 // v0.0.4: Buttons a program makes itself; Enter only on the button that has the keyboard
 // v0.0.3: A place to open at the first time
 // v0.0.2: Initial release
@@ -150,6 +151,11 @@ Window {
             finish(null)
     }
     onClosing: close => {
+        // Logging out or shutting down: nothing is asked and nothing is refused, and no answer but Cancel is given.
+        if (CWindowBlocker.isSessionEnding()) {
+            finish(CStandardButton.Cancel)
+            return
+        }
         // Closed by its own button in the title bar: the same as Esc.
         close.accepted = false
         pressEscape()

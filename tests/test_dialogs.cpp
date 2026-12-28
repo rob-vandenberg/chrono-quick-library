@@ -32,12 +32,14 @@
 #include <QTemporaryDir>
 #include <QTimer>
 #include <QTest>
+#include <QtGui/private/qguiapplication_p.h>
 #include <QtQml/QQmlExtensionPlugin>
 
 // --- Version ------------------------------------------------------------
-// test_dialogs.cpp 0.0.4
+// test_dialogs.cpp 0.0.6
 
 // --- Version history ----------------------------------------------------
+// v0.0.6: A shortcut that works behind a dialog
 // v0.0.4: A kept place on no screen
 // v0.0.2: Initial release
 
@@ -77,6 +79,8 @@ CWindow {
     firstSize: Qt.size(700, 500)
     CButton { id: behind; objectName: "behind"; text: "Behind"; onClicked: ++main.clicks }
     Shortcut { sequence: "F5"; onActivated: ++main.clicks }
+    property int quits: 0
+    Shortcut { property bool worksBehind: true; sequence: "Ctrl+Q"; context: Qt.ApplicationShortcut; onActivated: ++main.quits }
     CDialogBox {
         id: box
         transientParent: main
@@ -218,6 +222,35 @@ CWindow {
         open("beside");
         QCOMPARE(beside->windowStates(), Qt::WindowStates(Qt::WindowMaximized));
         beside->close();
+    }
+
+    // A box that can't be closed by hand holds up no logout.
+    void theEndOfTheSessionClosesEveryDialog()
+    {
+        QQuickWindow* asking = open("asking");
+        asking->setProperty("isClosable", false);
+        QVERIFY(!asking->close());
+        QVERIFY(asking->isVisible());
+        QSignalSpy accepted(asking, SIGNAL(accepted()));
+        QSignalSpy rejected(asking, SIGNAL(rejected()));
+        QGuiApplicationPrivate::instance()->is_saving_session = true;
+        const bool isClosed = asking->close();
+        QGuiApplicationPrivate::instance()->is_saving_session = false;
+        QVERIFY(isClosed);
+        QVERIFY(!asking->isVisible());
+        QCOMPARE(accepted.count(), 0); // never taken for a yes
+        QCOMPARE(rejected.count(), 1);
+    }
+
+    // Behind a dialog no shortcut works, but the one that says it does.
+    void oneShortcutGoesOnWorkingBehindADialog()
+    {
+        QQuickWindow* asking = open("asking");
+        QTest::keyClick(asking, Qt::Key_F5);
+        QCOMPARE(m_main->property("clicks").toInt(), 0);
+        QTest::keyClick(asking, Qt::Key_Q, Qt::ControlModifier);
+        QTRY_COMPARE(m_main->property("quits").toInt(), 1);
+        QTest::keyClick(asking, Qt::Key_Escape);
     }
 
     // A place kept on a screen that is gone, or past the edge: whole on a screen that is there.

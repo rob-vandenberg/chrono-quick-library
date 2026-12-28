@@ -19,9 +19,10 @@ import QtQuick.Layouts
 import QtQuick.Templates as T
 
 // --- Version ------------------------------------------------------------
-// CDropDown.qml 0.0.2
+// CDropDown.qml 0.0.6
 
 // --- Version history ----------------------------------------------------
+// v0.0.6: An "&" in a choice is shown
 // v0.0.2: Initial release
 
 // A dropdown: the choice made, and the list of choices below it, inside the window.
@@ -50,7 +51,7 @@ T.ComboBox {
         required property var model
         required property int index
         width: ListView.view.width
-        text: control.textRole ? (model[control.textRole] ?? model.modelData?.[control.textRole] ?? "") : model.modelData ?? model.display ?? ""
+        text: CMnemonics.escaped(control.textRole ? (model[control.textRole] ?? model.modelData?.[control.textRole] ?? "") : model.modelData ?? model.display ?? "")
         font.bold: control.currentIndex === index
         highlighted: control.highlightedIndex === index
         hoverEnabled: control.hoverEnabled
