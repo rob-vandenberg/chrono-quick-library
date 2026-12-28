@@ -1,0 +1,192 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+//
+// The Chrono Quick library, shared by every Chrono program.
+// Copyright (C) 2026 Rob Vandenberg <RobVandenberg64@gmail.com>
+//
+// This program is free software: you can redistribute it and/or modify it
+// under the terms of the GNU Affero General Public License version 3 as
+// published by the Free Software Foundation.
+//
+// This program is distributed in the hope that it will be useful, but
+// WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU Affero
+// General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+import QtQuick
+import QtQuick.Layouts
+
+// --- Version ------------------------------------------------------------
+// CDialog.qml 0.0.2
+
+// --- Version history ----------------------------------------------------
+// v0.0.2: Initial release
+
+// What dialog boxes and dialog windows share: the colours, the edge, the buttons, the keys, and our own blocking.
+Window {
+    id: dialog
+    default property alias content: contents.data
+    property alias contents: contents
+    property alias contentGap: contents.gap
+    property alias buttons: row.atRight
+    property alias leftButtons: row.atLeft
+    property alias defaultButton: row.defaultButton
+    property alias escapeButton: row.escapeButton
+    // Whether everything behind it waits while it is open.
+    property bool isBlocking: true
+    // The button that was clicked, once it has closed.
+    property var clickedButton: null
+    // While false it can't be closed, such as while the system installs.
+    property bool isClosable: true
+    // Fields and buttons in a dialog are 28 pixels high, buttons at least 88 wide.
+    readonly property bool dialogDesign: true
+    property real edge: 16 * CScale.factor
+    property real aboveButtons: 16 * CScale.factor
+    readonly property bool hasButtons: row.all.length > 0
+    readonly property real buttonsWidth: row.implicitWidth
+    readonly property real wantedWidth: layout.implicitWidth + 2 * edge
+    readonly property real wantedHeight: layout.implicitHeight + 2 * edge
+    property alias placeKey: place.key
+    property alias firstSize: place.first
+    property alias isForgetting: place.forgets
+    readonly property alias place: place
+
+    signal aboutToOpen()
+    signal opened()
+    signal buttonClicked(var button)
+    signal accepted()
+    signal rejected()
+    // After it has closed.
+    signal finished(var button)
+
+    visible: false
+    color: CStyle.colours.windowBackground
+    flags: CWindowTools.dialogFlags(false)
+
+    function open() {
+        clickedButton = null
+        aboutToOpen()
+        place.restore()
+        if (isBlocking)
+            CWindowBlocker.begin(dialog)
+        place.show()
+        raise()
+        requestActivate()
+        focusFirst()
+        opened()
+    }
+    // Shows it without taking the keyboard from where the user types.
+    function openQuietly() {
+        clickedButton = null
+        aboutToOpen()
+        place.restore()
+        CWindowTools.setTakesKeyboard(dialog, false)
+        place.show()
+        CWindowTools.setTakesKeyboard(dialog, true)
+        focusFirst()
+        opened()
+    }
+    // From now on everything behind it waits.
+    function block() {
+        if (isBlocking || !visible)
+            return
+        isBlocking = true
+        CWindowBlocker.begin(dialog)
+    }
+    // Where the keyboard starts: the item the program names, else the first field, else the default button.
+    property Item firstItem: null
+    function focusFirst() {
+        const target = firstItem || firstField(contents) || button(row.defaultKey)
+        if (target)
+            target.forceActiveFocus(Qt.TabFocusReason)
+    }
+    function firstField(item) {
+        for (let index = 0; index < item.children.length; ++index) {
+            const one = item.children[index]
+            if (!one.visible || !one.enabled)
+                continue
+            if (one.cursorPosition !== undefined && one.readOnly !== true)
+                return one
+            const below = firstField(one)
+            if (below)
+                return below
+        }
+        return null
+    }
+    function button(which) : CButton { return row.button(which) }
+    // A click on a button. A dialog that must check first says so in "mayClose", which gets the button.
+    property var mayClose: function(button) { return true }
+    function press(key) {
+        buttonClicked(key)
+        if (!visible || !mayClose(key))
+            return
+        finish(key)
+    }
+    function finish(key) {
+        clickedButton = key
+        CWindowBlocker.closeFrom(dialog)
+        hide()
+        if (key === row.escapeKey && key !== row.defaultKey || (typeof key === "number" && CStandardButton.rejects(key)))
+            rejected()
+        else
+            accepted()
+        finished(key)
+    }
+    function pressEscape() {
+        const target = row.escapeKey === null ? null : button(row.escapeKey)
+        if (target && target.enabled && target.visible && isClosable)
+            press(row.escapeKey)
+        else if (!hasButtons && isClosable)
+            finish(null)
+    }
+    onClosing: close => {
+        // Closed by its own button in the title bar: the same as Esc.
+        close.accepted = false
+        pressEscape()
+        // Refused only while it still asks something: a refusal would hold up the end of the program.
+        close.accepted = !visible
+    }
+    CWindowPlace {
+        id: place
+        window: dialog
+    }
+    CExactColumn {
+        id: layout
+        anchors.fill: parent
+        anchors.margins: dialog.edge
+        gap: dialog.aboveButtons
+        focus: true
+        Keys.onPressed: event => {
+            const on = dialog.activeFocusItem
+            const isButton = on instanceof CButton
+            if (event.key === Qt.Key_Escape && event.modifiers === Qt.NoModifier) {
+                event.accepted = true
+                dialog.pressEscape()
+            } else if ((event.key === Qt.Key_Return || event.key === Qt.Key_Enter) && !event.isAutoRepeat) {
+                const target = dialog.button(row.defaultKey)
+                if (target && target.enabled && target.visible) {
+                    event.accepted = true
+                    target.click()
+                }
+            } else if ((event.key === Qt.Key_Left || event.key === Qt.Key_Right) && isButton) {
+                event.accepted = true
+                const next = on.nextItemInFocusChain((event.key === Qt.Key_Right) === (Application.layoutDirection === Qt.LeftToRight))
+                if (next instanceof CButton)
+                    next.forceActiveFocus(Qt.TabFocusReason)
+            }
+        }
+        CExactColumn {
+            id: contents
+            gap: 8 * CScale.factor
+            Layout.fillWidth: true
+            Layout.fillHeight: true
+        }
+        CDialogButtons {
+            id: row
+            visible: dialog.hasButtons
+            Layout.fillWidth: true
+            onClicked: key => dialog.press(key)
+        }
+    }
+}

@@ -7,5 +7,5 @@
 4. Its parts follow the C... classes of Chrono Cpp Library (CDialogWindow, CSettingsWindow, CAboutBox and so on). Parts
    that Qt Quick lacks, or that do not do what is wanted, are made here and fit in that model.
 5. Chrono Vault's windows and controls are the starting point.
-6. The UI theme files that the UI Theme Editor of Chrono Cpp Library makes work here too. This library has no UI Theme
-   Editor of its own.
+6. The UI theme files that the UI Theme Editor makes work here and in Chrono Cpp Library. The UI Theme Editor is converted
+   to this library too; the one of Chrono Cpp Library stays, and each opens the files of the other.
