@@ -1,50 +1,178 @@
 # UI Theme Editor
 
-`chrono-ui-theme-editor` makes the UI themes: the colors of every window of a Chrono program. It is built with the library
-(`build/ui-theme-editor/chrono-ui-theme-editor`), and reads and writes the same files as the editor of the library made with Qt Widgets.
+`chrono-ui-theme-editor` is a program of the library for making UI themes: the colors of every window of a Chrono program. Its themes work in every Chrono program, also in those with the Chrono C++ library, whose own editor reads and writes the same files. It opens three windows at once:
 
-## Its windows
+1. **A sample main window**, with what the main window of a Chrono program has: the menu bar with tick marks, separators, a submenu and disabled items, a right-click menu on the list, tooltips, a toolbar with buttons, a field with a placeholder, dropdowns (one disabled) and a search field, tabs with small round buttons beside them, a list with a header, group rows and selected rows, scroll bars, the
+   preview panel, and a status bar with text, alarm text and a progress bar. A row of buttons, and the menu Dialogs, open five message boxes.
+2. **A sample Preferences window**, with groups, buttons, fields, number fields, dropdowns, sliders with the larger tick mark, round buttons, tick boxes, switches, keyboard shortcut buttons in the colors of a key that can be taken and a key in use, the message colors, a list with tick boxes beside its preview panel, and below a divider the pages General, Regional Formats and Keyboard Shortcuts of the library.
+   What is set there is kept nowhere, and changes nothing in the editor or on the computer.
+3. **The editor**: the groups of colors at the left, the colors of the open group at the right. Every change shows at once in the samples. The editor itself keeps colors of its own, those of its Preferences, whatever is being edited.
 
-1. **The editor**: the groups of colors at the left, the colors of the open group at the right.
-2. **The sample main window**: menus, a toolbar, tabs, a list, a preview panel, a table, message buttons and a status bar.
-3. **The sample Preferences window**: every kind of field, button and choice, the key colors, the message colors, a tree with tick boxes,
-   and the pages General, Regional Formats and Keyboard Shortcuts of the library.
-4. **The sample About box** and five message boxes. They block nothing.
+## How to start it
 
-Every change shows at once in the samples. The editor keeps its own colors, those of its Preferences. The samples save nothing.
+It is built with the library:
 
-## Choose a color
+```bash
+cmake -S . -B build -G Ninja && cmake --build build
+```
 
-1. A row that is ticked has colors of its own: click one to choose it. A row that is not ticked follows a base color, which is chosen in
-   the row.
-2. A click on anything in a sample window shows all its colors in the editor; those of the part that was clicked have a frame, and the
-   groups they are in are bold.
-3. The color picker shows each color at once; Cancel puts the old one back.
-4. The names of the colors in the code stand behind the names of the rows; Edit > Preferences leaves them out, and then a tip shows them,
-   which a click copies.
+```bash
+build/ui-theme-editor/chrono-ui-theme-editor
+```
 
-## Files
+It starts on the side in use the last time, the first time on Dark; with `--light` on Light. `--picture <file> --window <name>` saves a picture of a window and ends; the names are `editor`, `main`, `preferences:<page>`, `about`, `message:<number>`, `group:<number>`, `picker`, `open` and `settings`.
 
-1. File > Open and Save as ask for the color space: HSV keeps the numbers as they were entered, RGB is what every program reads. A file
-   always has the RGB table.
-2. Files with `.xml` and `.ini` can be opened; a theme is saved as `.json`.
-3. File > Load application theme opens the light and the dark theme in `src/ui-themes` of a project, with the colors of its own.
-4. The dark and the light theme that were open last open again at the next start.
-5. Changes that are not saved are asked about before another theme takes their place and before the program ends.
+At the first start the editor opens at the left of the screen, the sample Preferences window at the right, and the sample main window in front of it. Each window keeps its size and place. On Wayland the editor runs through Xwayland, because native Wayland lets no program place its own windows; a platform chosen with `QT_QPA_PLATFORM` is kept.
 
-## Keys
+Its settings are in `chrono-quick-ui-theme-editor/chrono-quick-ui-theme-editor.ini` in the folder for settings of the user, apart from those of the other editor.
 
-| Key | What it does |
-| --- | --- |
-| Ctrl+O, Ctrl+S, Ctrl+Shift+S | Open, Save, Save as |
-| Ctrl+Z, Ctrl+Y or Ctrl+Shift+Z | Undo, Redo |
-| Ctrl+A, Ctrl+Shift+A | Tick all, Untick all rows of the open group |
-| F1 | About |
-| Ctrl+Q | Quit |
+## The menus
 
-## Start
+An item that can do nothing now is disabled.
 
-`--light` starts on the light theme. `--picture <file> --window <name>` saves a picture of a window and ends; the names are `editor`, `main`,
-`preferences:<page>`, `about`, `message:<number>`, `group:<number>`, `picker`, `open` and `settings`. Its settings are in
-`~/.config/chrono-quick-ui-theme-editor/chrono-quick-ui-theme-editor.ini`. On Wayland it runs through Xwayland, because only there a program
-can put its windows side by side.
+| Menu | Items |
+|---|---|
+| File | Open... (Ctrl+O), Load library theme, Load application theme..., Save (Ctrl+S), Save as... (Ctrl+Shift+S), Factory reset, Quit (Ctrl+Q) |
+| Edit | Undo (Ctrl+Z), Redo (Ctrl+Y or Ctrl+Shift+Z), Tick all (Ctrl+A), Untick all (Ctrl+Shift+A), Reset defaults, Preferences |
+| View | Main window, Preferences window |
+| Help | About... (F1) |
+
+**View**, and the buttons **Main window** and **Preferences window**, bring back a sample window that was closed, or bring it to the front. The button **About box** opens the sample About box. The cogwheel opens the Preferences of the editor. Closing the editor closes the program; with changes not saved it asks first, about each side.
+
+## Click to find a color
+
+Click any element of a sample window: the editor shows every color that element uses, in one view, "Clicked item: " with what was clicked. The part that was clicked has a frame, and the groups that hold the colors are bold in the list. A click on a group shows that group again. The click still does what it always does: a button opens its message box, a tab switches.
+
+1. One click on a row of a list, tree or table shows every color a row can have: its background, text, hover, selected and selection, and the tick box where it has one. A tab shows Tab and Tab selected. A click in a menu, on the menu bar or in the opened list of a dropdown shows the colors of all menus. A round button shows all nine of its colors.
+2. The sample message boxes and the sample About box block nothing: the editor and the samples stay usable, and a click in a box shows its colors. Their buttons, Esc and Enter leave the box open; the close button of the title bar closes it. The title bar is drawn by the desktop, so a click there finds nothing.
+3. What is open in a sample window stays open while you work in the editor: a menu with its submenu, the right-click menu, the list of a dropdown. So a change shows in it at once.
+4. The rows of the sample main window are a fixed showcase: the same rows are always focused and selected, whatever is clicked.
+
+## How to make and save a UI theme
+
+1. Choose **Dark** or **Light** at the top. Each keeps its own colors, its own file and its own Undo.
+2. **Base colors** come first: the 27 colors the theme is made of, in the groups Shades, Gradients, Lines, Text, Messages, Links and Accent. Click one to choose another; every role that follows it changes too.
+3. **The other groups hold roles**: what an element on screen is painted with. In the order of the list: Window; Settings group; Text; Links; Selection and focus; Buttons; Icon buttons; Fields; Lists; Menus and tooltips; Scroll bars; Sliders; Radio buttons, checkboxes; Keys; Frames. Each element has a box, and each of its states a row, with its colors under **Foreground**, **Background** and **Border**.
+   1. A row that is not ticked follows base colors, each chosen in a dropdown. A gradient follows a gradient, and nothing else does.
+   2. A row that is ticked has colors of its own: click a patch to choose one.
+4. **The color picker** ([its page](color-picker.md)) shows every change at once in the editor and the samples. Cancel puts the old color back.
+5. **Save** writes the theme to its file. The first time it asks for one, as **Save as...** does: a `.json` file. **Open...** also reads an `.xml` file or an older `.ini` file; such a file is never written over: saving makes a `.json` file. Another theme takes the place of one with changes only after a question.
+6. **Reset defaults** goes back to the theme as it was opened or saved last. **Load library theme** puts the built-in theme of this side in place of the one shown; it belongs to no file then.
+7. **Undo and Redo** go through the changes since the theme was opened. **Tick all** and **Untick all** are for every row of the view that is shown, each as one step.
+
+The title bar names the file of the theme.
+
+## Dark and light at the next start
+
+The editor remembers the last dark and the last light theme file that was opened or saved, and the side in use. It starts with that file. A side that never had a file shows the Open window at the first switch to it; a file that is gone or can't be read is told first. Cancel gives the built-in theme. Factory reset forgets the files.
+
+## The theme of an application
+
+**File > Load application theme...** opens the colors that only one application has. Choose the root folder of the application. Its two UI theme files always stand in the same place below it:
+
+```
+src/ui-themes/ui-theme-dark.json
+src/ui-themes/ui-theme-light.json
+```
+
+1. Both are loaded, and Dark and Light switch between them. The list at the left gets a section with the name of the application, with a row for each of its colors, which works as every other row.
+2. The library's own colors are shown, but can't be changed here.
+3. **Save** writes both files, and of each only the values that changed; all other text in them stays as it is. **Save as...** is disabled.
+4. **Load library theme** and **Open...** end it.
+5. When one of the two files isn't there or is damaged, a message says so, and the theme on screen stays.
+
+Files for high contrast are not opened this way.
+
+## HSV or RGB
+
+Preferences of the editor (Edit > Preferences) has, besides the theme, the scaling and Factory reset, the group **Color editor**: **Show code names** (the names of the roles in the code after those of the rows; without them a tooltip shows them, which a click copies), and the **color space**:
+
+1. **HSV**, the first setting: the hue, saturation and value entered for a color are kept, and red, green and blue are calculated from them. So they are the same after saving and opening again.
+2. **RGB**: red, green and blue are kept, and hue, saturation and value are calculated. They can come back different for a dark color.
+3. The windows Open and Save as have the same choice: which table of the file counts, and what the file says it was saved in. Both tables are always written. The editor asks when a file was saved in the other one.
+
+## The UI theme file
+
+A UI theme file is a JSON file. Its UI theme is in a section of its own, so the same file can hold other sections, such as an editor theme, which a save keeps:
+
+```json
+{
+    "ui-theme": {
+        "applications": {
+            "chrono-example": {
+                "found": "success",
+                "toolbar_red": "#ff7b7b"
+            }
+        },
+        "base": {
+            "accent": "#3daee9",
+            "secluded": "#1a1c1f"
+        },
+        "color-space": "hsv",
+        "follow": {
+            "tab": "neutral"
+        },
+        "own": {
+            "focus_ring": "#ff0000",
+            "icon_button_hover_background": "#aabbcc80"
+        },
+        "hsv": {
+            "base": {
+                "accent": "200.6, 188.2, 233",
+                "secluded": "216, 41, 31"
+            },
+            "own": {
+                "focus_ring": "0, 255, 255"
+            }
+        },
+        "program": "Chrono UI Theme Editor",
+        "theme": "dark",
+        "version": "7.0.84"
+    }
+}
+```
+
+1. `program` and `version` name the program that saved it; `theme` says dark or light.
+2. `base` holds the base colors, `own` the colors that roles were given alone, `follow` the base color that each role follows. A save writes every one; a role left out has the standard one, and a base color left out is that of the built-in theme of 4.0.71, whatever the built-in themes are now.
+3. `applications` holds the colors that only one application has, each a color or the base color it follows.
+4. A color is `#rrggbb`, or `#rrggbbaa` with its opacity last.
+5. `hsv` and `color-space` are for the UI Theme Editor alone; the library leaves them alone, and they may be missing. Hue is 0 to 359, saturation and value 0 to 255, with the opacity as a fourth number when the color is partly see-through.
+6. A file written by hand names `secluded` too, so that its shades are read with the names of today.
+7. Files of every older version are read, and keep their look: from before 4.0.71, 4.0.69, 4.0.62, 4.0.52 and 4.0.51 of the Chrono C++ library, which had other shades and other roles. The file itself changes only when it is saved. How each one is read stands in `src/chrono_quick/look/ui_theme_file.h`.
+8. Names the library doesn't know are left alone, so a file from a later version still loads. A damaged file or a wrong value is refused with a message, and the theme on screen stays as it was.
+
+Two other formats are read, never written; the content of a file says which it is, not its name. XML, where `<ui-theme>` may also be the outermost element:
+
+```xml
+<chrono-themes>
+    <ui-theme program="Chrono UI Theme Editor" version="4.0.69" theme="dark">
+        <base name="accent" colour="#3daee9"/>
+        <base name="secluded" colour="#1a1c1f"/>
+        <own name="focus_ring" colour="#ff0000"/>
+        <follow name="tab" base="neutral"/>
+        <group name="chrono-example/found" colour="#00ff00"/>
+    </ui-theme>
+</chrono-themes>
+```
+
+And the `.ini` files saved before 3.1.50: a section `[ui-theme]` with lines as `base.accent = #3daee9`.
+
+The library's own themes are such files, in `src/ui-themes/` ([look and scaling](look-and-scaling.md)).
+
+## Its files
+
+The editor is in `ui-theme-editor/`, a program of its own built from the library's parts:
+
+| File | What it is |
+|---|---|
+| `EditorWindow.qml` | The editor, its menus, questions and file windows |
+| `ThemePage.qml`, `BaseRow.qml`, `RoleRow.qml`, `RowName.qml`, `FollowPicker.qml`, `Swatch.qml` | The colors of the open group |
+| `EditorPreferences.qml`, `SpaceChoice.qml`, `CodeNameTip.qml`, `CogwheelButton.qml` | Its Preferences and small parts |
+| `SampleMainWindow.qml`, `SamplePreferencesWindow.qml`, `SampleAbout.qml`, `SampleMessage.qml`, `SampleTree.qml`, `SampleDetails.qml`, `SampleMenuItem.qml` | The samples |
+| `theme_editor` | `ThemeEditor`: the theme that is edited, for the windows |
+| `edited_theme`, `hsv_table_file` | A theme with its HSV numbers, and those in a file |
+| `role_layout`, `colour_names` | The groups, boxes and rows, and their names |
+| `click_to_find`, `element_roles` | What a click in a sample finds. An item that a sample draws itself names its colors in `sampleElement` |
+| `application_theme`, `last_themes`, `editor_settings`, `qt_platform` | The theme of an application, the files remembered, the settings, Xwayland |
+
+`tests/test_ui_theme_editor.cpp` tests it. It is in English only, looks for no updates, and is not a program for a phone. It builds and starts on Windows too.

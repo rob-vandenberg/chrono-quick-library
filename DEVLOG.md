@@ -1,10 +1,11 @@
 # Development log of Chrono Quick Library
 
-Append-only: one entry per finished task.
+One entry per version, newest first. An entry is never changed later.
 
-## 0.0.1 (28 December 2026)
+## 0.0.7 (28 December 2026)
 
-The project folder prepared: rules, settings, delivery scripts, license, requirements and documents.
+The documents, written in full: README.md as the whole instruction for switching a program of any kind, a page for every group in `docs/`, the decisions of the Chrono C++ library that hold here, the
+requirements, the architecture and the guide for contributors. The library also builds on Windows, where all its tests pass. What it taught: the instruction for the next program comes before the first program, not after it; and reading the old decisions one by one shows what the code does differently.
 
 ## 0.0.6 (28 December 2026)
 
@@ -38,3 +39,7 @@ The library itself: the controls, dialog boxes, the windows for files and folder
 Shortcuts, the About box, updates, import and export, the color picker, the preview panel, tabs, trees and tables, on Qt Quick alone. Eighteen
 rounds of review. What the rounds taught: a page that is not shown says of everything on it that it is not shown either, so a search in it
 first shows what hides it; and a list that gets new rows must keep its place and its chosen rows itself.
+
+## 0.0.1 (28 December 2026)
+
+The project folder prepared: rules, settings, delivery scripts, license, requirements and documents.

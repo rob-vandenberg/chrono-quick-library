@@ -32,7 +32,8 @@ TestCase {
         show({mode: CFileDialog.Open, nameFilters: ["Texts (*.txt)", "All files (*)"]})
         verify(Outside.itemWith(dialog, "text", "one.txt"))
         verify(!Outside.itemWith(dialog, "text", "two.md"), "the filter")
-        verify(!Outside.itemWith(dialog, "text", ".hidden.txt"))
+        // A dot in front hides a file everywhere but on Windows.
+        compare(!!Outside.itemWith(dialog, "text", ".hidden.txt"), Qt.platform.os === "windows")
         const row = Outside.itemWith(dialog, "text", "one.txt")
         mouseDoubleClickSequence(row)
         tryVerify(() => given !== null)

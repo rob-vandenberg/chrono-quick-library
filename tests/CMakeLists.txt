@@ -1,7 +1,8 @@
 # --- Version ------------------------------------------------------------
-# CMakeLists.txt 0.0.6
+# CMakeLists.txt 0.0.7
 
 # --- Version history ----------------------------------------------------
+# v0.0.7: Folders of their own on Windows too
 # v0.0.6: test_dialogs plays the end of the session
 # v0.0.4: The tests of the desktop's places and of what a program adds itself
 # v0.0.3: The test of the UI Theme Editor
@@ -10,6 +11,7 @@
 find_package(Qt6 6.10 REQUIRED COMPONENTS Test QuickTest GuiPrivate)
 
 # Every test runs on a screen of its own, never on the desktop, with a home folder of its own.
+# USERPROFILE, APPDATA and LOCALAPPDATA are where Windows looks for them.
 function(chrono_quick_test name)
     qt_add_executable(${name} ${name}.cpp ${ARGN})
     target_link_libraries(${name} PRIVATE chrono_quick chrono_quickplugin Qt6::Test)
@@ -17,7 +19,7 @@ function(chrono_quick_test name)
     set(home "${CMAKE_CURRENT_BINARY_DIR}/home/${name}")
     file(MAKE_DIRECTORY "${home}/config" "${home}/data" "${home}/cache")
     set_tests_properties(${name} PROPERTIES TIMEOUT 20 ENVIRONMENT
-        "QT_QPA_PLATFORM=offscreen;HOME=${home};XDG_CONFIG_HOME=${home}/config;XDG_DATA_HOME=${home}/data;XDG_CACHE_HOME=${home}/cache")
+        "QT_QPA_PLATFORM=offscreen;HOME=${home};XDG_CONFIG_HOME=${home}/config;XDG_DATA_HOME=${home}/data;XDG_CACHE_HOME=${home}/cache;USERPROFILE=${home};APPDATA=${home}/config;LOCALAPPDATA=${home}/data")
 endfunction()
 
 chrono_quick_test(test_every_control)
@@ -42,12 +44,13 @@ target_compile_definitions(test_translations PRIVATE CHRONO_QUICK_LIBRARY_TRANSL
 # The tests in windows/ are QML: one program runs them, a file at a time
 qt_add_executable(test_in_windows test_in_windows.cpp)
 target_link_libraries(test_in_windows PRIVATE chrono_quick chrono_quickplugin Qt6::Test Qt6::QuickTest)
+# Qt splits the name of the file with the screen at a ":", so it stands there without its folder.
 foreach(name IN ITEMS settings shortcuts files exchange updates panels formats own_parts)
     add_test(NAME test_${name} COMMAND test_in_windows -input "${CMAKE_CURRENT_SOURCE_DIR}/windows/tst_${name}.qml")
     set(home "${CMAKE_CURRENT_BINARY_DIR}/home/${name}")
     file(MAKE_DIRECTORY "${home}/config" "${home}/data" "${home}/cache")
-    set_tests_properties(test_${name} PROPERTIES TIMEOUT 20 ENVIRONMENT
-        "QT_QPA_PLATFORM=offscreen:configfile=${CMAKE_CURRENT_SOURCE_DIR}/screen_1920x1080.json;HOME=${home};XDG_CONFIG_HOME=${home}/config;XDG_DATA_HOME=${home}/data;XDG_CACHE_HOME=${home}/cache")
+    set_tests_properties(test_${name} PROPERTIES TIMEOUT 20 WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}" ENVIRONMENT
+        "QT_QPA_PLATFORM=offscreen:configfile=screen_1920x1080.json;HOME=${home};XDG_CONFIG_HOME=${home}/config;XDG_DATA_HOME=${home}/data;XDG_CACHE_HOME=${home}/cache;USERPROFILE=${home};APPDATA=${home}/config;LOCALAPPDATA=${home}/data")
 endforeach()
 
 add_test(NAME test_no_widgets COMMAND "${CMAKE_COMMAND}" "-DSOURCES=${PROJECT_SOURCE_DIR}/src"

@@ -1,10 +1,12 @@
 # Roadmap of Chrono Quick Library
 
-The order and the steps are the owner's. Decided by the owner on 28 December 2026:
+The order is the owner's.
 
-1. The library, everything the library made with Qt Widgets has with windows: done in 0.0.2.
-2. The UI Theme Editor on this library, the first program made with it: done in 0.0.3.
-3. Chrono Vault 2.0 on this library.
-4. The parts neither program uses.
-
-Later, not planned yet: Windows, then a phone. The windows with sections need a narrow layout for a phone.
+1. Done: the library, with everything the Chrono C++ library 7.1.112 has with windows (0.0.2).
+2. Done: the UI Theme Editor on this library, the first program made with it (0.0.3).
+3. Done: Chrono Vault 2.0 on this library, not released yet (0.0.4 to 0.0.6).
+4. Done: the documents, complete for any program that switches (0.0.7).
+5. Done: the library builds on Windows, and its tests pass there (0.0.7).
+6. Next: the public repository on GitHub, and a program that fetches the library from there.
+7. Proposed: what the documents name as "Not built so yet" in `decisions/`.
+8. Later: Chrono Text and Chrono Thumbnails; a phone, for which the windows with sections need a narrow layout.

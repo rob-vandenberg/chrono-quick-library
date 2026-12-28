@@ -1,45 +1,163 @@
-# Class overview
+# Class hierarchy
 
-"A < B" means: A is a B. C++ classes stand in `src/chrono_quick/`, in the folder that is named; the rest is QML.
+Every class and QML type of the library, by what it is built on: an indented one inherits from the one above it. One that is added, renamed or removed changes this page in the same version. The names in C++ are in the namespace `chrono_quick`; the QML types are in the module `Chrono.Quick`. Those marked `*` are parts that the others are made of, not for a program.
 
-## Windows
+## Windows (QML)
 
-1. `CWindow` (`dialog`): a main window; remembers its place and size.
-2. `CDialog` (`dialog`): the base of every window that opens over another one: buttons, Esc and Enter, blocking, place.
-   1. `CDialogBox` < `CDialog`: a question or a message.
-   2. `CDialogWindow` < `CDialog`: a window with contents of its own.
-      1. `CSectionsWindow` (`sections_window`) < `CDialogWindow`: a list of pages, a search, one page at a time.
-         1. `CSettingsWindow` < `CSectionsWindow`: OK, Apply, Cancel, Restore Defaults, Import and Export.
-            1. `CPreferencesWindow` < `CSettingsWindow`
-            2. `CShortcutsWindow` < `CSettingsWindow`
-      2. `CAboutBox` (`about_box`), `CFileDialog` (`files`), `CPartsDialog` (`import_export`) < `CDialogWindow`
-   3. `CColourPicker` (`color_picker`) < `CDialog`
-3. `CSection` (`sections_window`): a page. `CSettingsSection` < `CSection`: a page with settings; `CGeneralSection`,
-   `CRegionalFormatsSection` and `CKeyboardShortcutsSection` < `CSettingsSection`.
+```
+Window (Qt Quick)
+├── CWindow                             a main window; remembers its place and size
+└── CDialog                             what every window over another one shares: buttons, Esc and Enter, blocking, place
+    ├── CDialogBox                      a box that tells or asks something
+    │   └── CPartsDialog *              a tick box for each part to import or export
+    ├── CDialogWindow                   a window that can be resized, beside the main window or blocking it
+    │   ├── CAboutBox                   the About box
+    │   └── CSectionsWindow             a window with sections at the left, and a search
+    │       └── CSettingsWindow         what the two below share: OK, Apply, Cancel, unsaved changes, Import and Export
+    │           ├── CPreferencesWindow  Preferences
+    │           └── CShortcutsWindow    Keyboard Shortcuts
+    ├── CFileDialog                     open, save, choose a folder
+    └── CColourPicker                   choose a color
+FileDialog, FolderDialog (Qt Quick Dialogs)
+└── CPhoneFileWindow *, CPhoneFolderWindow *   the phone's own windows
+```
 
-## Controls (`controls`)
+## Pages of a window with sections (QML)
 
-1. Texts: `CText`, `CLabel`, `CIconText`, `CIcon`, `CToolTip`.
-2. Buttons: `CButton`, `CIconButton`, `CTickBox`, `CRadioButton`, `CSwitch`.
-3. Fields: `CTextField`, `CSearchField`, `CTextArea`, `CNumberField`, `CDropDown`, `CSlider`; `CScaleSlider`.
-4. Menus: `CMenuBar`, `CMenuBarItem`, `CMenu`, `CMenuItem`, `CMenuSeparator`, `CTextMenu`.
-5. Lists: `CListRow`, `CTable`, `CTree`, `CScrollView`, `CScrollBar`.
-6. Larger parts: `CGroupBox`, `CTabBar`, `CTabButton`, `CSplitView`, `CSplitHandle`, `CPreviewPanel` with `CPreviewSwitch`.
-7. Work under way: `CProgressBar`, `CBusyIndicator`.
-8. Rows and columns that give every item exactly the size it asks for: `CExactRow`, `CExactColumn`.
-9. Parts the others are made of: `CButtonPanel`, `CFieldPanel`, `CPopupPanel`, `CArrow`, `CTickMark`, `CDialogButtons`.
+```
+FocusScope
+└── CSection                            a page
+    └── CSettingsSection                a page with settings: hasChanges, save(), revert(), restoreDefaults()
+        ├── CGeneralSection             General, with Check for updates
+        ├── CRegionalFormatsSection     Regional Formats
+        └── CKeyboardShortcutsSection   the shortcuts
+```
 
-## Objects for QML
+## Controls (QML)
 
-1. `CProgram` (`program`): what the program is; language, theme, scaling, updates.
-2. `CStyle` (`look`): `CStyle.colours`, the colors of the window an item is in (`CColours`).
-3. `CScale` (`look`): the UI scaling. `CIcons`: the icons. `CMnemonics`: the letters after "&".
-4. `CWindowTools`, `CWindowPlace` (`look`), `CWindowBlocker`, `CClipboard`, `CStandardButton` (`dialog`).
-5. `CShortcuts` (`sections_window`): the keys of the commands. `CFormats` (`regional_formats`): dates, times, numbers.
-6. `CImportExport`, `CExchange` (`import_export`), `CUpdateSteps`, `CUpdater` (`updates`).
-7. `CFiles`, `CFolderModel` (`files`), `CColourTools`, `CScreenColourPicking` (`color_picker`), `CDropArea` (`drag_and_drop`).
+Each is made on the type of `QtQuick.Templates` that is named, which has the behavior and no look.
 
-## C++ without windows
+```
+AbstractButton
+├── Button          CButton, CIconButton
+├── CheckBox        CTickBox
+├── RadioButton     CRadioButton
+├── Switch          CSwitch
+├── TabButton       CTabButton
+├── ItemDelegate    CListRow
+├── MenuItem        CMenuItem
+└── MenuBarItem     CMenuBarItem
+Control
+├── CTable                              a table with a header
+├── CTree                               a tree
+├── ComboBox        CDropDown
+├── SpinBox         CNumberField
+├── Slider          CSlider
+├── ScrollBar       CScrollBar
+├── ProgressBar     CProgressBar
+├── BusyIndicator   CBusyIndicator
+├── MenuBar         CMenuBar
+├── MenuSeparator   CMenuSeparator
+├── SplitView       CSplitView
+├── TabBar          CTabBar
+├── Pane            CTextArea
+│                   CTextField
+│                   └── CSearchField    a field to search, with a cross that empties it
+├── ScrollView      CScrollView
+└── GroupBox        CGroupBox
+Popup
+├── ToolTip         CToolTip
+└── Menu            CMenu
+                    └── CTextMenu       the menu of a field: Cut, Copy, Paste and what goes with them
+Image               CIcon               an icon of the library or the program
+Item
+├── CText                               a text
+├── CIconText                           an icon with a text beside it
+│   └── CLabel                          the name of a field, with a letter for Alt
+├── CPreviewPanel                       a list with its preview panel
+├── CKeyQuestion                        asks for a new key
+├── CImportExport                       the one import and export of a program
+├── CUpdateSteps                        the boxes of the update
+├── CArrow *                            the arrow of a dropdown or a submenu
+└── CColourPatch *, CColourGrid *, CColourFrame *   parts of the color picker
+ColumnLayout        CExactColumn        a column that is at every scale as large as at 100%, enlarged
+RowLayout           CExactRow           a row that is so too
+│                   └── CDialogButtons *   the buttons of a dialog
+└── CScaleSlider                        the slider with the UI scaling
+Rectangle           CButtonPanel *, CFieldPanel *, CPopupPanel *, CTickMark *, CSplitHandle *
+QtObject            CPreviewSwitch      whether a preview panel is open
+```
 
-`ColourTable`, `loadUiTheme()`, `CRegionalFormats`, `CUpdateCheck`, `CProgramRestart`, `ExportFile`, `CShortcutProgram`,
-`CCommandKeys`, `CProgramParts`, `QtArguments`.
+## Objects for QML (C++)
+
+```
+QObject
+├── CProgram                singleton: what the program is, and its language, theme, scaling and updater
+├── CScale                  singleton: the UI scaling
+├── CIcons                  singleton: the icons
+├── CMnemonics              singleton: the letters after "&"
+├── CWindowTools            singleton: the room on a screen, the width of a text, the flags of a dialog
+├── CClipboard              singleton: the clipboard
+├── CStandardButton         singleton: the usual buttons, with their words and icons
+├── CFiles                  singleton: paths, folders, small choices that are kept
+├── CShortcuts              singleton: the keys of the program's commands
+├── CFormats                singleton: dates, times and numbers in the user's formats
+├── CColourTools            singleton: calculations for the color picker
+├── CColours                the colors of a table, by the names of their roles
+├── CUpdater                check, download, install, restart
+├── CExchange               reads and writes the files of Import and Export
+├── CWindowPlace            a window's size and place, kept
+├── CWindowBlocker          singleton: our own modal: which windows are blocked
+├── CWindowKeys             runs keys from everywhere in one window, pairs too
+├── CPageSearch *           singleton: finds texts on the pages
+├── CKeyCatcher             catches the key that the user presses for a command
+├── CRowKeeper *            keeps the chosen rows of a list that gets new rows
+└── CScreenColourPicking *  Pick Screen Color
+QQuickAttachedPropertyPropagator
+└── CStyle                  CStyle.colours: the colors of the window an item is in
+QQuickItem
+└── CDropArea               takes what is dropped on it
+QAbstractListModel
+└── CFolderModel *          the files of a folder
+```
+
+## C++ only
+
+```
+Stand-alone
+├── CShortcutProgram                    what a program tells Keyboard Shortcuts
+│   └── CCommandKeys                    the same for a program with a plain list of commands
+├── CProgramParts                       what a program tells Import and Export
+├── CSettingsPart                       settings that are saved, put back, exported and imported as one
+├── CRegionalFormats                    formats for C++
+├── ColourTable                         a theme's base colors and the roles made from them
+├── CCustomUiTheme                      the colors of the theme Custom, and their file
+├── CProgramRestart                     starts the program again
+├── CPassingSettings                    settings that are only in memory
+├── ExportFile                          the file of Import and Export
+├── VsCodeColours                       every color VS Code shows with a theme
+└── QtArguments                         the arguments for Qt, with -nograb
+QObject
+├── CDropSender                         what became of something that was dragged away
+└── ProgramScaleNotifier                tells that the scaling changed
+QEvent
+└── CKeyPairEvent *
+
+Functions only (namespaces)
+├── drop_answer                         the receiver's side of a drop
+├── CUpdateCheck                        which release to offer; with Release, ReleaseFile and Offer
+├── CSettingsFile                       the settings as a part of a file of Export
+├── import_sentences *                  the sentences of the import
+├── vs_code_theme, vs_code_ui_colours, vs_code_table *   themes for VS Code
+└── functions of chrono_quick           loadUiTheme(), contrast(), canBeFileName(), programScaleFactor() and others, in the headers of their folders
+
+Plain data (struct, enum)
+├── ProgramFacts                        what a program tells CProgram
+├── BaseColour, ColourRole, ApplicationColour, UiThemeEntry, TextOnBackgrounds
+├── CImportedSettings, CFoundFile       what an import read
+├── VsCodeTheme, VsCodeTokenRow
+├── HsvColour, DesktopPlace
+└── RoleRow *, BaseRow *                rows of the table for VS Code themes
+```
+
+The folder of each group is under `src/chrono_quick/`; its page in `docs/` describes it. The classes of the UI Theme Editor, a program of its own, are on [its page](ui-theme-editor.md).

@@ -1,7 +1,8 @@
 # --- Version ------------------------------------------------------------
-# CMakeLists.txt 0.0.3
+# CMakeLists.txt 0.0.7
 
 # --- Version history ----------------------------------------------------
+# v0.0.7: Without the warnings of Qt's own headers on Windows
 # v0.0.3: Initial release: the UI Theme Editor
 
 # The parts are a library of their own, so the test checks the very windows the program shows.
@@ -30,11 +31,11 @@ qt_add_resources(chrono_ui_theme_editor_parts chrono_ui_theme_editor_license PRE
     FILES "${PROJECT_SOURCE_DIR}/LICENSE")
 qt_add_resources(chrono_ui_theme_editor_parts chrono_ui_theme_editor_icon PREFIX "/ui-theme-editor" BASE "${PROJECT_SOURCE_DIR}/art"
     FILES "${PROJECT_SOURCE_DIR}/art/chrono-ui-theme-editor.svg")
-target_compile_options(chrono_ui_theme_editor_parts PRIVATE "$<IF:$<CXX_COMPILER_ID:MSVC>,/W4,-Wall;-Wextra;-Wpedantic>")
+target_compile_options(chrono_ui_theme_editor_parts PRIVATE "$<IF:$<CXX_COMPILER_ID:MSVC>,/W4;/wd4702,-Wall;-Wextra;-Wpedantic>")
 target_include_directories(chrono_ui_theme_editor_parts PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
 target_link_libraries(chrono_ui_theme_editor_parts PUBLIC chrono_quick)
 
 qt_add_executable(chrono-ui-theme-editor WIN32 main.cpp)
 target_compile_definitions(chrono-ui-theme-editor PRIVATE UI_THEME_EDITOR_VERSION="${PROJECT_VERSION}")
-target_compile_options(chrono-ui-theme-editor PRIVATE "$<IF:$<CXX_COMPILER_ID:MSVC>,/W4,-Wall;-Wextra;-Wpedantic>")
+target_compile_options(chrono-ui-theme-editor PRIVATE "$<IF:$<CXX_COMPILER_ID:MSVC>,/W4;/wd4702,-Wall;-Wextra;-Wpedantic>")
 target_link_libraries(chrono-ui-theme-editor PRIVATE chrono_ui_theme_editor_parts chrono_ui_theme_editor_partsplugin chrono_quickplugin)

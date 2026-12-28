@@ -10,9 +10,10 @@
 # The library carries its translations itself, under :/chrono_quick/i18n, and CProgram loads the one of the language in use.
 
 # --- Version ------------------------------------------------------------
-# translations.cmake 0.0.2
+# translations.cmake 0.0.7
 
 # --- Version history ----------------------------------------------------
+# v0.0.7: Builds with make too
 # v0.0.2: Initial release
 
 find_package(Qt6 REQUIRED COMPONENTS LinguistTools)
@@ -32,6 +33,7 @@ add_custom_target(update_quick_library_translations
 function(chrono_quick_add_translations target)
     file(GLOB po_files CONFIGURE_DEPENDS "${CHRONO_QUICK_TRANSLATIONS_DIR}/chrono-quick-library_*.po")
     set(qm_files "")
+    file(MAKE_DIRECTORY "${CMAKE_CURRENT_BINARY_DIR}/i18n") # make does not make it itself
     foreach(po_file IN LISTS po_files)
         get_filename_component(name "${po_file}" NAME_WE)
         set(qm_file "${CMAKE_CURRENT_BINARY_DIR}/i18n/${name}.qm")

@@ -1,10 +1,11 @@
 cmake_minimum_required(VERSION 3.21)
-project(chrono-quick-library VERSION 0.0.6 LANGUAGES CXX)
+project(chrono-quick-library VERSION 0.0.7 LANGUAGES CXX)
 
 # --- Version ------------------------------------------------------------
-# CMakeLists.txt 0.0.6
+# CMakeLists.txt 0.0.7
 
 # --- Version history ----------------------------------------------------
+# v0.0.7: Version 0.0.7; builds on Windows without the warnings of Qt's own headers
 # v0.0.6: A shortcut that goes on working behind a dialog
 # v0.0.5: A number field that keeps following its setting
 # v0.0.4: What Chrono Vault needs
@@ -238,7 +239,7 @@ if(ANDROID OR IOS)
     endforeach()
     target_link_libraries(chrono_quick PUBLIC Qt6::QuickDialogs2)
 endif()
-target_compile_options(chrono_quick PRIVATE "$<IF:$<CXX_COMPILER_ID:MSVC>,/W4,-Wall;-Wextra;-Wpedantic>")
+target_compile_options(chrono_quick PRIVATE "$<IF:$<CXX_COMPILER_ID:MSVC>,/W4;/wd4702,-Wall;-Wextra;-Wpedantic>")
 
 qt_add_resources(chrono_quick chrono_quick_icons PREFIX "/chrono_quick" BASE art FILES
     art/picker-colors.json
