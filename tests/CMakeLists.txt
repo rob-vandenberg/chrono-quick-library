@@ -1,7 +1,8 @@
 # --- Version ------------------------------------------------------------
-# CMakeLists.txt 0.0.7
+# CMakeLists.txt 0.0.8
 
 # --- Version history ----------------------------------------------------
+# v0.0.8: test_shift_and_signs
 # v0.0.7: Folders of their own on Windows too
 # v0.0.6: test_dialogs plays the end of the session
 # v0.0.4: The tests of the desktop's places and of what a program adds itself
@@ -26,6 +27,7 @@ chrono_quick_test(test_every_control)
 chrono_quick_test(test_dialogs)
 target_link_libraries(test_dialogs PRIVATE Qt6::GuiPrivate)
 chrono_quick_test(test_start)
+chrono_quick_test(test_shift_and_signs)
 chrono_quick_test(test_contrast)
 chrono_quick_test(test_colour_table)
 chrono_quick_test(test_ui_theme_file)

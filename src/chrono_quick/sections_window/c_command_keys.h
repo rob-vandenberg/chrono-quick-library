@@ -18,10 +18,15 @@
 
 #include "chrono_quick/sections_window/c_shortcut_program.h"
 
+#include <QObject>
+
+#include <memory>
+
 // --- Version ------------------------------------------------------------
-// c_command_keys.h 0.0.2
+// c_command_keys.h 0.0.8
 
 // --- Version history ----------------------------------------------------
+// v0.0.8: Reads the kept keys again when the keyboard layout is known
 // v0.0.2: Initial release
 
 namespace chrono_quick {
@@ -44,11 +49,13 @@ public:
 
 private:
     Keys keptIn(const QSettings& settings) const;
+    void readAgainWithKeyboard();
 
     std::function<QList<Action>()> m_commands;
     Keys m_defaults;
     Keys m_keys;
     QSettings* m_settings;
+    std::unique_ptr<QObject> m_waiting; // for the keyboard, while its layout isn't known
 };
 
 } // namespace chrono_quick

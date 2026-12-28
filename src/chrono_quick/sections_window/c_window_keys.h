@@ -27,9 +27,10 @@
 #include <functional>
 
 // --- Version ------------------------------------------------------------
-// c_window_keys.h 0.0.2
+// c_window_keys.h 0.0.8
 
 // --- Version history ----------------------------------------------------
+// v0.0.8: A sign typed with Shift is named by its key; isSamePress() and corrected()
 // v0.0.2: Initial release
 
 class QKeyEvent;
@@ -91,9 +92,14 @@ public:
     // A digit or sign of the number pad: a key of its own, never the same as that of the main row.
     static bool isNumberPadKey(QKeyCombination key);
     static QKeySequence firstOf(const QKeySequence& keys);
-    // The key as a shortcut names it; `isKey` is false for Shift, Ctrl and the like, and for a key without a name.
+    // The key as a shortcut names it, a sign typed with Shift by its key: Ctrl+Shift+8, not Ctrl+Shift+*. `isKey` is false for Shift, Ctrl
+    // and the like, and for a key without a name.
     static QKeyCombination pressed(const QKeyEvent& press);
     static bool isKey(const QKeyEvent& press);
+    // Whether both are the same press on this keyboard: Ctrl++ and Ctrl+Shift+= on a US one.
+    static bool isSamePress(const QKeySequence& a, const QKeySequence& b);
+    // Kept keys with Shift and a sign, which Qt never runs, by their key; any other stays.
+    static QKeySequence corrected(const QKeySequence& keys);
     // Whether a window with sections, its fields or typing need the key.
     static bool isReserved(const QKeySequence& keys);
 

@@ -129,6 +129,7 @@ Stand-alone
 │   └── CCommandKeys                    the same for a program with a plain list of commands
 ├── CProgramParts                       what a program tells Import and Export
 ├── CSettingsPart                       settings that are saved, put back, exported and imported as one
+├── CKeyboardLayout *                   which key of the keyboard in use gives a sign with Shift
 ├── CRegionalFormats                    formats for C++
 ├── ColourTable                         a theme's base colors and the roles made from them
 ├── CCustomUiTheme                      the colors of the theme Custom, and their file
@@ -136,7 +137,7 @@ Stand-alone
 ├── CPassingSettings                    settings that are only in memory
 ├── ExportFile                          the file of Import and Export
 ├── VsCodeColours                       every color VS Code shows with a theme
-└── QtArguments                         the arguments for Qt, with -nograb
+└── QtArguments                         the arguments for Qt, on Linux with -nograb
 QObject
 ├── CDropSender                         what became of something that was dragged away
 └── ProgramScaleNotifier                tells that the scaling changed

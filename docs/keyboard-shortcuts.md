@@ -23,7 +23,7 @@ chrono_quick::CShortcuts::setProgram(&keys);
 1. A command has an **id**, which is never shown and never changes, because the settings and exports hold it; the **heading** it stands under (one level: "Right-click menu: Tools" is a heading as any other); its **name**, in the words of the menu. The function gives them in the language that is in use, so it is called again after a change of language.
 2. The second argument has the first keys, more than one if you want; a command that isn't in it has none. "Ctrl+K, Ctrl+C" is a pair: two keys in a row.
 3. `CCommandKeys` keeps a command under `shortcuts/<id>`, only where its keys differ from the first ones. So a later version can give a command another first key, and it reaches every user who didn't change it.
-4. **A sign is written without Shift**, whatever a keyboard needs for it: `"+"`, `"?"`, `"Ctrl+*"`, never `"Shift++"`: Qt compares a `Shortcut` with the sign itself, and "Shift++" never runs. Shift stands with letters and with keys such as F5: `"Ctrl+Shift+S"`. Keys that a program kept with Shift and a sign are copied without the Shift.
+4. **A sign in a first key is written without Shift**, whatever a keyboard needs for it: `"+"`, `"?"`, `"Ctrl+*"`, never `"Ctrl+Shift+*"`, which Qt never runs. Shift stands with letters and with keys such as F5: `"Ctrl+Shift+S"`. **A key the user types** with Shift and a sign is kept by the key without Shift, on the keyboard in use: Ctrl+Shift+8 on a US one. Both ways to write a press, `Ctrl++` and `Ctrl+Shift+=`, count as the same key. Kept keys and imported ones such as Ctrl+Shift+* are corrected when they are read.
 5. `keys` lives until after the last window.
 
 ## In the windows
@@ -119,7 +119,7 @@ In QML the signal opens a `CDialogWindow` with `transientParent: shortcuts` (the
 
 When something other than the window changes keys or commands, call `CShortcuts::instance()->tellChanged()`.
 
-`unknown(keys)` comes when the second key made no pair, `end()` stops the waiting, and `isWaiting` tells whether it waits. In C++ `CWindowKeys` also has `isPair()`, `firstOf()`, `isNumberPadKey()`, `pressed()`, `isKey()` and `isReserved()`: whether a window with sections, its fields or typing need the key.
+`unknown(keys)` comes when the second key made no pair, `end()` stops the waiting, and `isWaiting` tells whether it waits. In C++ `CWindowKeys` also has `isPair()`, `firstOf()`, `isNumberPadKey()`, `pressed()`, `isKey()`, `isSamePress()`, `corrected()` and `isReserved()`: whether a window with sections, its fields or typing need the key.
 
 ## Asking for a key in a window of the program's own
 
@@ -157,12 +157,11 @@ A `Shortcut` runs again and again while its key is held; `autoRepeat: false` let
 
 bool isKeyOf(const QString& id, const QKeyEvent& press)
 {
-    QKeyCombination key = chrono_quick::CWindowKeys::pressed(press);
-    if (key.key() > Qt::Key_Space && key.key() < Qt::Key_Escape && !QChar::isLetterOrNumber(uint(key.key())))
-        key = QKeyCombination(key.keyboardModifiers() & ~Qt::ShiftModifier, key.key());   // a sign has no Shift
-    const QKeySequence pressed(key);
+    const QKeySequence pressed(chrono_quick::CWindowKeys::pressed(press));
     const QStringList keys = chrono_quick::CShortcuts::instance()->keys(id);
-    return std::any_of(keys.begin(), keys.end(), [&](const QString& key) { return QKeySequence::fromString(key, QKeySequence::PortableText) == pressed; });
+    return std::any_of(keys.begin(), keys.end(), [&](const QString& key) {
+        return chrono_quick::CWindowKeys::isSamePress(QKeySequence::fromString(key, QKeySequence::PortableText), pressed);
+    });
 }
 ```
 

@@ -26,9 +26,10 @@
 #include <functional>
 
 // --- Version ------------------------------------------------------------
-// c_shortcut_program.h 0.0.2
+// c_shortcut_program.h 0.0.8
 
 // --- Version history ----------------------------------------------------
+// v0.0.8: isSameKey() goes by the keyboard in use
 // v0.0.2: Initial release
 
 namespace chrono_quick {
@@ -60,8 +61,8 @@ public:
     virtual void saveKeys() = 0;
     // Whether the action cannot have the key, because something else needs it. Of two keys in a row the first is looked at.
     virtual bool isReserved(const QString&, const QKeySequence&) const { return false; }
-    // Whether two keys are one and the same on the keyboard, although written differently.
-    virtual bool isSameKey(const QKeySequence& a, const QKeySequence& b) const { return a == b; }
+    // Whether two keys are one and the same on the keyboard, although written differently, such as Ctrl++ and Ctrl+Shift+= on a US one.
+    virtual bool isSameKey(const QKeySequence& a, const QKeySequence& b) const;
     // Whether only one of the two can be in use: they are the same, or the one is the first key of the other.
     bool isInTheWay(const QKeySequence& a, const QKeySequence& b) const;
     // Whether the context always makes clear which of the two actions a shared key runs.

@@ -24,9 +24,10 @@
 #include <QtQml/qqmlregistration.h>
 
 // --- Version ------------------------------------------------------------
-// c_shortcuts.h 0.0.2
+// c_shortcuts.h 0.0.8
 
 // --- Version history ----------------------------------------------------
+// v0.0.8: program()
 // v0.0.2: Initial release
 
 namespace chrono_quick {
@@ -56,6 +57,7 @@ public:
     static CShortcuts* create(QQmlEngine* engine, QJSEngine* script);
     // Of the program, once, before its first window; it outlives the windows.
     static void setProgram(CShortcutProgram* program);
+    const CShortcutProgram* program() const { return m_program; }
 
     int revision() const { return m_revision; }
     QVariantList pages() const;

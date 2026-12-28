@@ -91,7 +91,7 @@ TestCase {
 4. The program's own QML module is there when the test links the target that holds it. Put the windows of the program in a library of their own (`qt_add_library`, `qt_add_qml_module`), which the program and its tests link.
 5. **Updates**: a test never looks on GitHub: it doesn't call `startAutomaticChecks()` or `checkNow()`. The functions of `CUpdater` whose names end in `ForTests` give the answers of GitHub and of the installer.
 6. **The files a test opens are its own.** Never the settings, the themes or the documents of the user: with `HOME` and `XDG_CONFIG_HOME` in the `ENVIRONMENT` of the test, nothing can reach them.
-7. **`-nograb`**: a test makes a `chrono_quick::QtArguments` of `argc` and `argv` and looks for the word among its `values()`.
+7. **`-nograb`**: a test makes a `chrono_quick::QtArguments` of `argc` and `argv` and looks for the word among its `values()`. That holds on Linux; on Windows the switch means nothing, and `values()` holds the arguments as they were given.
 
 8. **What only the desktop can show**, such as the buttons of a title bar or a place on the screen, isn't there without a screen: `QT_QPA_PLATFORM=offscreen` has no window manager. A test for that needs a real one on a screen of its own; the library offers none.
 

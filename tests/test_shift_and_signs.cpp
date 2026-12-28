@@ -1,0 +1,232 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+//
+// The Chrono Quick library, shared by every Chrono program.
+// Copyright (C) 2026 Rob Vandenberg <RobVandenberg64@gmail.com>
+//
+// This program is free software: you can redistribute it and/or modify it
+// under the terms of the GNU Affero General Public License version 3 as
+// published by the Free Software Foundation.
+//
+// This program is distributed in the hope that it will be useful, but
+// WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the GNU Affero
+// General Public License for more details.
+//
+// You should have received a copy of the GNU Affero General Public License
+// along with this program. If not, see <https://www.gnu.org/licenses/>.
+#include "chrono_quick/sections_window/c_command_keys.h"
+#include "chrono_quick/sections_window/c_key_catcher.h"
+#include "chrono_quick/sections_window/c_keyboard_layout.h"
+#include "chrono_quick/sections_window/c_shortcuts.h"
+#include "chrono_quick/sections_window/c_window_keys.h"
+
+#include <QKeyEvent>
+#include <QSettings>
+#include <QTemporaryDir>
+#include <QTest>
+#include <QWindow>
+
+// --- Version ------------------------------------------------------------
+// test_shift_and_signs.cpp 0.0.8
+
+// --- Version history ----------------------------------------------------
+// v0.0.8: Initial release
+
+using namespace chrono_quick;
+
+namespace {
+
+CKeyboardLayout layoutOf(const QString& plain, const QString& withShift)
+{
+    CKeyboardLayout layout;
+    for (qsizetype place = 0; place < plain.size(); ++place) {
+        layout.plain.insert(plain[place].unicode());
+        layout.withShift.insert(withShift[place].unicode(), plain[place].unicode());
+    }
+    return layout;
+}
+
+QKeySequence key(const char* text)
+{
+    return QKeySequence::fromString(QString::fromLatin1(text), QKeySequence::PortableText);
+}
+
+QStringList texts(const QList<QKeySequence>& keys)
+{
+    QStringList list;
+    for (const QKeySequence& each : keys)
+        list.append(each.toString(QKeySequence::PortableText));
+    return list;
+}
+
+} // namespace
+
+// A key with Shift and a sign goes by the key without Shift, on the keyboard in use: Ctrl+Shift+8, never Ctrl+Shift+*, which Qt doesn't run.
+class TestShiftAndSigns : public QObject
+{
+    Q_OBJECT
+
+private slots:
+    void init()
+    {
+        CKeyboardLayout::useForTests(&m_us);
+        m_file = std::make_unique<QTemporaryDir>();
+    }
+    void cleanup() { CKeyboardLayout::useForTests(nullptr); }
+
+    void aPressIsNamedByItsKey()
+    {
+        const auto named = [](Qt::KeyboardModifiers modifiers, Qt::Key pressed) {
+            return QKeySequence(CWindowKeys::pressed(QKeyEvent(QEvent::KeyPress, pressed, modifiers))).toString(QKeySequence::PortableText);
+        };
+        const Qt::KeyboardModifiers both = Qt::ControlModifier | Qt::ShiftModifier;
+        QCOMPARE(named(both, Qt::Key_Asterisk), QStringLiteral("Ctrl+Shift+8"));
+        QCOMPARE(named(both, Qt::Key_Plus), QStringLiteral("Ctrl+Shift+="));
+        QCOMPARE(named(both, Qt::Key_S), QStringLiteral("Ctrl+Shift+S"));
+        QCOMPARE(named(both, Qt::Key_F5), QStringLiteral("Ctrl+Shift+F5"));
+        QCOMPARE(named(Qt::ControlModifier, Qt::Key_8), QStringLiteral("Ctrl+8"));
+        QCOMPARE(named(both | Qt::KeypadModifier, Qt::Key_Asterisk), QStringLiteral("Ctrl+Shift+Num+*"));
+        // No key of this keyboard gives it: the form that Qt runs.
+        QCOMPARE(named(both, Qt::Key_section), QStringLiteral("Ctrl+\u00a7"));
+        CKeyboardLayout::useForTests(&m_german);
+        QCOMPARE(named(both, Qt::Key_ParenLeft), QStringLiteral("Ctrl+Shift+8"));
+        QCOMPARE(named(both, Qt::Key_Asterisk), QStringLiteral("Ctrl+Shift++"));
+        QCOMPARE(named(both, Qt::Key_Question), QStringLiteral("Ctrl+Shift+\u00df"));
+        QVERIFY(QKeySequence::fromString(QStringLiteral("Ctrl+Shift+\u00df"), QKeySequence::PortableText) == CWindowKeys::pressed(QKeyEvent(QEvent::KeyPress, Qt::Key_Question, both)));
+    }
+
+#ifdef Q_OS_WIN
+    void windowsTellsTheLayoutInUse()
+    {
+        CKeyboardLayout::useForTests(nullptr);
+        const CKeyboardLayout layout = CKeyboardLayout::inUse();
+        QVERIFY(layout.isKnown());
+        QVERIFY(!layout.withShift.isEmpty());
+    }
+#endif
+
+    void theQuestionForAKeyKeepsBothKeysOfAPairSo()
+    {
+        QWindow window;
+        CKeyCatcher catcher;
+        catcher.setProperty("window", QVariant::fromValue(&window));
+        catcher.setProperty("isCatching", true);
+        window.show();
+        QTest::keyClick(&window, Qt::Key_Asterisk, Qt::ControlModifier | Qt::ShiftModifier);
+        QCOMPARE(catcher.property("keys").toString(), QStringLiteral("Ctrl+Shift+8"));
+        // A key without a name, such as the accents of a German keyboard, is no key for a command.
+        QTest::keyClick(&window, Qt::Key_Dead_Grave, Qt::ControlModifier | Qt::ShiftModifier);
+        QCOMPARE(catcher.property("keys").toString(), QStringLiteral("Ctrl+Shift+8"));
+        QTest::keyClick(&window, Qt::Key_Ampersand, Qt::ControlModifier | Qt::ShiftModifier);
+        QCOMPARE(catcher.property("keys").toString(), QStringLiteral("Ctrl+Shift+8, Ctrl+Shift+7"));
+    }
+
+    void itRunsAloneAndInAPair()
+    {
+        QWindow window;
+        window.show();
+        QStringList ran;
+        CWindowKeys keys;
+        keys.setWindow(&window);
+        keys.setEntries({{key("Ctrl+Shift+8"), [&ran] { ran.append(QStringLiteral("alone")); }, {}},
+                         {key("Ctrl+Shift+7, Ctrl+Shift+9"), [&ran] { ran.append(QStringLiteral("pair")); }, {}},
+                         {key("Ctrl++"), [&ran] { ran.append(QStringLiteral("plus")); }, {}}});
+        const Qt::KeyboardModifiers both = Qt::ControlModifier | Qt::ShiftModifier;
+        QTest::keyClick(&window, Qt::Key_Asterisk, both);
+        QTest::keyClick(&window, Qt::Key_Ampersand, both);
+        QTest::keyClick(&window, Qt::Key_ParenLeft, both);
+        QTest::keyClick(&window, Qt::Key_Plus, both);
+        QCOMPARE(ran, (QStringList{QStringLiteral("alone"), QStringLiteral("pair"), QStringLiteral("plus")}));
+    }
+
+    void keptKeysAreCorrectedWhenTheyAreRead()
+    {
+        QSettings settings(m_file->filePath(QStringLiteral("settings.ini")), QSettings::IniFormat);
+        settings.setValue(QStringLiteral("shortcuts/one"), QStringList{QStringLiteral("Ctrl+Shift+*"), QStringLiteral("Ctrl+Shift++"), QStringLiteral("Ctrl+K, Ctrl+Shift+&")});
+        settings.setValue(QStringLiteral("shortcuts/two"),
+                          QStringList{QStringLiteral("Ctrl+*"), QStringLiteral("Ctrl+Shift+/"), QStringLiteral("Ctrl+Shift+S"), QStringLiteral("Ctrl+Shift+\u00a7")});
+        settings.setValue(QStringLiteral("shortcuts/three"), QStringList{QStringLiteral("Ctrl+Shift+F5"), QStringLiteral("Ctrl+Shift+Num+*")});
+        const CCommandKeys keys(commands, {{QStringLiteral("zoom"), {QStringLiteral("Ctrl++")}}}, &settings);
+        // Ctrl+Shift+8 is the same press as the Ctrl+* of the other command, and Ctrl+Shift+= as the default Ctrl++: those worked before.
+        QCOMPARE(texts(keys.keys(QStringLiteral("one"))), QStringList{QStringLiteral("Ctrl+K, Ctrl+Shift+7")});
+        QCOMPARE(texts(keys.keys(QStringLiteral("two"))),
+                 (QStringList{QStringLiteral("Ctrl+*"), QStringLiteral("Ctrl+Shift+/"), QStringLiteral("Ctrl+Shift+S"), QStringLiteral("Ctrl+Shift+\u00a7")}));
+        QCOMPARE(texts(keys.keys(QStringLiteral("three"))), (QStringList{QStringLiteral("Ctrl+Shift+F5"), QStringLiteral("Ctrl+Shift+Num+*")}));
+        QCOMPARE(texts(keys.keys(QStringLiteral("zoom"))), QStringList{QStringLiteral("Ctrl++")});
+    }
+
+    void anImportIsCorrectedAndAnExportHoldsTheKey()
+    {
+        QSettings settings(m_file->filePath(QStringLiteral("settings.ini")), QSettings::IniFormat);
+        QSettings given(m_file->filePath(QStringLiteral("import.ini")), QSettings::IniFormat);
+        QSettings made(m_file->filePath(QStringLiteral("export.ini")), QSettings::IniFormat);
+        given.setValue(QStringLiteral("shortcuts/one"), QStringList{QStringLiteral("Ctrl+Shift+*")});
+        CCommandKeys keys(commands, {}, &settings);
+        keys.load(given);
+        QCOMPARE(texts(keys.keys(QStringLiteral("one"))), QStringList{QStringLiteral("Ctrl+Shift+8")});
+        keys.write(made);
+        QCOMPARE(made.value(QStringLiteral("shortcuts/one")).toStringList(), QStringList{QStringLiteral("Ctrl+Shift+8")});
+        keys.saveKeys();
+        QCOMPARE(settings.value(QStringLiteral("shortcuts/one")).toStringList(), QStringList{QStringLiteral("Ctrl+Shift+8")});
+    }
+
+    void keysAreReadAgainWhenTheKeyboardIsKnown()
+    {
+        const CKeyboardLayout unknown;
+        CKeyboardLayout::useForTests(&unknown);
+        QSettings settings(m_file->filePath(QStringLiteral("settings.ini")), QSettings::IniFormat);
+        settings.setValue(QStringLiteral("shortcuts/one"), QStringList{QStringLiteral("Ctrl+Shift+*")});
+        CCommandKeys keys(commands, {}, &settings);
+        keys.load(settings); // as a program with an isReserved() of its own does
+        CShortcuts::setProgram(&keys);
+        CKeyboardLayout::useForTests(&m_us);
+        QWindow window;
+        window.show();
+        window.requestActivate();
+        QTRY_COMPARE(CShortcuts::instance()->keys(QStringLiteral("one")), QStringList{QStringLiteral("Ctrl+Shift+8")});
+        QVERIFY(!CShortcuts::instance()->hasChanges());
+        CShortcuts::setProgram(nullptr);
+    }
+
+    void twoWaysToWriteAPressAreTheSameKey()
+    {
+        QVERIFY(CWindowKeys::isSamePress(key("Ctrl++"), key("Ctrl+Shift+=")));
+        QVERIFY(CWindowKeys::isSamePress(key("Ctrl+K, Ctrl+*"), key("Ctrl+K, Ctrl+Shift+8")));
+        QVERIFY(!CWindowKeys::isSamePress(key("Ctrl+="), key("Ctrl+Shift+=")));
+        QVERIFY(!CWindowKeys::isSamePress(key("Ctrl+Num++"), key("Ctrl+Shift+=")));
+        QVERIFY(CWindowKeys::isReserved(key("Shift+8")));
+
+        QSettings settings(m_file->filePath(QStringLiteral("settings.ini")), QSettings::IniFormat);
+        CCommandKeys keys(commands, {{QStringLiteral("zoom"), {QStringLiteral("Ctrl++"), QStringLiteral("Ctrl+0")}}}, &settings);
+        CShortcuts::setProgram(&keys);
+        CShortcuts* const shortcuts = CShortcuts::instance();
+        const QString one = QStringLiteral("one");
+        const QString press = QStringLiteral("Ctrl+Shift+=");
+        QCOMPARE(shortcuts->obstacle(one, press).value(QStringLiteral("kind")).toInt(), int(CShortcuts::Taken));
+        QCOMPARE(shortcuts->obstacle(QStringLiteral("zoom"), press).value(QStringLiteral("kind")).toInt(), int(CShortcuts::Own));
+        shortcuts->give(one, press);
+        QCOMPARE(shortcuts->keys(one), QStringList{press});
+        QCOMPARE(shortcuts->keys(QStringLiteral("zoom")), QStringList{QStringLiteral("Ctrl+0")});
+        // On a keyboard with a "+" of its own they are two keys.
+        CKeyboardLayout::useForTests(&m_german);
+        QVERIFY(!CWindowKeys::isSamePress(key("Ctrl++"), key("Ctrl+Shift+=")));
+        QVERIFY(CWindowKeys::isSamePress(key("Ctrl+?"), key("Ctrl+Shift+\xdf")));
+        CShortcuts::setProgram(nullptr);
+    }
+
+private:
+    static QList<CShortcutProgram::Action> commands()
+    {
+        QList<CShortcutProgram::Action> all;
+        for (const char* id : {"one", "two", "three", "zoom"})
+            all.append({QString::fromLatin1(id), QStringLiteral("Edit"), QString::fromLatin1(id)});
+        return all;
+    }
+
+    const CKeyboardLayout m_us = layoutOf(QStringLiteral("`1234567890-=[]\\;',./"), QStringLiteral("~!@#$%^&*()_+{}|:\"<>?"));
+    const CKeyboardLayout m_german = layoutOf(QStringLiteral("1234567890\u00df+#,.-<"), QStringLiteral("!\"\u00a7$%&/()=?*';:_>"));
+    std::unique_ptr<QTemporaryDir> m_file;
+};
+
+QTEST_MAIN(TestShiftAndSigns)
+#include "test_shift_and_signs.moc"

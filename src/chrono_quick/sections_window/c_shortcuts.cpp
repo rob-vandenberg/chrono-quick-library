@@ -24,9 +24,10 @@
 #include <algorithm>
 
 // --- Version ------------------------------------------------------------
-// c_shortcuts.cpp 0.0.2
+// c_shortcuts.cpp 0.0.8
 
 // --- Version history ----------------------------------------------------
+// v0.0.8: isSameKey() goes by the keyboard in use
 // v0.0.2: Initial release
 
 namespace chrono_quick {
@@ -62,6 +63,11 @@ QString textOf(const QKeySequence& key)
 }
 
 } // namespace
+
+bool CShortcutProgram::isSameKey(const QKeySequence& a, const QKeySequence& b) const
+{
+    return CWindowKeys::isSamePress(a, b);
+}
 
 bool CShortcutProgram::isInTheWay(const QKeySequence& a, const QKeySequence& b) const
 {

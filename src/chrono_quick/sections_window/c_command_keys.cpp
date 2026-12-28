@@ -16,12 +16,17 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 #include "chrono_quick/sections_window/c_command_keys.h"
 
+#include "chrono_quick/sections_window/c_keyboard_layout.h"
+#include "chrono_quick/sections_window/c_shortcuts.h"
 #include "chrono_quick/sections_window/c_window_keys.h"
 
+#include <QGuiApplication>
+
 // --- Version ------------------------------------------------------------
-// c_command_keys.cpp 0.0.2
+// c_command_keys.cpp 0.0.8
 
 // --- Version history ----------------------------------------------------
+// v0.0.8: Kept keys with Shift and a sign are corrected when they are read
 // v0.0.2: Initial release
 
 namespace chrono_quick {
@@ -48,6 +53,22 @@ CCommandKeys::CCommandKeys(std::function<QList<Action>()> commands, const QHash<
             m_defaults[each.key()].append(QKeySequence::fromString(text, QKeySequence::PortableText));
     }
     m_keys = m_settings != nullptr ? keptIn(*m_settings) : m_defaults;
+    auto* const program = qobject_cast<QGuiApplication*>(QCoreApplication::instance());
+    if (m_settings == nullptr || program == nullptr || CKeyboardLayout::inUse().isKnown())
+        return;
+    m_waiting = std::make_unique<QObject>();
+    QObject::connect(program, &QGuiApplication::focusWindowChanged, m_waiting.get(), [this] { readAgainWithKeyboard(); });
+}
+
+void CCommandKeys::readAgainWithKeyboard()
+{
+    if (!CKeyboardLayout::inUse().isKnown())
+        return;
+    m_waiting.release()->deleteLater(); // it is what calls this
+    const Keys before = m_keys;
+    m_keys = keptIn(*m_settings);
+    if (m_keys != before && CShortcuts::instance()->program() == this)
+        CShortcuts::instance()->tellChanged(true);
 }
 
 CShortcutProgram::Keys CCommandKeys::keptIn(const QSettings& settings) const
@@ -55,18 +76,34 @@ CShortcutProgram::Keys CCommandKeys::keptIn(const QSettings& settings) const
     Keys keys = m_defaults;
     const QList<Action> commands = m_commands();
     QStringList chosen;
+    Keys changed; // kept by an earlier version with Shift and a sign, which never ran
     for (const Action& action : commands) {
         if (!settings.contains(group + action.id))
             continue;
         chosen.append(action.id);
         QList<QKeySequence> own;
         for (const QString& text : settings.value(group + action.id).toStringList()) {
-            const QKeySequence key = QKeySequence::fromString(text, QKeySequence::PortableText);
+            const QKeySequence kept = QKeySequence::fromString(text, QKeySequence::PortableText);
+            const QKeySequence key = CWindowKeys::corrected(kept);
             // What a later version, or a hand, wrote and this one can't use, is left out.
-            if (!text.isEmpty() && !key.isEmpty() && key[0].key() != Qt::Key_unknown && !isReserved(action.id, key))
+            if (!text.isEmpty() && !key.isEmpty() && key[0].key() != Qt::Key_unknown && !isReserved(action.id, key)
+                && std::none_of(own.cbegin(), own.cend(), [&](const QKeySequence& each) { return isSameKey(each, key); })) {
                 own.append(key);
+                if (key != kept)
+                    changed[action.id].append(key);
+            }
         }
         keys.insert(action.id, own);
+    }
+    // Such a key goes when it turns out to be one that works for another command, a default too.
+    for (auto each = changed.cbegin(); each != changed.cend(); ++each) {
+        keys[each.key()].removeIf([&](const QKeySequence& key) {
+            return each.value().contains(key) && std::any_of(commands.cbegin(), commands.cend(), [&](const Action& other) {
+                const QList<QKeySequence> theirs = keys.value(other.id);
+                return other.id != each.key() && !mayShareKey(other.id, each.key())
+                       && std::any_of(theirs.cbegin(), theirs.cend(), [&](const QKeySequence& their) { return isInTheWay(their, key); });
+            });
+        });
     }
     // The user's own keys go before a default, such as that of a command a later version added: a key never belongs to two.
     for (const Action& action : commands) {
@@ -85,6 +122,7 @@ CShortcutProgram::Keys CCommandKeys::keptIn(const QSettings& settings) const
 
 void CCommandKeys::setKeys(const Keys& keys)
 {
+    m_waiting.reset(); // what is chosen now isn't read over
     m_keys.insert(keys);
 }
 
@@ -113,6 +151,8 @@ void CCommandKeys::write(QSettings& settings) const
 
 void CCommandKeys::load(const QSettings& settings)
 {
+    if (&settings != m_settings) // a program with an isReserved() of its own loads its settings once more when it is made
+        m_waiting.reset();
     m_keys = keptIn(settings);
 }
 

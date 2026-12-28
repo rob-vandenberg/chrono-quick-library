@@ -178,7 +178,7 @@ if(POLICY CMP0135)
     cmake_policy(SET CMP0135 NEW)  # the files of the archive get the time of the download
 endif()
 FetchContent_Declare(chrono_quick_library
-    URL https://github.com/rob-vandenberg/chrono-quick-library/archive/refs/tags/0.0.7.tar.gz
+    URL https://github.com/rob-vandenberg/chrono-quick-library/archive/refs/tags/0.0.8.tar.gz
     URL_HASH SHA256=0000000000000000000000000000000000000000000000000000000000000000)
 if(NOT DEFINED FETCHCONTENT_SOURCE_DIR_CHRONO_QUICK_LIBRARY AND EXISTS "${CMAKE_SOURCE_DIR}/../chrono-quick-library/CMakeLists.txt")
     set(FETCHCONTENT_SOURCE_DIR_CHRONO_QUICK_LIBRARY "${CMAKE_SOURCE_DIR}/../chrono-quick-library")
@@ -199,10 +199,10 @@ target_link_libraries(chrono-example PRIVATE chrono_quick chrono_quickplugin)
    or on the Windows computer, then gets a copy of the library's folder beside the program's folder, or anywhere (a second folder that the container mounts, for example), with
    `-DFETCHCONTENT_SOURCE_DIR_CHRONO_QUICK_LIBRARY=<that folder>` for `cmake`. For packages to test only: a release waits for the tag.
 2. **The hash** is that of the archive of the tag. A version's own README can't hold it, because the hash covers the README. It is calculated
-   after the tag is on GitHub, for example for 0.0.7:
+   after the tag is on GitHub, for example for 0.0.8:
 
    ```bash
-   curl -sL https://github.com/rob-vandenberg/chrono-quick-library/archive/refs/tags/0.0.7.tar.gz | sha256sum
+   curl -sL https://github.com/rob-vandenberg/chrono-quick-library/archive/refs/tags/0.0.8.tar.gz | sha256sum
    ```
 
 3. Use the newest tag. Another tag changes both the `URL` and the `URL_HASH` line.
@@ -210,7 +210,7 @@ target_link_libraries(chrono-example PRIVATE chrono_quick chrono_quickplugin)
    program's build scripts need no change for any of this, and no `add_subdirectory()` or path to the library stands anywhere else in the program.
 5. The builder of the packages works without the folder beside it, so it downloads the tag, as soon as there is one (until then: point 1). That is the build users get: do it once before a release.
 6. The `find_package(Qt6 6.10 REQUIRED COMPONENTS ...)` of the program names what the program uses itself, and these, or CMake warns about targets it
-   can't see: Core, Gui, Svg, Network, Concurrent, Qml, Quick and QuickControls2. The library finds its own, on Linux DBus too, on a phone
+   can't see: Core, Gui, Svg, Network, Concurrent, Qml, Quick and QuickControls2. The library finds its own, on Linux DBus too, and the private headers of Gui (on Debian and Ubuntu the package `qt6-base-private-dev`), on a phone
    QuickDialogs2. Warnings that "the qml plugin ... will not be linked" are of Qt itself and mean nothing: Qt's plugins are loaded when the program runs.
 
 `chrono_quick` brings its include folder (`#include "chrono_quick/program/c_program.h"`), its Qt modules, icons, fonts, UI themes and
@@ -284,7 +284,7 @@ int main(int argc, char* argv[])
 ```
 
 1. `QtArguments` gives Qt the switch `-nograb` ([-nograb](#-nograb-every-qt-program)). It must live as long as the application. The program reads its
-   own files and options from `argc` and `argv`, and file names on Windows [in another way](#-nograb-every-qt-program).
+   own files and options from `argc` and `argv`, and file names on Windows from [`QCoreApplication::arguments()`](#-nograb-every-qt-program).
 2. One `QSettings` for everything. For an option that starts the program without its settings, give it a `QSettings` with a file in a temporary folder: then nothing is read, and nothing is kept.
    For a theme for one run see [the theme](docs/look-and-scaling.md#the-theme). It is made before `start()` and lives until after the last window: windows write their places when they close.
 3. `CProgram::start()` puts the font, the kept language, the UI theme and the UI scaling in use, and makes the updater. It comes after the
@@ -403,31 +403,7 @@ The program reads its own files and options from its original `argc` and `argv`,
 of the library open inside their window and take nothing; the switch is for what Qt opens itself, and every program keeps its test for it
 ([Switching a program](#switching-a-program-to-the-library), item 7).
 
-**On Windows `argv` can't hold every letter** (a Japanese or a Polish one becomes a "?" on a computer set to another language), and because `QtArguments` changes the arguments, `QCoreApplication::arguments()` can't either. A program that opens files takes its words so, on both systems:
-
-```cpp
-#ifdef Q_OS_WIN
-#include <windows.h>
-#include <shellapi.h>                      // link shell32
-#endif
-
-QStringList wordsOfTheProgram(int argc, char* argv[])   // without the name of the program
-{
-    QStringList words;
-#ifdef Q_OS_WIN
-    int count = 0;
-    if (LPWSTR* wide = CommandLineToArgvW(GetCommandLineW(), &count)) {
-        for (int each = 1; each < count; ++each)
-            words.append(QString::fromWCharArray(wide[each]));
-        LocalFree(wide);
-    }
-#else
-    for (int each = 1; each < argc; ++each)
-        words.append(QFile::decodeName(argv[each]));
-#endif
-    return words;
-}
-```
+**On Windows the switch means nothing**, and `QtArguments` hands on the arguments unchanged. A program that opens files takes its words there from `QCoreApplication::arguments()`, which gives a file name with every letter; `argv` can't hold them all. On Linux it takes them from its original `argv`, with `QFile::decodeName()`.
 
 ## Switching a program to the library
 
@@ -466,7 +442,7 @@ do the whole switch in one version, and don't ship a version that is half of it.
       shows them as to be checked, so look that no translation gets lost.
 6. **Packaging.** See [What a package carries](#what-a-package-carries).
 7. **Tests.** The library tests every group itself. Remove the program's tests of its own copies where they test only what the library does now. Keep those of the program's own use: its pages, its commands and their keys,
-   its menus, its settings and their old names (item 4). Every program tests that Qt gets `-nograb`: that `QtArguments(argc, argv)` gives the word back among `values()`, and that its `main.cpp` uses it. A test never opens the
+   its menus, its settings and their old names (item 4). Every program tests that Qt gets `-nograb`: that `QtArguments(argc, argv)` gives the word back among `values()` on Linux (on Windows the arguments stay as they are), and that its `main.cpp` uses it. A test never opens the
    settings of the user: give it a `QSettings` with a file in a temporary folder. How a test starts the library, opens its windows and answers them: [testing a program](docs/testing.md).
 8. **What the user will notice** is told to the owner with the changelist, before the work, as far as the program had it otherwise: the font (Noto Sans 10 point, whatever the desktop uses); the page General with high contrast, Custom and Factory reset; Regional Formats; Import and Export; the boxes and buttons of an update; the About box
    as a window; the two arrows of a number field; 13 languages, or English only. Where a decision of the owner for the program says something else, the owner decides which of the two holds: the program follows the library, the library gets a choice for it, or the part is left out.
@@ -576,6 +552,13 @@ The library itself is part of the program file. What must stand beside it:
 ## Moving to version ...
 
 Every version that asks something of a program gets a paragraph here, newest first, in the same commit.
+
+### 0.0.8
+
+1. A key with Shift and a sign goes by the key without Shift: Ctrl+Shift+8, not Ctrl+Shift+*. `CCommandKeys` corrects the kept keys when it reads them. A `CShortcutProgram` of the program's own does it itself with `CWindowKeys::corrected()`, also for an import; one that has its own `isSameKey()` compares with `CWindowKeys::isSamePress()`. First keys stay as they are written ([keyboard shortcuts](docs/keyboard-shortcuts.md)).
+2. Code that compares a pressed key with the keys of a command uses `CWindowKeys::isSamePress()` ([A key that is held](docs/keyboard-shortcuts.md#a-key-that-is-held)).
+3. On Windows `QtArguments` changes nothing any more: file names come from `QCoreApplication::arguments()` there, a function of the program's own for them can go, and a test that looks for `-nograb` looks for it on Linux only ([-nograb](#-nograb-every-qt-program)).
+4. To build the library, the private headers of Qt's module Gui are needed: on Debian and Ubuntu the package `qt6-base-private-dev`. Nothing changes in the CMake lines of a program.
 
 ### 0.0.7
 

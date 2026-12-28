@@ -17,6 +17,7 @@
 #include "chrono_quick/sections_window/c_window_keys.h"
 
 #include "chrono_quick/dialog/c_window_blocker.h"
+#include "chrono_quick/sections_window/c_keyboard_layout.h"
 
 #include <QGuiApplication>
 #include <QInputMethodEvent>
@@ -27,9 +28,10 @@
 #include <algorithm>
 
 // --- Version ------------------------------------------------------------
-// c_window_keys.cpp 0.0.2
+// c_window_keys.cpp 0.0.8
 
 // --- Version history ----------------------------------------------------
+// v0.0.8: A sign typed with Shift is named by its key and runs
 // v0.0.2: Initial release
 
 namespace chrono_quick {
@@ -46,10 +48,45 @@ QList<QKeyCombination> waysToWrite(QKeyCombination key)
     QList<QKeyCombination> ways{key};
     if (key.keyboardModifiers().testFlag(Qt::KeypadModifier) && !CWindowKeys::isNumberPadKey(key))
         ways.append(QKeyCombination(key.keyboardModifiers() & ~Qt::KeypadModifier, key.key()));
-    const bool isSign = key.key() > Qt::Key_Space && key.key() < Qt::Key_Escape && !QChar::isLetter(static_cast<char32_t>(key.key()));
-    if (isSign && key.keyboardModifiers().testFlag(Qt::ShiftModifier))
+    if (CKeyboardLayout::isSign(key.key()) && key.keyboardModifiers().testFlag(Qt::ShiftModifier))
         ways.append(QKeyCombination(key.keyboardModifiers() & ~Qt::ShiftModifier, key.key()));
     return ways;
+}
+
+// The key as Qt gives it: for a sign typed with Shift that sign.
+QKeyCombination given(const QKeyEvent& press)
+{
+    // Shift+Tab has a name of its own in Qt.
+    const int key = press.key() == Qt::Key_Backtab ? int(Qt::Key_Tab) : press.key();
+    return QKeyCombination(press.modifiers() & modifiersOfAKey, static_cast<Qt::Key>(key));
+}
+
+QList<QKeyCombination> waysToWrite(const QKeyEvent& press)
+{
+    QList<QKeyCombination> ways = waysToWrite(given(press));
+    const QKeyCombination key = CWindowKeys::pressed(press);
+    ways.removeAll(key);
+    ways.prepend(key);
+    return ways;
+}
+
+QKeySequence named(const QKeySequence& keys, const CKeyboardLayout& layout, bool isOnlyWithShift)
+{
+    int each[4] = {};
+    for (int place = 0; place < keys.count(); ++place) {
+        const QKeyCombination key = keys[static_cast<uint>(place)];
+        each[place] = (isOnlyWithShift && !key.keyboardModifiers().testFlag(Qt::ShiftModifier) ? key : layout.keyOf(key)).toCombined();
+    }
+    return QKeySequence(each[0], each[1], each[2], each[3]);
+}
+
+bool hasSign(const QKeySequence& keys)
+{
+    for (int place = 0; place < keys.count(); ++place) {
+        if (CKeyboardLayout::isSign(keys[static_cast<uint>(place)].key()))
+            return true;
+    }
+    return false;
 }
 
 } // namespace
@@ -142,13 +179,30 @@ bool CWindowKeys::isNumberPadKey(QKeyCombination key)
 
 QKeyCombination CWindowKeys::pressed(const QKeyEvent& press)
 {
-    // Shift+Tab has a name of its own in Qt.
-    const int key = press.key() == Qt::Key_Backtab ? int(Qt::Key_Tab) : press.key();
-    return QKeyCombination(press.modifiers() & modifiersOfAKey, static_cast<Qt::Key>(key));
+    return CKeyboardLayout::keyOf(press, given(press));
+}
+
+bool CWindowKeys::isSamePress(const QKeySequence& a, const QKeySequence& b)
+{
+    if (a == b)
+        return true;
+    // One of the two can be a letter, such as the "ß" under the German "?".
+    if (a.count() != b.count() || (!hasSign(a) && !hasSign(b)))
+        return false;
+    const CKeyboardLayout layout = CKeyboardLayout::inUse();
+    return named(a, layout, false) == named(b, layout, false);
+}
+
+QKeySequence CWindowKeys::corrected(const QKeySequence& keys)
+{
+    return hasSign(keys) ? named(keys, CKeyboardLayout::inUse(), true) : keys;
 }
 
 bool CWindowKeys::isKey(const QKeyEvent& press)
 {
+    // A key that waits for a letter has no name: kept, it would come back as nothing.
+    if (press.key() >= Qt::Key_Dead_Grave && press.key() <= Qt::Key_Dead_Longsolidusoverlay)
+        return false;
     switch (press.key()) {
     case 0:
     case Qt::Key_unknown:
@@ -200,7 +254,10 @@ bool CWindowKeys::isReserved(const QKeySequence& keys)
         QKeySequence::DeleteCompleteLine, QKeySequence::MoveToStartOfLine, QKeySequence::MoveToEndOfLine,
         QKeySequence::SelectStartOfLine, QKeySequence::SelectEndOfLine};
     return std::any_of(std::begin(editing), std::end(editing),
-                       [&key](QKeySequence::StandardKey each) { return QKeySequence::keyBindings(each).contains(key); });
+                       [&key](QKeySequence::StandardKey each) {
+                           const QList<QKeySequence> bindings = QKeySequence::keyBindings(each);
+                           return std::any_of(bindings.cbegin(), bindings.cend(), [&key](const QKeySequence& other) { return isSamePress(other, key); });
+                       });
 }
 
 bool CWindowKeys::eventFilter(QObject* watched, QEvent* event)
@@ -288,7 +345,7 @@ bool CWindowKeys::takeWhileWaiting(QEvent* event)
     if (press.key() == Qt::Key_Escape)
         end();
     else
-        takeSecond(waysToWrite(pressed(press)));
+        takeSecond(waysToWrite(press));
     return true;
 }
 
@@ -319,7 +376,7 @@ const CWindowKeys::Entry* CWindowKeys::single(const QKeyEvent& press) const
 {
     if (!isKey(press))
         return nullptr;
-    for (const QKeyCombination each : waysToWrite(pressed(press))) {
+    for (const QKeyCombination each : waysToWrite(press)) {
         const QKeySequence key(each);
         const auto found = std::find_if(m_entries.cbegin(), m_entries.cend(), [this, &key](const Entry& entry) { return entry.keys == key && works(entry); });
         if (found != m_entries.cend())
@@ -332,7 +389,7 @@ QKeySequence CWindowKeys::startOf(const QKeyEvent& press) const
 {
     if (!isKey(press))
         return {};
-    for (const QKeyCombination each : waysToWrite(pressed(press))) {
+    for (const QKeyCombination each : waysToWrite(press)) {
         const QKeySequence first(each);
         if (std::any_of(m_entries.cbegin(), m_entries.cend(),
                         [this, &first](const Entry& entry) { return isPair(entry.keys) && firstOf(entry.keys) == first && works(entry); }))

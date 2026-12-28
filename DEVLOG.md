@@ -2,6 +2,11 @@
 
 One entry per version, newest first. An entry is never changed later.
 
+## 0.0.8 (29 December 2026)
+
+A shortcut typed with Shift and a sign is kept by its key, Ctrl+Shift+8, and runs; before, Ctrl+Shift+* was kept, which Qt never runs. On Windows a file name on the command line keeps all its
+letters, because Qt gets the arguments unchanged there. What it taught: Qt itself knows the key under a sign, but on Wayland only once the first window has the keyboard.
+
 ## 0.0.7 (28 December 2026)
 
 The documents, written in full: README.md as the whole instruction for switching a program of any kind, a page for every group in `docs/`, the decisions of the Chrono C++ library that hold here, the

@@ -1,10 +1,11 @@
 cmake_minimum_required(VERSION 3.21)
-project(chrono-quick-library VERSION 0.0.7 LANGUAGES CXX)
+project(chrono-quick-library VERSION 0.0.8 LANGUAGES CXX)
 
 # --- Version ------------------------------------------------------------
-# CMakeLists.txt 0.0.7
+# CMakeLists.txt 0.0.8
 
 # --- Version history ----------------------------------------------------
+# v0.0.8: Version 0.0.8; the headers of Qt's own key mapper
 # v0.0.7: Version 0.0.7; builds on Windows without the warnings of Qt's own headers
 # v0.0.6: A shortcut that goes on working behind a dialog
 # v0.0.5: A number field that keeps following its setting
@@ -19,7 +20,8 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 # Never Widgets here: the library must work on a phone (REQUIREMENTS.md, point 2)
-find_package(Qt6 6.10 REQUIRED COMPONENTS Core Gui Svg Network Concurrent Qml Quick QuickControls2)
+set(QT_NO_PRIVATE_MODULE_WARNING ON) # said for the headers of Qt's own key mapper, which are used on purpose
+find_package(Qt6 6.10 REQUIRED COMPONENTS Core Gui GuiPrivate Svg Network Concurrent Qml Quick QuickControls2)
 if(LINUX)
     find_package(Qt6 6.10 REQUIRED COMPONENTS DBus)
 endif()
@@ -128,6 +130,8 @@ qt_add_qml_module(chrono_quick
         src/chrono_quick/sections_window/c_command_keys.h
         src/chrono_quick/sections_window/c_key_catcher.cpp
         src/chrono_quick/sections_window/c_key_catcher.h
+        src/chrono_quick/sections_window/c_keyboard_layout.cpp
+        src/chrono_quick/sections_window/c_keyboard_layout.h
         src/chrono_quick/sections_window/c_page_search.cpp
         src/chrono_quick/sections_window/c_page_search.h
         src/chrono_quick/sections_window/c_settings_file.cpp
@@ -224,6 +228,9 @@ qt_add_qml_module(chrono_quick
 )
 target_include_directories(chrono_quick PUBLIC src src/chrono_quick/color_picker src/chrono_quick/controls src/chrono_quick/dialog src/chrono_quick/drag_and_drop src/chrono_quick/files src/chrono_quick/import_export src/chrono_quick/look src/chrono_quick/program src/chrono_quick/program_restart src/chrono_quick/regional_formats src/chrono_quick/sections_window src/chrono_quick/updates src/chrono_quick/vs_code_themes)
 target_link_libraries(chrono_quick PUBLIC Qt6::Core Qt6::Gui Qt6::Svg Qt6::Network Qt6::Concurrent Qt6::Qml Qt6::Quick Qt6::QuickControls2)
+# Qt's own key mapper, for the key under a sign. Only its headers: a program doesn't have to look for them.
+target_include_directories(chrono_quick SYSTEM PRIVATE
+    $<TARGET_PROPERTY:Qt6::GuiPrivate,INTERFACE_INCLUDE_DIRECTORIES> $<TARGET_PROPERTY:Qt6::CorePrivate,INTERFACE_INCLUDE_DIRECTORIES>)
 if(LINUX)
     target_link_libraries(chrono_quick PUBLIC Qt6::DBus)
 endif()

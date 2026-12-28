@@ -20,9 +20,10 @@
 #include <vector>
 
 // --- Version ------------------------------------------------------------
-// qt_arguments.h 0.0.2
+// qt_arguments.h 0.0.8
 
 // --- Version history ----------------------------------------------------
+// v0.0.8: Unchanged on Windows
 // v0.0.2: Initial release
 
 namespace chrono_quick {
@@ -30,6 +31,7 @@ namespace chrono_quick {
 // The arguments a program gives to QGuiApplication: its own, and -nograb. Without it Qt takes the keyboard and the mouse of the whole
 // desktop on X11 while a menu or a dropdown is open. The program reads its own files and options from its original arguments, because
 // Qt on Wayland doesn't know the switch and leaves it in.
+// On Windows the switch means nothing: the arguments stay as they are, and QCoreApplication::arguments() gives file names with every letter.
 //
 //   chrono_quick::QtArguments arguments(argc, argv);
 //   QGuiApplication application(arguments.count(), arguments.values());
