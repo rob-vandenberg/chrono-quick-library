@@ -2,6 +2,10 @@
 
 One entry per version, newest first. An entry is never changed later.
 
+## 0.0.9 (29 December 2026)
+
+Ctrl+1 and Ctrl+Shift+1 are two shortcuts on a French keyboard too, where a digit needs Shift; a kept key with a digit is never dropped for it.
+
 ## 0.0.8 (29 December 2026)
 
 A shortcut typed with Shift and a sign is kept by its key, Ctrl+Shift+8, and runs; before, Ctrl+Shift+* was kept, which Qt never runs. On Windows a file name on the command line keeps all its

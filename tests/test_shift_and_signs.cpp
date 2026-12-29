@@ -27,9 +27,10 @@
 #include <QWindow>
 
 // --- Version ------------------------------------------------------------
-// test_shift_and_signs.cpp 0.0.8
+// test_shift_and_signs.cpp 0.0.9
 
 // --- Version history ----------------------------------------------------
+// v0.0.9: A digit with and without Shift on a French keyboard
 // v0.0.8: Initial release
 
 using namespace chrono_quick;
@@ -137,6 +138,13 @@ private slots:
         QTest::keyClick(&window, Qt::Key_ParenLeft, both);
         QTest::keyClick(&window, Qt::Key_Plus, both);
         QCOMPARE(ran, (QStringList{QStringLiteral("alone"), QStringLiteral("pair"), QStringLiteral("plus")}));
+        // The one of the two that can be pressed on a French keyboard.
+        CKeyboardLayout::useForTests(&m_french);
+        ran.clear();
+        keys.setEntries({{key("Ctrl+Shift+1"), [&ran] { ran.append(QStringLiteral("with Shift")); }, {}},
+                         {key("Ctrl+1"), [&ran] { ran.append(QStringLiteral("without")); }, {}}});
+        QTest::keyClick(&window, Qt::Key_1, both);
+        QCOMPARE(ran, QStringList{QStringLiteral("without")});
     }
 
     void keptKeysAreCorrectedWhenTheyAreRead()
@@ -153,6 +161,33 @@ private slots:
                  (QStringList{QStringLiteral("Ctrl+*"), QStringLiteral("Ctrl+Shift+/"), QStringLiteral("Ctrl+Shift+S"), QStringLiteral("Ctrl+Shift+\u00a7")}));
         QCOMPARE(texts(keys.keys(QStringLiteral("three"))), (QStringList{QStringLiteral("Ctrl+Shift+F5"), QStringLiteral("Ctrl+Shift+Num+*")}));
         QCOMPARE(texts(keys.keys(QStringLiteral("zoom"))), QStringList{QStringLiteral("Ctrl++")});
+    }
+
+    // On a French keyboard the digits need Shift. Two commands with these keys keep them.
+    void aDigitWithAndWithoutShiftStaysTwoKeys()
+    {
+        CKeyboardLayout::useForTests(&m_french);
+        QVERIFY(!CWindowKeys::isSamePress(key("Ctrl+1"), key("Ctrl+Shift+1")));
+        QVERIFY(!CWindowKeys::isSamePress(key("Ctrl+K, Ctrl+1"), key("Ctrl+K, Ctrl+Shift+1")));
+        QVERIFY(CWindowKeys::isSamePress(key("Ctrl+1"), key("Ctrl+Shift+&")));
+
+        QSettings settings(m_file->filePath(QStringLiteral("settings.ini")), QSettings::IniFormat);
+        settings.setValue(QStringLiteral("shortcuts/one"), QStringList{QStringLiteral("Ctrl+1")});
+        settings.setValue(QStringLiteral("shortcuts/two"), QStringList{QStringLiteral("Ctrl+Shift+1"), QStringLiteral("Ctrl+Shift+2"), QStringLiteral("Ctrl+Shift+3")});
+        settings.setValue(QStringLiteral("shortcuts/three"), QStringList{QStringLiteral("Ctrl+4"), QStringLiteral("Ctrl+Shift+4")});
+        CCommandKeys keys(commands, {{QStringLiteral("zoom"), {QStringLiteral("Ctrl+2")}}}, &settings);
+        CShortcuts::setProgram(&keys);
+        const CShortcuts* const shortcuts = CShortcuts::instance();
+        QCOMPARE(shortcuts->keys(QStringLiteral("one")), QStringList{QStringLiteral("Ctrl+1")});
+        // The key of the 3 is free, so that one is corrected to what can be pressed.
+        QCOMPARE(shortcuts->keys(QStringLiteral("two")), (QStringList{QStringLiteral("Ctrl+Shift+1"), QStringLiteral("Ctrl+Shift+2"), QStringLiteral("Ctrl+Shift+\"")}));
+        QCOMPARE(shortcuts->keys(QStringLiteral("three")), (QStringList{QStringLiteral("Ctrl+4"), QStringLiteral("Ctrl+Shift+4")}));
+        QCOMPARE(shortcuts->keys(QStringLiteral("zoom")), QStringList{QStringLiteral("Ctrl+2")});
+        const auto kind = [shortcuts](const char* text) { return shortcuts->obstacle(QStringLiteral("zoom"), QString::fromLatin1(text)).value(QStringLiteral("kind")).toInt(); };
+        QCOMPARE(kind("Ctrl+Shift+&"), int(CShortcuts::Taken)); // the key of the 1, pressed
+        QCOMPARE(kind("Ctrl+Shift+4"), int(CShortcuts::Taken));
+        QCOMPARE(kind("Ctrl+5"), int(CShortcuts::None));
+        CShortcuts::setProgram(nullptr);
     }
 
     void anImportIsCorrectedAndAnExportHoldsTheKey()
@@ -225,6 +260,7 @@ private:
 
     const CKeyboardLayout m_us = layoutOf(QStringLiteral("`1234567890-=[]\\;',./"), QStringLiteral("~!@#$%^&*()_+{}|:\"<>?"));
     const CKeyboardLayout m_german = layoutOf(QStringLiteral("1234567890\u00df+#,.-<"), QStringLiteral("!\"\u00a7$%&/()=?*';:_>"));
+    const CKeyboardLayout m_french = layoutOf(QStringLiteral("&\u00e9\"'(-\u00e8_\u00e7\u00e0)=$\u00f9*,;:!"), QStringLiteral("1234567890\u00b0+\u00a3%\u00b5?./\u00a7"));
     std::unique_ptr<QTemporaryDir> m_file;
 };
 

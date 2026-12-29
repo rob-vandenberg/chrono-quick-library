@@ -28,9 +28,10 @@
 #include <algorithm>
 
 // --- Version ------------------------------------------------------------
-// c_window_keys.cpp 0.0.8
+// c_window_keys.cpp 0.0.9
 
 // --- Version history ----------------------------------------------------
+// v0.0.9: Ctrl+1 and Ctrl+Shift+1 are two keys on a French keyboard too
 // v0.0.8: A sign typed with Shift is named by its key and runs
 // v0.0.2: Initial release
 
@@ -65,8 +66,12 @@ QList<QKeyCombination> waysToWrite(const QKeyEvent& press)
 {
     QList<QKeyCombination> ways = waysToWrite(given(press));
     const QKeyCombination key = CWindowKeys::pressed(press);
-    ways.removeAll(key);
-    ways.prepend(key);
+    if (key != given(press)) {
+        // The sign with Shift comes last, because Qt never runs it: on a French keyboard this press is Ctrl+1, not Ctrl+Shift+1.
+        ways.removeAll(key);
+        ways.append(ways.takeFirst());
+        ways.prepend(key);
+    }
     return ways;
 }
 
@@ -84,6 +89,18 @@ bool hasSign(const QKeySequence& keys)
 {
     for (int place = 0; place < keys.count(); ++place) {
         if (CKeyboardLayout::isSign(keys[static_cast<uint>(place)].key()))
+            return true;
+    }
+    return false;
+}
+
+// Ctrl+1 and Ctrl+Shift+1: always two shortcuts, also on a French keyboard, where a digit needs Shift and only the first can be pressed.
+bool isOtherOnlyByShift(const QKeySequence& a, const QKeySequence& b)
+{
+    for (int place = 0; place < a.count(); ++place) {
+        const QKeyCombination first = a[static_cast<uint>(place)];
+        const QKeyCombination second = b[static_cast<uint>(place)];
+        if (first.key() == second.key() && first.keyboardModifiers() != second.keyboardModifiers())
             return true;
     }
     return false;
@@ -187,7 +204,7 @@ bool CWindowKeys::isSamePress(const QKeySequence& a, const QKeySequence& b)
     if (a == b)
         return true;
     // One of the two can be a letter, such as the "ß" under the German "?".
-    if (a.count() != b.count() || (!hasSign(a) && !hasSign(b)))
+    if (a.count() != b.count() || (!hasSign(a) && !hasSign(b)) || isOtherOnlyByShift(a, b))
         return false;
     const CKeyboardLayout layout = CKeyboardLayout::inUse();
     return named(a, layout, false) == named(b, layout, false);

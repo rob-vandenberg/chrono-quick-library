@@ -23,9 +23,10 @@
 #include <QGuiApplication>
 
 // --- Version ------------------------------------------------------------
-// c_command_keys.cpp 0.0.8
+// c_command_keys.cpp 0.0.9
 
 // --- Version history ----------------------------------------------------
+// v0.0.9: A kept key with a digit is never dropped on a French keyboard
 // v0.0.8: Kept keys with Shift and a sign are corrected when they are read
 // v0.0.2: Initial release
 
@@ -41,6 +42,17 @@ QStringList textsOf(const QList<QKeySequence>& keys)
     for (const QKeySequence& each : keys)
         texts.append(each.toString(QKeySequence::PortableText));
     return texts;
+}
+
+// Whether nothing but digits got another name, as on a French keyboard, where they need Shift: Ctrl+Shift+1 becomes Ctrl+Shift+&.
+bool isOnlyOfDigits(const QKeySequence& kept, const QKeySequence& corrected)
+{
+    for (int place = 0; place < kept.count(); ++place) {
+        const QKeyCombination key = kept[static_cast<uint>(place)];
+        if (key != corrected[static_cast<uint>(place)] && (key.key() < Qt::Key_0 || key.key() > Qt::Key_9))
+            return false;
+    }
+    return true;
 }
 
 } // namespace
@@ -76,7 +88,13 @@ CShortcutProgram::Keys CCommandKeys::keptIn(const QSettings& settings) const
     Keys keys = m_defaults;
     const QList<Action> commands = m_commands();
     QStringList chosen;
-    Keys changed; // kept by an earlier version with Shift and a sign, which never ran
+    struct Changed
+    {
+        QString id;
+        QKeySequence kept; // by an earlier version with Shift and a sign, which never ran
+        QKeySequence key;
+    };
+    QList<Changed> changed;
     for (const Action& action : commands) {
         if (!settings.contains(group + action.id))
             continue;
@@ -90,20 +108,28 @@ CShortcutProgram::Keys CCommandKeys::keptIn(const QSettings& settings) const
                 && std::none_of(own.cbegin(), own.cend(), [&](const QKeySequence& each) { return isSameKey(each, key); })) {
                 own.append(key);
                 if (key != kept)
-                    changed[action.id].append(key);
+                    changed.append({action.id, kept, key});
+            } else if (key != kept && isOnlyOfDigits(kept, key) && !isReserved(action.id, kept) && !own.contains(kept)) {
+                own.append(kept);
             }
         }
         keys.insert(action.id, own);
     }
-    // Such a key goes when it turns out to be one that works for another command, a default too.
-    for (auto each = changed.cbegin(); each != changed.cend(); ++each) {
-        keys[each.key()].removeIf([&](const QKeySequence& key) {
-            return each.value().contains(key) && std::any_of(commands.cbegin(), commands.cend(), [&](const Action& other) {
-                const QList<QKeySequence> theirs = keys.value(other.id);
-                return other.id != each.key() && !mayShareKey(other.id, each.key())
-                       && std::any_of(theirs.cbegin(), theirs.cend(), [&](const QKeySequence& their) { return isInTheWay(their, key); });
-            });
+    // Such a key goes when it turns out to be one that works for another command, a default too. One with a digit stays as it was kept:
+    // Ctrl+1 and Ctrl+Shift+1 are two keys on most keyboards.
+    for (const Changed& each : changed) {
+        const bool isTaken = std::any_of(commands.cbegin(), commands.cend(), [&](const Action& other) {
+            const QList<QKeySequence> theirs = keys.value(other.id);
+            return other.id != each.id && !mayShareKey(other.id, each.id)
+                   && std::any_of(theirs.cbegin(), theirs.cend(), [&](const QKeySequence& their) { return isInTheWay(their, each.key); });
         });
+        if (!isTaken)
+            continue;
+        QList<QKeySequence>& own = keys[each.id];
+        if (isOnlyOfDigits(each.kept, each.key))
+            own.replace(own.indexOf(each.key), each.kept);
+        else
+            own.removeOne(each.key);
     }
     // The user's own keys go before a default, such as that of a command a later version added: a key never belongs to two.
     for (const Action& action : commands) {
