@@ -30,6 +30,31 @@ TestCase {
             ListElement { name: "Three"; number: 3 }
         }
     }
+    SignalSpy { id: menuOfTree; target: tree; signalName: "menuAsked" }
+    SignalSpy { id: menuOfTable; target: table; signalName: "menuAsked" }
+    // The key for the menu, and Shift+F10: the menu of a right click, at the row with the keyboard.
+    function test_theKeysForTheMenuOfARow() {
+        tree.setOpen("a", true)
+        mouseClick(Outside.itemWith(tree.Window.window, "text", "Apple"))
+        table.select(2, 0)
+        table.currentIndex = 2
+        for (const [list, spy, row, press] of [[tree, menuOfTree, "b", () => Outside.press(Qt.Key_Menu)], [tree, menuOfTree, "b", () => Outside.press(Qt.Key_F10, Qt.ShiftModifier)],
+                                               [table, menuOfTable, 2, () => Outside.press(Qt.Key_Menu)], [table, menuOfTable, 2, () => Outside.press(Qt.Key_F10, Qt.ShiftModifier)]]) {
+            list.view.forceActiveFocus()
+            spy.clear()
+            press()
+            compare(spy.count, 1)
+            compare(spy.signalArguments[0][0], row)
+            const at = spy.signalArguments[0][1]
+            verify(at.x > 0 && at.x < list.width && at.y > 0 && at.y <= list.height, "at " + at.x + ", " + at.y)
+        }
+        spyFree(Qt.Key_F10)
+    }
+    function spyFree(key) {
+        menuOfTable.clear()
+        Outside.press(key)
+        compare(menuOfTable.count, 0)
+    }
     CTabBar {
         id: tabs
         y: 220

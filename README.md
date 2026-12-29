@@ -178,7 +178,7 @@ if(POLICY CMP0135)
     cmake_policy(SET CMP0135 NEW)  # the files of the archive get the time of the download
 endif()
 FetchContent_Declare(chrono_quick_library
-    URL https://github.com/rob-vandenberg/chrono-quick-library/archive/refs/tags/0.0.10.tar.gz
+    URL https://github.com/rob-vandenberg/chrono-quick-library/archive/refs/tags/0.0.11.tar.gz
     URL_HASH SHA256=0000000000000000000000000000000000000000000000000000000000000000)
 if(NOT DEFINED FETCHCONTENT_SOURCE_DIR_CHRONO_QUICK_LIBRARY AND EXISTS "${CMAKE_SOURCE_DIR}/../chrono-quick-library/CMakeLists.txt")
     set(FETCHCONTENT_SOURCE_DIR_CHRONO_QUICK_LIBRARY "${CMAKE_SOURCE_DIR}/../chrono-quick-library")
@@ -199,10 +199,10 @@ target_link_libraries(chrono-example PRIVATE chrono_quick chrono_quickplugin)
    or on the Windows computer, then gets a copy of the library's folder beside the program's folder, or anywhere (a second folder that the container mounts, for example), with
    `-DFETCHCONTENT_SOURCE_DIR_CHRONO_QUICK_LIBRARY=<that folder>` for `cmake`. For packages to test only: a release waits for the tag.
 2. **The hash** is that of the archive of the tag. A version's own README can't hold it, because the hash covers the README. It is calculated
-   after the tag is on GitHub, for example for 0.0.10:
+   after the tag is on GitHub, for example for 0.0.11:
 
    ```bash
-   curl -sL https://github.com/rob-vandenberg/chrono-quick-library/archive/refs/tags/0.0.10.tar.gz | sha256sum
+   curl -sL https://github.com/rob-vandenberg/chrono-quick-library/archive/refs/tags/0.0.11.tar.gz | sha256sum
    ```
 
 3. Use the newest tag. Another tag changes both the `URL` and the `URL_HASH` line.
@@ -460,7 +460,7 @@ The library writes only these names in the `QSettings` of `ProgramFacts`. Everyt
 | `<group>/scale` | The percentage, 50 to 200 in steps of 5 | The same |
 | `update/how_often_to_check`, `update/when_the_last_check_was_answered`, `update/the_skipped_version` | How often: `daily`, `weekly`, `monthly`, `quarterly`, `never`; a time as text (`2026-12-25T10:30:00+01:00`: `time.toString(Qt::ISODate)`); a version | The same names: nothing to do |
 | `regional-formats/...` | `date-order`, `date-separator`, `date-format`, `long-date-format`, `24-hour-clock`, `thousands-separator`, `decimal-separator`, `currency`, `currency-before`, `currency-space`, `first-day`, `metric`, `temperature`, and per group `date-follows-system`, `long-date-follows-system`, `time-follows-system`, `numbers-follow-system`, `first-day-follows-system`, `measurement-follows-system` | The same names. `localization/...` of older programs is taken over by itself |
-| `shortcuts/<id>` | The keys of a command as a list of texts, only where they differ from the first ones (`CCommandKeys`) | The program kept them itself in its `CShortcutProgram`: keep that class, or copy them |
+| `shortcuts/<id>` | The keys of a command as a list of texts, only where they differ from the first ones (`CCommandKeys`). `shortcuts-by-sign/<id>` names those that say what is typed ("Ctrl+Shift+*") and not a key, and `shortcuts-by-sign-are-marked` that this was worked out | The program kept them itself in its `CShortcutProgram`: keep that class, or copy them |
 | `<placeKey>-size`, `<placeKey>-position`, `<placeKey>-maximized` | The place of a window: the size at 100%, and the corner of its inside, without the frame. A position without a size counts too: the window then has its first size. A program that kept the corner with the frame (`QWidget::pos()`) copies it as it is; the window then opens once the height of a title bar higher | The same form, so give the window the same key as before |
 | `main-window`, `preferences-window`, `shortcuts-window/place`, `about-window`, `file-window`, `settings-window/import-place`, `settings-window/export-place` | The place keys of the library's own windows | Preferences was `settings-window/place`: write `placeKey: "settings-window/place"` in the `CPreferencesWindow` and users keep its place. The others have the same names, where the program gave the About box `about-window` |
 | `shortcuts-window/page` | The page that was open last | The same |

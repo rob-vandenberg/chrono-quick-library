@@ -38,9 +38,10 @@
 #include <algorithm>
 
 // --- Version ------------------------------------------------------------
-// c_program.cpp 0.0.10
+// c_program.cpp 0.0.11
 
 // --- Version history ----------------------------------------------------
+// v0.0.11: The first start and Restore Defaults take the language of the computer
 // v0.0.10: A text of C++ shown in QML follows a change of language at once
 // v0.0.4: A restart taken back when the program stays
 // v0.0.3: After a factory reset no window writes its place
@@ -148,6 +149,7 @@ QString CProgram::key(const char* what) const
 void CProgram::read()
 {
     Values kept;
+    kept.language = firstLanguage();
     if (m_facts.settings != nullptr) {
         const QSettings& settings = *m_facts.settings;
         if (const QString language = settings.value(key("language")).toString(); isLanguage(language))
@@ -164,6 +166,23 @@ void CProgram::read()
     showTheme();
     setProgramScale(kept.scale);
     useLanguage();
+}
+
+// That of the computer, by its exact name or, for one that has a single form here, by its language alone: "nl_BE" is Dutch, but Brazilian
+// Portuguese and Australian English are not one of ours.
+QString CProgram::firstLanguage() const
+{
+    if (!m_facts.hasLanguages || m_facts.translations.isEmpty())
+        return english;
+    // The one of its windows, which can be another than that of its dates and numbers.
+    const QStringList shown = QLocale::system().uiLanguages();
+    const QString computer = shown.isEmpty() ? QString() : QLocale(shown.first()).name();
+    if (isLanguage(computer))
+        return computer;
+    const QString alone = computer.section(QLatin1Char('_'), 0, 0);
+    // "no" is the older name of "nb".
+    const QString code = alone == QLatin1String("no") || alone == QLatin1String("nn") ? QStringLiteral("nb") : alone;
+    return isLanguage(code) ? code : english;
 }
 
 bool CProgram::isLanguage(const QString& code) const
@@ -352,7 +371,9 @@ void CProgram::revert()
 
 void CProgram::restoreDefaults()
 {
-    put(Values());
+    Values defaults;
+    defaults.language = firstLanguage();
+    put(defaults);
 }
 
 QVariantMap CProgram::values() const

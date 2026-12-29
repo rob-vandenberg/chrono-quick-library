@@ -19,9 +19,10 @@ import QtQuick.Templates as T
 import QtQuick.Layouts
 
 // --- Version ------------------------------------------------------------
-// CSectionsWindow.qml 0.0.4
+// CSectionsWindow.qml 0.0.11
 
 // --- Version history ----------------------------------------------------
+// v0.0.11: Never wider in another language (D-041)
 // v0.0.4: A row above the page takes no room while it shows nothing
 // v0.0.2: Initial release
 
@@ -61,12 +62,10 @@ CDialogWindow {
     property var rows: []
     property var found: []
     buttons: []
-    // Never too narrow for its buttons, in any language.
-    readonly property real leastWidth: Math.max(760, Math.ceil((leastList + underPage.implicitWidth + atRight.implicitWidth + 48 * CScale.factor
-                                                                + 2 * edge) / CScale.factor))
+    // The same in every language: its texts are not measured for it (D-041).
+    readonly property real leastWidth: 760
     smallestSize: Qt.size(leastWidth, 420)
     firstSize: Qt.size(leastWidth, 600)
-    onMinimumWidthChanged: if (visible && width < minimumWidth) width = minimumWidth
     firstItem: hasSearch ? search : list
 
     function setCurrent(index) {

@@ -1,7 +1,8 @@
 # --- Version ------------------------------------------------------------
-# CMakeLists.txt 0.0.10
+# CMakeLists.txt 0.0.11
 
 # --- Version history ----------------------------------------------------
+# v0.0.11: test_window_frame, with a real window manager
 # v0.0.10: test_language
 # v0.0.8: test_shift_and_signs
 # v0.0.7: Folders of their own on Windows too
@@ -43,6 +44,16 @@ target_compile_definitions(test_colour_table PRIVATE TEST_FOLDER="${CMAKE_CURREN
 target_compile_definitions(test_ui_theme_file PRIVATE TEST_FOLDER="${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_definitions(test_colours_in_code PRIVATE SOURCE_FOLDER="${PROJECT_SOURCE_DIR}")
 target_compile_definitions(test_translations PRIVATE CHRONO_QUICK_LIBRARY_TRANSLATIONS_DIR="${PROJECT_SOURCE_DIR}/translations")
+
+# With a real KWin on a closed screen; skipped where it isn't installed
+if(UNIX AND NOT APPLE)
+    qt_add_executable(test_window_frame test_window_frame.cpp)
+    target_link_libraries(test_window_frame PRIVATE chrono_quick chrono_quickplugin Qt6::Test)
+    foreach(kind IN ITEMS x11 bare)
+        add_test(NAME test_window_frame_${kind} COMMAND "${CMAKE_CURRENT_SOURCE_DIR}/under_kwin.sh" ${kind} $<TARGET_FILE:test_window_frame>)
+        set_tests_properties(test_window_frame_${kind} PROPERTIES TIMEOUT 60 SKIP_RETURN_CODE 77)
+    endforeach()
+endif()
 
 # The tests in windows/ are QML: one program runs them, a file at a time
 qt_add_executable(test_in_windows test_in_windows.cpp)

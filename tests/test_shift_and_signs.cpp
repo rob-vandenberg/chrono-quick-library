@@ -15,6 +15,7 @@
 // You should have received a copy of the GNU Affero General Public License
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 #include "chrono_quick/sections_window/c_command_keys.h"
+#include "chrono_quick/sections_window/c_settings_file.h"
 #include "chrono_quick/sections_window/c_key_catcher.h"
 #include "chrono_quick/sections_window/c_keyboard_layout.h"
 #include "chrono_quick/sections_window/c_shortcuts.h"
@@ -27,9 +28,10 @@
 #include <QWindow>
 
 // --- Version ------------------------------------------------------------
-// test_shift_and_signs.cpp 0.0.9
+// test_shift_and_signs.cpp 0.0.11
 
 // --- Version history ----------------------------------------------------
+// v0.0.11: What is kept stays as it is on another keyboard layout
 // v0.0.9: A digit with and without Shift on a French keyboard
 // v0.0.8: Initial release
 
@@ -190,7 +192,7 @@ private slots:
         CShortcuts::setProgram(nullptr);
     }
 
-    void anImportIsCorrectedAndAnExportHoldsTheKey()
+    void anImportIsCorrectedAndAnExportHoldsWhatWasKept()
     {
         QSettings settings(m_file->filePath(QStringLiteral("settings.ini")), QSettings::IniFormat);
         QSettings given(m_file->filePath(QStringLiteral("import.ini")), QSettings::IniFormat);
@@ -200,9 +202,88 @@ private slots:
         keys.load(given);
         QCOMPARE(texts(keys.keys(QStringLiteral("one"))), QStringList{QStringLiteral("Ctrl+Shift+8")});
         keys.write(made);
-        QCOMPARE(made.value(QStringLiteral("shortcuts/one")).toStringList(), QStringList{QStringLiteral("Ctrl+Shift+8")});
+        QCOMPARE(made.value(QStringLiteral("shortcuts/one")).toStringList(), QStringList{QStringLiteral("Ctrl+Shift+*")});
         keys.saveKeys();
-        QCOMPARE(settings.value(QStringLiteral("shortcuts/one")).toStringList(), QStringList{QStringLiteral("Ctrl+Shift+8")});
+        QCOMPARE(settings.value(QStringLiteral("shortcuts/one")).toStringList(), QStringList{QStringLiteral("Ctrl+Shift+*")});
+        // On another keyboard the file still means the same sign.
+        CKeyboardLayout::useForTests(&m_german);
+        QSettings other(m_file->filePath(QStringLiteral("other.ini")), QSettings::IniFormat);
+        CCommandKeys there(commands, {}, &other);
+        there.load(made);
+        QCOMPARE(texts(there.keys(QStringLiteral("one"))), QStringList{QStringLiteral("Ctrl+Shift++")});
+    }
+
+    // The import counts what can't be used here; Cancel, which gives back what was written before, keeps all of it.
+    void anImportTellsWhatCannotBeUsedAndCancelLosesNothing()
+    {
+        QSettings settings(m_file->filePath(QStringLiteral("settings.ini")), QSettings::IniFormat);
+        QSettings given(m_file->filePath(QStringLiteral("import.ini")), QSettings::IniFormat);
+        QSettings made(m_file->filePath(QStringLiteral("export.ini")), QSettings::IniFormat);
+        given.setValue(QStringLiteral("shortcuts/one"), QStringList{QStringLiteral("Ctrl+Shift+*"), QStringLiteral("Ctrl+F6")});
+        given.setValue(QStringLiteral("shortcuts/two"), QStringList{QStringLiteral("Ctrl+*")});
+        CCommandKeys keys(commands, {}, &settings);
+        keys.load(given);
+        keys.write(made);
+        QCOMPARE(texts(keys.keys(QStringLiteral("one"))), QStringList{QStringLiteral("Ctrl+F6")});
+        QCOMPARE(CSettingsFile::countMissing(given, made), 1);
+        keys.load(made);
+        keys.saveKeys();
+        QVERIFY(settings.value(QStringLiteral("shortcuts/one")).toStringList().contains(QStringLiteral("Ctrl+Shift+*")));
+        // Without such a key nothing is counted.
+        given.setValue(QStringLiteral("shortcuts/two"), QStringList{QStringLiteral("Ctrl+F8")});
+        made.clear();
+        keys.load(given);
+        keys.write(made);
+        QCOMPARE(CSettingsFile::countMissing(given, made), 0);
+    }
+
+    // Kept on a US keyboard, read on a German and a French one, and on the US one again: the settings never change.
+    void anotherKeyboardChangesNothingThatIsKept()
+    {
+        const QString one = QStringLiteral("one");
+        const QString two = QStringLiteral("two");
+        const QString kept = QStringLiteral("shortcuts/");
+        QSettings settings(m_file->filePath(QStringLiteral("settings.ini")), QSettings::IniFormat);
+        const QStringList ofOne{QStringLiteral("Ctrl+Shift+/"), QStringLiteral("Ctrl+Shift+=")};
+        {
+            CCommandKeys keys(commands, {}, &settings);
+            keys.setKeys({{one, {key("Ctrl+Shift+/"), key("Ctrl+Shift+=")}}, {two, {key("Ctrl+Shift+7")}}});
+            keys.saveKeys();
+        }
+        for (const CKeyboardLayout* layout : {&m_german, &m_french, &m_us}) {
+            CKeyboardLayout::useForTests(layout);
+            CCommandKeys keys(commands, {}, &settings);
+            QCOMPARE(texts(keys.keys(one)), ofOne);
+            QCOMPARE(texts(keys.keys(two)), QStringList{QStringLiteral("Ctrl+Shift+7")});
+            keys.setKeys({{QStringLiteral("three"), {key("Ctrl+F5")}}});
+            keys.saveKeys();
+            QCOMPARE(settings.value(kept + one).toStringList(), ofOne);
+            QCOMPARE(settings.value(kept + two).toStringList(), QStringList{QStringLiteral("Ctrl+Shift+7")});
+        }
+    }
+
+    // A key by its sign that belongs to another command on this keyboard isn't in use here, and is there again on another one.
+    void aKeyThatIsTakenHereIsNotLost()
+    {
+        const QString one = QStringLiteral("one");
+        const QString two = QStringLiteral("two");
+        QSettings settings(m_file->filePath(QStringLiteral("settings.ini")), QSettings::IniFormat);
+        settings.setValue(QStringLiteral("shortcuts/one"), QStringList{QStringLiteral("Ctrl+Shift+*"), QStringLiteral("Ctrl+F6")});
+        settings.setValue(QStringLiteral("shortcuts/two"), QStringList{QStringLiteral("Ctrl+*")});
+        {
+            CCommandKeys keys(commands, {}, &settings);
+            QCOMPARE(texts(keys.keys(one)), QStringList{QStringLiteral("Ctrl+F6")});
+            keys.setKeys({{one, {key("Ctrl+F7")}}, {two, {key("Ctrl+F8")}}});
+            keys.saveKeys();
+        }
+        CCommandKeys keys(commands, {}, &settings);
+        QCOMPARE(texts(keys.keys(two)), QStringList{QStringLiteral("Ctrl+F8")});
+        QVERIFY(texts(keys.keys(one)).contains(QStringLiteral("Ctrl+F7")));
+        QVERIFY(texts(keys.keys(one)).contains(QStringLiteral("Ctrl+Shift+8")));
+        // The default keys leave nothing of it behind.
+        keys.setKeys({{one, keys.defaultKeys(one)}});
+        keys.saveKeys();
+        QVERIFY(!settings.contains(QStringLiteral("shortcuts/one")));
     }
 
     void keysAreReadAgainWhenTheKeyboardIsKnown()

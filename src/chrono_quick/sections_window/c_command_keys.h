@@ -18,14 +18,17 @@
 
 #include "chrono_quick/sections_window/c_shortcut_program.h"
 
+#include <QHash>
 #include <QObject>
+#include <QSet>
 
 #include <memory>
 
 // --- Version ------------------------------------------------------------
-// c_command_keys.h 0.0.8
+// c_command_keys.h 0.0.11
 
 // --- Version history ----------------------------------------------------
+// v0.0.11: What is kept never changes with the keyboard layout
 // v0.0.8: Reads the kept keys again when the keyboard layout is known
 // v0.0.2: Initial release
 
@@ -48,12 +51,32 @@ public:
     void load(const QSettings& settings) override;
 
 private:
-    Keys keptIn(const QSettings& settings) const;
+    // A key as the settings have it. "By sign" names what is typed ("Ctrl+Shift+*"), as versions before 0.0.8 did: which key that is depends
+    // on the keyboard. What is kept never changes with the keyboard; only the key in use does.
+    struct Text
+    {
+        QString text;
+        QKeySequence key; // in use for it; none while it can't be used
+        bool isBySign = false;
+    };
+    struct Kept
+    {
+        Keys keys;
+        QHash<QString, QList<Text>> texts;
+        bool isMarked = false; // the settings say which are by sign
+    };
+    Kept keptIn(const QSettings& settings) const;
+    void take(Kept kept);
+    void mark() const;
     void readAgainWithKeyboard();
+    QList<Text> textsOf(const QString& id) const;
+    void put(QSettings& settings, const QString& id) const;
 
     std::function<QList<Action>()> m_commands;
     Keys m_defaults;
     Keys m_keys;
+    Kept m_kept; // as it was read
+    QSet<QString> m_restored; // the user gave these their default keys
     QSettings* m_settings;
     std::unique_ptr<QObject> m_waiting; // for the keyboard, while its layout isn't known
 };

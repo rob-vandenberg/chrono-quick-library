@@ -19,9 +19,10 @@ import QtQuick.Layouts
 import QtQuick.Templates as T
 
 // --- Version ------------------------------------------------------------
-// CTable.qml 0.0.2
+// CTable.qml 0.0.11
 
 // --- Version history ----------------------------------------------------
+// v0.0.11: The menu key and Shift+F10 ask for the menu of a row; a column is as wide as its head
 // v0.0.2: Initial release
 
 // A table: a header that sorts and whose columns can be made wider, and rows that are chosen with the mouse and the keys. Each column:
@@ -58,17 +59,35 @@ T.Control {
     readonly property CColours colours: CStyle.colours
     readonly property real room: list.width - (bar.visible ? bar.width : 0)
 
+    // What the words of a column's head need, with the arrow of a sorted column.
+    function headWidth(column) { return (Math.ceil(headFont.advanceWidth(column.title ?? "")) + 28) * CScale.factor }
+    FontMetrics { id: headFont; font: measured.font }
+    CText { id: measured; visible: false }
     function widthOf(column) {
-        const given = each => widths[each.role] ?? each.width
-        let all = 0, free = 0
+        // Never narrower than its head, whatever the language, until the user makes it so.
+        const given = each => widths[each.role] !== undefined ? widths[each.role] * CScale.factor
+                              : each.width !== undefined ? Math.max(each.width * CScale.factor, headWidth(each)) : undefined
+        const heads = each => Math.min(given(each), headWidth(each))
+        let all = 0, words = 0, free = 0
         for (const each of columns) {
-            all += (given(each) ?? 0) * CScale.factor
-            free += given(each) === undefined ? 1 : 0
+            if (given(each) === undefined) {
+                ++free
+                continue
+            }
+            all += given(each)
+            words += heads(each)
         }
-        // In a narrow window every column gives a part, so that none falls outside.
-        const least = 90 * CScale.factor * free
-        const fit = all > 0 && all + least > room ? Math.max(0.2, (room - least) / all) : 1
-        return Math.floor(given(column) !== undefined ? given(column) * CScale.factor * fit : (room - all * fit) / free)
+        // In a narrow window every column gives a part, so that none falls outside: first what its head doesn't need.
+        const left = room - 90 * CScale.factor * free
+        const fitted = each => all <= left ? given(each)
+                               : words < left && all > words ? heads(each) + (given(each) - heads(each)) * (left - words) / (all - words)
+                               : heads(each) * Math.max(0.2, left / words)
+        if (given(column) !== undefined)
+            return Math.floor(fitted(column))
+        let taken = 0
+        for (const each of columns)
+            taken += given(each) !== undefined ? fitted(each) : 0
+        return Math.floor((room - taken) / free)
     }
     readonly property bool hasFreeColumn: columns.some(each => (widths[each.role] ?? each.width) === undefined)
     // Moves the line right of a column: that column gets wider and the next one narrower. `before`: all widths when it was taken.
@@ -134,6 +153,15 @@ T.Control {
         } else if ((event.key === Qt.Key_Return || event.key === Qt.Key_Enter) && currentIndex >= 0) {
             event.accepted = true
             activated(currentIndex)
+        } else if (event.key === Qt.Key_Menu || (event.key === Qt.Key_F10 && event.modifiers === Qt.ShiftModifier)) {
+            // The menu of a right click, below the row that has the keyboard.
+            event.accepted = true
+            if (currentIndex < 0)
+                return
+            if (!isSelected(currentIndex))
+                select(currentIndex, 0)
+            list.positionViewAtIndex(currentIndex, ListView.Contain)
+            menuAsked(currentIndex, list.mapToItem(table, 6 * CScale.factor, (currentIndex + 1) * rowHeight - list.contentY + list.originY))
         } else if (textOf && event.text.length === 1 && (event.text > " " || (event.text === " " && typed !== "")) && !(event.modifiers & (Qt.AltModifier | Qt.ControlModifier))) {
             event.accepted = true
             // The same letter again goes to the next row with it.

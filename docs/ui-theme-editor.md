@@ -20,6 +20,8 @@ cmake -S . -B build -G Ninja && cmake --build build
 build/ui-theme-editor/chrono-ui-theme-editor
 ```
 
+`cmake --install build --prefix ~/.local` puts it on the computer for you, and `sudo cmake --install build` for everybody: the program, and on Linux its entry and its icon in the menu of the desktop. On Windows give `--prefix` the folder it goes in; the files of Qt go with it, and the program file has the icon. Every form of it is made from `art/chrono-ui-theme-editor.svg`.
+
 It starts on the side in use the last time, the first time on Dark; with `--light` on Light. `--picture <file> --window <name>` saves a picture of a window and ends; the names are `editor`, `main`, `preferences:<page>`, `about`, `message:<number>`, `group:<number>`, `picker`, `open` and `settings`.
 
 At the first start the editor opens at the left of the screen, the sample Preferences window at the right, and the sample main window in front of it. Each window keeps its size and place. On Wayland the editor runs through Xwayland, because native Wayland lets no program place its own windows; a platform chosen with `QT_QPA_PLATFORM` is kept.

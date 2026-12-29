@@ -25,9 +25,10 @@
 #include <QVariantMap>
 
 // --- Version ------------------------------------------------------------
-// c_settings_file.h 0.0.2
+// c_settings_file.h 0.0.11
 
 // --- Version history ----------------------------------------------------
+// v0.0.11: The notes about shortcuts
 // v0.0.2: Taken over from the library made with Qt Widgets
 
 
@@ -64,6 +65,9 @@ QJsonObject part(const QSettings &settings);
 QVariantMap allOf(const QSettings &settings);
 void putAll(const QVariantMap &values, QSettings &settings);
 // How many of the settings `given` are not, or not with that value, in `taken`.
+// What CCommandKeys notes beside "shortcuts/<id>": the keys that say what is typed, and, in what it writes for an export, those not in use here.
+inline const QString keysBySign = QStringLiteral("shortcuts-by-sign");
+inline const QString unusedKeys = QStringLiteral("shortcuts-not-in-use/");
 int countMissing(const QSettings &given, const QSettings &taken);
 
 } // namespace CSettingsFile

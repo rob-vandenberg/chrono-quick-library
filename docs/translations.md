@@ -26,7 +26,7 @@ The library is translated in 13 languages: US English, which is written in the c
 6. **Languages that only the program has**: the list is that of the library. A program that is translated in fewer shows its own texts in English there, so translate it in all of them, or say `hasLanguages = false` and show English only. Another language is a question to the owner.
 7. The names of days and months follow the language of the program by themselves ([regional formats](regional-formats.md)).
 8. **US English** is what stands in the code, and `CProgram` loads no catalog for it. A program with an English catalog for its plurals ("%n file(s)") loads that itself: a `QTranslator` that is installed while `CProgram.language` is `en_US`, and taken out at `CProgram::changed` when it is another.
-9. **Qt's own texts** are read from `qtbase_<language>.qm` in the folder of Qt's translations (`QLibraryInfo::TranslationsPath`), on a user's computer `translations` below the `Prefix` of the package's `qt.conf`. Hardly any text of Qt itself is left to see, so without these files nothing important is missing. A program that carried `qtbase_*.qm` among its resources and loaded them itself takes both out.
+9. **Qt's own texts** are read from `qtbase_<language>.qm` in the folder of Qt's translations (`QLibraryInfo::TranslationsPath`), on a user's computer `translations` below the `Prefix` of the package's `qt.conf`. Hardly any text of Qt itself is left to see, and the library has the words of the standard buttons itself, so without these files nothing important is missing. A program that carried `qtbase_*.qm` among its resources and loaded them itself takes both out.
 
 ## The library's own catalog
 
@@ -40,4 +40,4 @@ cmake --build build --target update_quick_library_translations
 
 gathers them again into the `.ts` and the `.pot`; each `.po` is then brought up to date from the `.pot` in Poedit and its new texts translated.
 
-Windows and phones use the same files. The language of the program is the user's choice in Preferences, US English at first, whatever the language of the computer.
+Windows and phones use the same files. The language of the program is the user's choice in Preferences. Without a choice, at the first start and after Restore Defaults, it is that of the computer when it is one of the 13, else US English; also US English in a program without `translations`.

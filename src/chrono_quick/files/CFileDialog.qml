@@ -19,9 +19,10 @@ import QtQuick.Templates as T
 import QtQuick.Layouts
 
 // --- Version ------------------------------------------------------------
-// CFileDialog.qml 0.0.2
+// CFileDialog.qml 0.0.11
 
 // --- Version history ----------------------------------------------------
+// v0.0.11: Every head of the list can be read in every language
 // v0.0.2: Initial release
 
 // The window to open files, to save a file, or to choose a folder. It opens at "folder", keeps its size and place under "placeKey", and
@@ -55,7 +56,9 @@ CDialog {
     placeKey: "file-window"
     title: saves ? qsTr("Save file") : choosesFolder ? qsTr("Choose folder") : mode === CFileDialog.Open ? qsTr("Open file") : qsTr("Open files")
     firstSize: Qt.size(760, 480)
-    minimumWidth: Math.min(CWindowTools.roomFor(dialog).width, 520 * CScale.factor)
+    // Beside the places, the heads of the list can be read in every language.
+    minimumWidth: Math.min(CWindowTools.roomFor(dialog).width, Math.max(520 * CScale.factor, Math.ceil(headsWidth + 290 * CScale.factor + 2 * edge)))
+    readonly property real headsWidth: table.columns.reduce((all, each) => each.width !== undefined ? all + table.headWidth(each) : all, 0)
     minimumHeight: Math.min(CWindowTools.roomFor(dialog).height, 320 * CScale.factor)
     flags: CWindowTools.dialogFlags(true)
     firstItem: saves ? nameField : table

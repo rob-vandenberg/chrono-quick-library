@@ -27,6 +27,9 @@ TestCase {
         CProgram.language = "de"
         compare(window.cancelButton.text, "Abbrechen")
         compare(window.applyButton.text, "Anwenden")
+        // Qt has no words of its own in Portuguese of Portugal.
+        CProgram.language = "pt_PT"
+        compare(window.cancelButton.text, "Cancelar")
         CProgram.language = "en_US"
         compare(window.cancelButton.text, "Cancel")
         window.closeWithoutAsking()

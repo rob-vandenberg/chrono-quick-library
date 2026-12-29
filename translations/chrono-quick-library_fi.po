@@ -1126,3 +1126,75 @@ msgstr "Versio %1 on asennettu.\nKäynnistä uudelleen käyttääksesi uutta ver
 msgctxt "chrono_quick::CUpdater|"
 msgid "This copy was not installed from a package, so it cannot update itself. It is version %1."
 msgstr "Tätä kopiota ei asennettu paketista, joten se ei voi päivittää itseään. Se on versio %1."
+
+msgctxt "QPlatformTheme|"
+msgid "OK"
+msgstr "OK"
+
+msgctxt "QPlatformTheme|"
+msgid "Save"
+msgstr "Tallenna"
+
+msgctxt "QPlatformTheme|"
+msgid "Save All"
+msgstr "Tallenna kaikki"
+
+msgctxt "QPlatformTheme|"
+msgid "Open"
+msgstr "Avaa"
+
+msgctxt "QPlatformTheme|"
+msgid "&Yes"
+msgstr "&Kyllä"
+
+msgctxt "QPlatformTheme|"
+msgid "Yes to &All"
+msgstr "Kyllä k&aikkiin"
+
+msgctxt "QPlatformTheme|"
+msgid "&No"
+msgstr "&Ei"
+
+msgctxt "QPlatformTheme|"
+msgid "N&o to All"
+msgstr "E&i kaikkiin"
+
+msgctxt "QPlatformTheme|"
+msgid "Abort"
+msgstr "Keskeytä"
+
+msgctxt "QPlatformTheme|"
+msgid "Retry"
+msgstr "Yritä uudelleen"
+
+msgctxt "QPlatformTheme|"
+msgid "Ignore"
+msgstr "Ohita"
+
+msgctxt "QPlatformTheme|"
+msgid "Close"
+msgstr "Sulje"
+
+msgctxt "QPlatformTheme|"
+msgid "Cancel"
+msgstr "Peruuta"
+
+msgctxt "QPlatformTheme|"
+msgid "Discard"
+msgstr "Hylkää"
+
+msgctxt "QPlatformTheme|"
+msgid "Help"
+msgstr "Ohje"
+
+msgctxt "QPlatformTheme|"
+msgid "Apply"
+msgstr "Käytä"
+
+msgctxt "QPlatformTheme|"
+msgid "Reset"
+msgstr "Palauta"
+
+msgctxt "QPlatformTheme|"
+msgid "Restore Defaults"
+msgstr "Palauta oletukset"

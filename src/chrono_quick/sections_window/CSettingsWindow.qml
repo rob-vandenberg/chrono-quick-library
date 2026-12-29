@@ -18,9 +18,10 @@ import QtQuick
 import QtQuick.Layouts
 
 // --- Version ------------------------------------------------------------
-// CSettingsWindow.qml 0.0.4
+// CSettingsWindow.qml 0.0.11
 
 // --- Version history ----------------------------------------------------
+// v0.0.11: The buttons fit in the smallest window in every language
 // v0.0.4: Enter is OK
 // v0.0.2: Initial release
 
@@ -138,21 +139,28 @@ CSectionsWindow {
             onClicked: restoreQuestion.open()
         }
     ]
-    readonly property real answersWidth: Math.max(88 * CScale.factor, ok.implicitWidth, apply.implicitWidth, cancel.implicitWidth)
+    // Equally wide, unless the row has no room for that in the smallest window: then each is as wide as its own words.
+    readonly property real answersWidth: {
+        const least = 88 * CScale.factor
+        const same = Math.max(least, ok.implicitWidth, apply.implicitWidth, cancel.implicitWidth)
+        const room = leastWidth * CScale.factor - 2 * edge - leastList - restore.implicitWidth
+                     - (3 * 16 + 2 * 8) * CScale.factor // the distances in the row
+        return 3 * same <= room ? same : least
+    }
     rightButtons: [
         CButton {
             id: ok
             text: CStandardButton.words(CStandardButton.Ok)
             icon.source: CIcons.source("ok", window.CStyle.colours.isDark)
             icon.color: "transparent"
-            Layout.preferredWidth: window.answersWidth
+            Layout.preferredWidth: Math.max(window.answersWidth, ok.implicitWidth)
             onClicked: window.accept()
         },
         CButton {
             id: apply
             text: CStandardButton.words(CStandardButton.Apply)
             enabled: window.hasChanges
-            Layout.preferredWidth: window.answersWidth
+            Layout.preferredWidth: Math.max(window.answersWidth, apply.implicitWidth)
             onClicked: window.save()
         },
         CButton {
@@ -160,7 +168,7 @@ CSectionsWindow {
             text: CStandardButton.words(CStandardButton.Cancel)
             icon.source: CIcons.source("cancel", window.CStyle.colours.isDark)
             icon.color: "transparent"
-            Layout.preferredWidth: window.answersWidth
+            Layout.preferredWidth: Math.max(window.answersWidth, cancel.implicitWidth)
             onClicked: window.pressEscape()
         }
     ]

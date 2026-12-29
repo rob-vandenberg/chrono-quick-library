@@ -25,9 +25,10 @@
 #include <algorithm>
 
 // --- Version ------------------------------------------------------------
-// c_settings_file.cpp 0.0.2
+// c_settings_file.cpp 0.0.11
 
 // --- Version history ----------------------------------------------------
+// v0.0.11: A shortcut that is kept but can't be used here counts as skipped
 // v0.0.2: Taken over from the library made with Qt Widgets
 
 
@@ -90,7 +91,12 @@ void CSettingsFile::putAll(const QVariantMap &values, QSettings &settings)
 int CSettingsFile::countMissing(const QSettings &given, const QSettings &taken)
 {
     const QStringList keys = given.allKeys();
+    const QString shortcuts = QStringLiteral("shortcuts/");
     return static_cast<int>(std::count_if(keys.begin(), keys.end(), [&](const QString &key) {
+        if (key.startsWith(keysBySign) || key.startsWith(unusedKeys))
+            return false; // notes about the shortcuts, not shortcuts
+        if (key.startsWith(shortcuts) && taken.contains(unusedKeys + key.mid(shortcuts.size())))
+            return true;
         return !taken.contains(key) || comparable(given.value(key)) != comparable(taken.value(key));
     }));
 }

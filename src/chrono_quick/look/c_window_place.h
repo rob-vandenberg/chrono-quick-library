@@ -16,6 +16,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 #pragma once
 
+#include <QAbstractNativeEventFilter>
 #include <QMargins>
 #include <QObject>
 #include <QPointer>
@@ -27,9 +28,10 @@
 #include <QtQml/qqmlregistration.h>
 
 // --- Version ------------------------------------------------------------
-// c_window_place.h 0.0.3
+// c_window_place.h 0.0.11
 
 // --- Version history ----------------------------------------------------
+// v0.0.11: A window is brought whole on the screen when its frame is known, not after a fixed time
 // v0.0.3: A place to open at the first time
 // v0.0.2: Initial release
 
@@ -37,7 +39,7 @@ namespace chrono_quick {
 
 // A window's size and place, kept in the program's settings under `key`: "<key>-size" (at 100%), "<key>-position", "<key>-maximized".
 // The first time it opens in its first size, centred on its main window; later where and as large as it was left, always on a screen.
-class CWindowPlace : public QObject, public QQmlParserStatus
+class CWindowPlace : public QObject, public QQmlParserStatus, public QAbstractNativeEventFilter
 {
     Q_OBJECT
     Q_INTERFACES(QQmlParserStatus)
@@ -60,6 +62,7 @@ public:
 
     void classBegin() override {}
     void componentComplete() override;
+    bool nativeEventFilter(const QByteArray& type, void* message, qintptr* result) override;
 
     // Before the window shows: its size and place now.
     Q_INVOKABLE void restore();
@@ -84,6 +87,7 @@ signals:
 private:
     void fit();
     void keepWhole();
+    void lookAtFrame();
     void endAfterLast() const;
     void centre();
     void noteSize();

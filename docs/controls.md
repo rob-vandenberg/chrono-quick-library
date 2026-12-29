@@ -140,13 +140,13 @@ CTable {
 }
 ```
 
-1. A column without `width` takes the room that is left; several without one share it in equal parts, and go along with the size of the window. A column that the user made wider or narrower keeps its width. `widths` can be set at any time and counts at once: a program that wants fixed shares sets it when the size of the table changes. A column that the program leaves out of `columns` is hidden. `hasAlternateRows: true` gives every second row the color `fieldAlternateRow`. The user can move the line between two headers; `widths` holds what they became, by role, at 100%, for a program that keeps them: `{name: 220, size: 90}`. They can be given at the start too. (Reading the widths that a `QHeaderView` kept: [README](../README.md#the-settings-the-library-keeps).)
+1. A column is never narrower than its head, whatever the language, until the user makes it so. A column without `width` takes the room that is left; several without one share it in equal parts, and go along with the size of the window. A column that the user made wider or narrower keeps its width. `widths` can be set at any time and counts at once: a program that wants fixed shares sets it when the size of the table changes. A column that the program leaves out of `columns` is hidden. `hasAlternateRows: true` gives every second row the color `fieldAlternateRow`. The user can move the line between two headers; `widths` holds what they became, by role, at 100%, for a program that keeps them: `{name: 220, size: 90}`. They can be given at the start too. (Reading the widths that a `QHeaderView` kept: [README](../README.md#the-settings-the-library-keeps).)
 2. The program sorts. The table only asks (`sortAsked(role)`), and shows the arrow of `sortedBy` and `isDescending`. `isSortable: false` for a table that can't be sorted.
 3. `selected` holds the numbers of the chosen rows, `chosen()` says that they changed, `currentIndex` is the row with the keyboard. They go along when rows come, go or move in the model. With another `model` they are empty.
 4. Keys: arrows, Page Up, Page Down, Home, End, Ctrl+A, Enter (`activated`), and typing the first letters, which needs `textOf(row)`. With `isMultiple` Ctrl and Shift choose more rows.
 5. **From the program**: `select(row, 0)` chooses a row, makes it current and brings it into view; `selected = [2, 5]` chooses rows without moving; `clear()` chooses none. `view` is the `ListView` in it: `files.view.positionViewAtIndex(row, ListView.Center)` puts a row in the middle.
 6. What it doesn't have, such as a color for one cell or a menu on its header, is in the [README](../README.md#what-the-library-doesnt-have), with what `CTree` doesn't have.
-7. `menuAsked(row, at)` comes from a right-click and from a finger that is held; the menu key of the keyboard gives nothing. `row` is -1 below the last one.
+7. `menuAsked(row, at)` comes from a right-click, from a finger that is held, and from the menu key and Shift+F10, which ask for the menu of the row that has the keyboard, just below it. `row` is -1 below the last one.
 
 ### CTree
 
@@ -160,7 +160,7 @@ CTree {
 ```
 
 1. A node has a `key` that no other has, a `text`, an `icon` by its name, `children`, and `isOpen` for how it starts. `current` is the chosen node.
-2. `setOpen(key, isOpen)`, `select(key)`, and `goTo(key)`, which opens everything above it. The signals `chosen(key)`, `activated(key)` and `menuAsked(key, at)`.
+2. `setOpen(key, isOpen)`, `select(key)`, and `goTo(key)`, which opens everything above it. The signals `chosen(key)`, `activated(key)` and `menuAsked(key, at)`, which comes from the same as in a table.
 3. `rowPart` is a component that draws a row itself. It gets `node`, `isStrong` (chosen, and the tree has the keyboard) and `wordsColour`.
 4. Giving it new `nodes`, for example while something is being searched, keeps by their keys what is open and what is chosen, and where it is scrolled to. All rows are made again from `nodes` each time: for thousands of rows use a `ListView` with a model in C++.
 
@@ -170,7 +170,7 @@ CTree {
 2. `CTabBar` with a `CTabButton` for each tab; the page of `currentIndex` stands below it, for example in a `StackLayout`. The arrow keys, Home and End step over a tab that is disabled.
 3. `CSplitView`: its items with a bar between them, that has a grip. `T.SplitView.preferredWidth` and `T.SplitView.fillWidth` on the items.
 4. `CPreviewPanel`: [preview panel](preview-panel.md).
-5. `CProgressBar` (`value`, or `indeterminate`), `CBusyIndicator`. The bar shows no text: a `CText` stands beside it.
+5. `CProgressBar` (`value`, or `indeterminate`: a full bar with stripes that move along it), `CBusyIndicator`. The bar shows no text: a `CText` stands beside it.
 6. `CExactRow` and `CExactColumn`: a `RowLayout` and `ColumnLayout` that are at every scale exactly as large as at 100%, enlarged. `gap` (5 at 100%) takes the place of `spacing`.
 
 ## Parts for a control of your own

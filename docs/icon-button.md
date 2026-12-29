@@ -16,9 +16,9 @@ Its nine colors are in the UI theme, an icon, a background and a border for each
 |---|---|---|
 | normal | | `icon_button_icon`, `icon_button_background`, `icon_button_border` |
 | active | pressed, or switched on | `icon_button_active_icon`, `icon_button_active_background`, `icon_button_active_border` |
-| hover | the mouse is on it | `icon_button_hover_icon`, `icon_button_hover_background`, `icon_button_hover_border` |
+| hover | the mouse is on it, or it was reached with the keyboard | `icon_button_hover_icon`, `icon_button_hover_background`, `icon_button_hover_border` |
 
-One that is switched on keeps the colors of active with the mouse on it. Reached with the keyboard it has a line of 2 pixels in the color of the focus. A disabled one has its mark in the disabled text color.
+Pressed it has the colors of active alone. One that is switched on has, with the mouse on it or reached with the keyboard, the icon and the background of hover and the border of active. A disabled one has its mark in the disabled text color.
 
 1. An icon and a plain symbol are drawn in the color of the state; `mark` gives them another. An icon that must keep the colors of its file gets `icon.color: "transparent"`; it then looks the same while the button is disabled. To show that too: `icon.color: enabled ? "transparent" : CStyle.colours.textDisabled`, which draws the whole icon in that one color.
 2. **The rule for a symbol**: it comes from Noto Sans, the font in the library, so it is the same on every computer. A symbol that Noto Sans doesn't have, or one in colors such as a padlock, depends on the computer, and can be an empty box: use an icon.

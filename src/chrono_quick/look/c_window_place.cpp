@@ -24,15 +24,17 @@
 #include <QSettings>
 
 #include <algorithm>
+#include <cstring>
 
 #if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
 #include <QDBusConnection>
 #include <QDBusConnectionInterface>
 
 // --- Version ------------------------------------------------------------
-// c_window_place.cpp 0.0.4
+// c_window_place.cpp 0.0.11
 
 // --- Version history ----------------------------------------------------
+// v0.0.11: A window is brought whole on the screen when its frame is known, not after a fixed time
 // v0.0.4: A window that keeps its size again reads it again
 // v0.0.3: A place to open at the first time
 // v0.0.2: Initial release
@@ -88,11 +90,13 @@ void CWindowPlace::componentComplete()
     connect(m_window, &QWindow::yChanged, this, changed);
     connect(m_window, &QWindow::visibleChanged, this, [this](bool isVisible) {
         if (isVisible) {
-            // Its frame is known only now.
-            constexpr int framed = 60;
-            QTimer::singleShot(framed, this, &CWindowPlace::keepWhole);
+            // The program knows a frame from before, or gets it at once, but on X11 the window manager can tell it any time later.
+            QMetaObject::invokeMethod(this, &CWindowPlace::keepWhole, Qt::QueuedConnection);
+            if (QGuiApplication::platformName() == QLatin1String("xcb"))
+                QCoreApplication::instance()->installNativeEventFilter(this);
             return;
         }
+        QCoreApplication::instance()->removeNativeEventFilter(this);
         noteSize(); // a last change can come with the closing itself
         keep();
         endAfterLast();
@@ -100,6 +104,32 @@ void CWindowPlace::componentComplete()
     connect(this, &CWindowPlace::firstChanged, this, &CWindowPlace::fit);
     if (m_scales)
         connect(&ProgramScaleNotifier::instance(), &ProgramScaleNotifier::changed, this, &CWindowPlace::fit);
+}
+
+// X11 only, from the showing of the window until its frame is known: a property of the window changed, and its frame is one.
+bool CWindowPlace::nativeEventFilter(const QByteArray& type, void* message, qintptr*)
+{
+    constexpr int propertyNotify = 28;
+    constexpr int typeOnly = 0x7f;
+    constexpr int window = 4;
+    if (type != "xcb_generic_event_t" || message == nullptr || m_window == nullptr)
+        return false;
+    const auto* bytes = static_cast<const char*>(message);
+    quint32 of = 0;
+    std::memcpy(&of, bytes + window, sizeof of);
+    if ((static_cast<quint8>(bytes[0]) & typeOnly) == propertyNotify && of == m_window->winId())
+        QMetaObject::invokeMethod(this, &CWindowPlace::lookAtFrame, Qt::QueuedConnection); // after Qt has seen it
+    return false;
+}
+
+void CWindowPlace::lookAtFrame()
+{
+    // None yet, or one that Qt works out while the window manager still makes it.
+    const QMargins frame = m_window != nullptr ? m_window->frameMargins() : QMargins();
+    if (frame.isNull() || frame.left() < 0 || frame.top() < 0 || frame.right() < 0 || frame.bottom() < 0)
+        return;
+    QCoreApplication::instance()->removeNativeEventFilter(this);
+    keepWhole();
 }
 
 QRect CWindowPlace::areaOf(const QWindow* window)

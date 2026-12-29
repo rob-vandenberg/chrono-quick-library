@@ -19,9 +19,10 @@ import QtQuick.Layouts
 import QtQuick.Templates as T
 
 // --- Version ------------------------------------------------------------
-// CIconButton.qml 0.0.4
+// CIconButton.qml 0.0.11
 
 // --- Version history ----------------------------------------------------
+// v0.0.11: Reached with the keyboard it has the colors of hover, and so has one that is switched on under the mouse (D-033)
 // v0.0.4: Its mark can have a color of its own
 // v0.0.2: Initial release
 
@@ -33,8 +34,11 @@ T.Button {
     property string tip: ""
     readonly property CColours colours: CStyle.colours
     readonly property bool isActive: enabled && (down || checked)
-    readonly property bool isHovered: enabled && hovered
-    property color mark: !enabled ? colours.textDisabled : isActive ? colours.iconButtonActiveIcon
+    // The mouse is on it, or it was reached with the keyboard.
+    readonly property bool isHovered: enabled && (hovered || visualFocus)
+    // Pressed it shows active alone; switched on with the mouse on it hover, with the border of active (D-033).
+    readonly property bool showsActive: isActive && (down || !isHovered)
+    property color mark: !enabled ? colours.textDisabled : showsActive ? colours.iconButtonActiveIcon
                                   : isHovered ? colours.iconButtonHoverIcon : colours.iconButtonIcon
     implicitWidth: Math.round(size * CScale.factor)
     implicitHeight: implicitWidth
@@ -56,10 +60,10 @@ T.Button {
     }
     background: Rectangle {
         radius: width / 2
-        color: control.isActive ? control.colours.iconButtonActiveBackground
+        color: control.showsActive ? control.colours.iconButtonActiveBackground
                : control.isHovered ? control.colours.iconButtonHoverBackground : control.colours.iconButtonBackground
-        border.width: control.visualFocus ? 2 : 1
-        border.color: control.visualFocus ? control.colours.focusRing : control.isActive ? control.colours.iconButtonActiveBorder
+        border.width: 1
+        border.color: control.isActive ? control.colours.iconButtonActiveBorder
                       : control.isHovered ? control.colours.iconButtonHoverBorder : control.colours.iconButtonBorder
     }
     CToolTip {

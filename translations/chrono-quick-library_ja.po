@@ -1124,3 +1124,75 @@ msgstr "バージョン %1 をインストールしました。\n新しいバー
 msgctxt "chrono_quick::CUpdater|"
 msgid "This copy was not installed from a package, so it cannot update itself. It is version %1."
 msgstr "このコピーはパッケージからインストールされていないため、自動でアップデートできません。バージョン %1 です。"
+
+msgctxt "QPlatformTheme|"
+msgid "OK"
+msgstr "OK"
+
+msgctxt "QPlatformTheme|"
+msgid "Save"
+msgstr "保存"
+
+msgctxt "QPlatformTheme|"
+msgid "Save All"
+msgstr "すべて保存"
+
+msgctxt "QPlatformTheme|"
+msgid "Open"
+msgstr "開く"
+
+msgctxt "QPlatformTheme|"
+msgid "&Yes"
+msgstr "はい(&Y)"
+
+msgctxt "QPlatformTheme|"
+msgid "Yes to &All"
+msgstr "全てはい(&A)"
+
+msgctxt "QPlatformTheme|"
+msgid "&No"
+msgstr "いいえ(&N)"
+
+msgctxt "QPlatformTheme|"
+msgid "N&o to All"
+msgstr "全ていいえ(&O)"
+
+msgctxt "QPlatformTheme|"
+msgid "Abort"
+msgstr "中止"
+
+msgctxt "QPlatformTheme|"
+msgid "Retry"
+msgstr "再試行"
+
+msgctxt "QPlatformTheme|"
+msgid "Ignore"
+msgstr "無視"
+
+msgctxt "QPlatformTheme|"
+msgid "Close"
+msgstr "閉じる"
+
+msgctxt "QPlatformTheme|"
+msgid "Cancel"
+msgstr "キャンセル"
+
+msgctxt "QPlatformTheme|"
+msgid "Discard"
+msgstr "変更を破棄"
+
+msgctxt "QPlatformTheme|"
+msgid "Help"
+msgstr "ヘルプ"
+
+msgctxt "QPlatformTheme|"
+msgid "Apply"
+msgstr "適用"
+
+msgctxt "QPlatformTheme|"
+msgid "Reset"
+msgstr "リセット"
+
+msgctxt "QPlatformTheme|"
+msgid "Restore Defaults"
+msgstr "既定値に戻す"

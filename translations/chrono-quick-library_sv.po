@@ -1126,3 +1126,75 @@ msgstr "Version %1 har installerats.\nStarta om för att använda den nya versio
 msgctxt "chrono_quick::CUpdater|"
 msgid "This copy was not installed from a package, so it cannot update itself. It is version %1."
 msgstr "Den här kopian installerades inte från ett paket, så den kan inte uppdatera sig själv. Den är version %1."
+
+msgctxt "QPlatformTheme|"
+msgid "OK"
+msgstr "Ok"
+
+msgctxt "QPlatformTheme|"
+msgid "Save"
+msgstr "Spara"
+
+msgctxt "QPlatformTheme|"
+msgid "Save All"
+msgstr "Spara allt"
+
+msgctxt "QPlatformTheme|"
+msgid "Open"
+msgstr "Öppna"
+
+msgctxt "QPlatformTheme|"
+msgid "&Yes"
+msgstr "&Ja"
+
+msgctxt "QPlatformTheme|"
+msgid "Yes to &All"
+msgstr "Ja till &allt"
+
+msgctxt "QPlatformTheme|"
+msgid "&No"
+msgstr "&Nej"
+
+msgctxt "QPlatformTheme|"
+msgid "N&o to All"
+msgstr "N&ej till allt"
+
+msgctxt "QPlatformTheme|"
+msgid "Abort"
+msgstr "Avbryt"
+
+msgctxt "QPlatformTheme|"
+msgid "Retry"
+msgstr "Försök igen"
+
+msgctxt "QPlatformTheme|"
+msgid "Ignore"
+msgstr "Ignorera"
+
+msgctxt "QPlatformTheme|"
+msgid "Close"
+msgstr "Stäng"
+
+msgctxt "QPlatformTheme|"
+msgid "Cancel"
+msgstr "Avbryt"
+
+msgctxt "QPlatformTheme|"
+msgid "Discard"
+msgstr "Förkasta"
+
+msgctxt "QPlatformTheme|"
+msgid "Help"
+msgstr "Hjälp"
+
+msgctxt "QPlatformTheme|"
+msgid "Apply"
+msgstr "Verkställ"
+
+msgctxt "QPlatformTheme|"
+msgid "Reset"
+msgstr "Nollställ"
+
+msgctxt "QPlatformTheme|"
+msgid "Restore Defaults"
+msgstr "Återställ standardvärden"

@@ -17,14 +17,16 @@
 
 #include "chrono_quick/look/c_colours.h"
 
+#include "chrono_quick/look/contrast.h"
 #include "chrono_quick/look/theme.h"
 
 #include <QGuiApplication>
 
 // --- Version ------------------------------------------------------------
-// c_colours.cpp 0.0.2
+// c_colours.cpp 0.0.11
 
 // --- Version history ----------------------------------------------------
+// v0.0.11: The stripes of a busy progress bar (D-032)
 // v0.0.2: Initial release
 
 namespace chrono_quick {
@@ -45,6 +47,13 @@ QColor CColours::foundWords() const
     QColor colour = m_table.base(BaseColour::Warning);
     colour.setAlphaF(strength);
     return colour;
+}
+
+QColor CColours::busyStripe() const
+{
+    constexpr double least = 1.28;
+    constexpr double leastInHighContrast = 3;
+    return standingOut(selectionBackground(), selectionText(), isHighContrast() ? leastInHighContrast : least);
 }
 
 void CColours::setTable(const ColourTable& table)

@@ -125,6 +125,38 @@ TestCase {
         Outside.press(Qt.Key_PageUp)
         tryVerify(() => window.shownSection.title === "General")
     }
+    // The same in every language, and its buttons fit, those of Import and Export too (D-041).
+    CImportExport { id: exchange }
+    Component { id: shortcutsMaker; CShortcutsWindow {} }
+    function buttonsIn(item) {
+        return (item instanceof CButton && item.visible ? [item] : []).concat(...Array.from(item.children).map(each => buttonsIn(each)))
+    }
+    function test_theWidthIsTheSameInEveryLanguage() {
+        const keys = createTemporaryObject(shortcutsMaker, test)
+        for (const one of [window, keys]) {
+            one.importExport = exchange
+            one.open()
+            one.width = 760
+            for (const language of ["da", "de", "en_GB", "es", "fr", "it", "nl", "nb", "pt_PT", "fi", "sv", "ja", "en_US"]) {
+                CProgram.language = language
+                waitForRendering(one.contentItem)
+                compare(one.width, 760, language)
+                compare(one.minimumWidth, 760, language)
+                const row = buttonsIn(one.contentItem).filter(each => Math.abs(each.mapToItem(null, 0, 0).y - one.okButton.mapToItem(null, 0, 0).y) < 1)
+                compare(row.length, 6, language)
+                let end = 0
+                for (const button of row) {
+                    const from = button.mapToItem(null, 0, 0).x
+                    tryVerify(() => button.width >= Math.floor(button.implicitWidth), 1000, language + ": " + button.text + " has " + button.width + " of " + button.implicitWidth
+                              + ", the list " + one.listWidth + ", the names " + one.namesWidth + ", the answers " + one.answersWidth + ", all " + row.map(each => each.implicitWidth))
+                    verify(from >= end, language + ": " + button.text)
+                    end = from + button.width
+                }
+                verify(end <= one.width - 15, language + ": the buttons end at " + end)
+            }
+        }
+        keys.closeWithoutAsking()
+    }
     function test_theSizeIsRemembered() {
         window.width = 900
         window.height = 640

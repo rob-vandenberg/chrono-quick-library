@@ -31,9 +31,10 @@
 #include <memory>
 
 // --- Version ------------------------------------------------------------
-// c_program.h 0.0.10
+// c_program.h 0.0.11
 
 // --- Version history ----------------------------------------------------
+// v0.0.11: The first start and Restore Defaults take the language of the computer
 // v0.0.10: textsChanged()
 // v0.0.4: A restart taken back when the program stays
 // v0.0.2: Initial release
@@ -63,6 +64,7 @@ struct ProgramFacts
     bool hasUpdater = true;
     // Whether the theme is that of the whole program; false for a program that gives its windows colours of their own (`colours`).
     bool isThemeOfAll = true;
+    // Without a kept choice the program starts in the language of the computer, when it is one of the library's; else in US English.
     // Whether the languages of the library can be chosen; a program in English only leaves them out.
     bool hasLanguages = true;
 };
@@ -162,6 +164,7 @@ private:
     CProgram();
     void read();
     void useLanguage();
+    QString firstLanguage() const;
     ::chrono_quick::Theme look() const;
     bool isLanguage(const QString& code) const;
     QString key(const char* what) const;

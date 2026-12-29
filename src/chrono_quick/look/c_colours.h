@@ -23,9 +23,10 @@
 #include <QtQml/qqmlregistration.h>
 
 // --- Version ------------------------------------------------------------
-// c_colours.h 0.0.2
+// c_colours.h 0.0.11
 
 // --- Version history ----------------------------------------------------
+// v0.0.11: The stripes of a busy progress bar (D-032)
 // v0.0.2: Initial release
 
 namespace chrono_quick {
@@ -39,6 +40,8 @@ class CColours : public QObject
 
     Q_PROPERTY(bool isDark READ isDark NOTIFY changed)
     Q_PROPERTY(bool isHighContrast READ isHighContrast NOTIFY changed)
+    // The stripes over the selection color of a busy progress bar.
+    Q_PROPERTY(QColor busyStripe READ busyStripe NOTIFY changed)
     Q_PROPERTY(QColor windowBackground READ windowBackground NOTIFY changed)
     Q_PROPERTY(QColor sidebarBackground READ sidebarBackground NOTIFY changed)
     Q_PROPERTY(QColor previewBackground READ previewBackground NOTIFY changed)
@@ -162,6 +165,7 @@ public:
 
     bool isDark() const { return m_table.isDark(); }
     bool isHighContrast() const { return m_table.isHighContrast(); }
+    QColor busyStripe() const;
     // A colour that only one application has (useApplicationColours).
     Q_INVOKABLE QColor ofApplication(const QString& application, const QString& name) const;
 

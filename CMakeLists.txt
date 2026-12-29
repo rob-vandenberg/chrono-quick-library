@@ -1,10 +1,11 @@
 cmake_minimum_required(VERSION 3.21)
-project(chrono-quick-library VERSION 0.0.10 LANGUAGES CXX)
+project(chrono-quick-library VERSION 0.0.11 LANGUAGES CXX)
 
 # --- Version ------------------------------------------------------------
-# CMakeLists.txt 0.0.10
+# CMakeLists.txt 0.0.11
 
 # --- Version history ----------------------------------------------------
+# v0.0.11: Version 0.0.11
 # v0.0.10: Version 0.0.10
 # v0.0.9: Version 0.0.9
 # v0.0.8: Version 0.0.8; the headers of Qt's own key mapper

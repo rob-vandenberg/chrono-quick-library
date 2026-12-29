@@ -93,6 +93,6 @@ TestCase {
 6. **The files a test opens are its own.** Never the settings, the themes or the documents of the user: with `HOME` and `XDG_CONFIG_HOME` in the `ENVIRONMENT` of the test, nothing can reach them.
 7. **`-nograb`**: a test makes a `chrono_quick::QtArguments` of `argc` and `argv` and looks for the word among its `values()`. That holds on Linux; on Windows the switch means nothing, and `values()` holds the arguments as they were given.
 
-8. **What only the desktop can show**, such as the buttons of a title bar or a place on the screen, isn't there without a screen: `QT_QPA_PLATFORM=offscreen` has no window manager. A test for that needs a real one on a screen of its own; the library offers none.
+8. **What only the desktop can show**, such as the buttons of a title bar or a place on the screen, isn't there without a screen: `QT_QPA_PLATFORM=offscreen` has no window manager. A test for that needs a real one on a screen of its own: `tests/under_kwin.sh x11 <program>` of the library runs a test in a closed session with KWin, on Linux.
 
 On Windows the environment variables are `USERPROFILE`, `APPDATA` and `LOCALAPPDATA`, and `TEMP` and `TMP` for temporary files. They don't move `QDir::homePath()` and `QStandardPaths::HomeLocation`: those stay the real home folder of the user, so a test never writes there. The file of a screen (`offscreen:configfile=...`) is named without its folder there, with the `WORKING_DIRECTORY` of the test set to that folder: Qt splits the name at the `:` of `C:`.

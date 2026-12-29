@@ -27,6 +27,37 @@ TestCase {
         tryVerify(() => dialog.active)
         tryVerify(() => Outside.itemWith(dialog, "text", "below"))
     }
+    // Every head of the list, whole: in every language, at 100% and at 150%, in the smallest window.
+    function test_theHeadsCanBeReadInEveryLanguage() {
+        for (const scale of [100, 150]) {
+            CProgram.scale = scale
+            show({mode: CFileDialog.Open})
+            const table = tableIn(dialog.contentItem)
+            compare(table.columns.length, 4)
+            for (const language of ["da", "de", "en_GB", "es", "fr", "it", "nl", "nb", "pt_PT", "fi", "sv", "ja", "en_US"]) {
+                CProgram.language = language
+                dialog.width = dialog.minimumWidth
+                waitForRendering(dialog.contentItem)
+                for (const column of table.columns) {
+                    const head = Outside.itemWith(dialog, "text", column.title)
+                    verify(head, language + ": " + column.title)
+                    verify(!head.truncated, language + " at " + scale + "%: " + column.title)
+                }
+            }
+            dialog.finish(null)
+        }
+        CProgram.revert()
+    }
+    function tableIn(item) {
+        if (item.columns !== undefined && item.sortedBy !== undefined)
+            return item
+        for (const child of item.children) {
+            const found = tableIn(child)
+            if (found)
+                return found
+        }
+        return null
+    }
     function cleanup() { if (dialog && dialog.visible) dialog.finish(null) }
     function test_open() {
         show({mode: CFileDialog.Open, nameFilters: ["Texts (*.txt)", "All files (*)"]})

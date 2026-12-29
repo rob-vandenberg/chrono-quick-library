@@ -1126,3 +1126,75 @@ msgstr "Version %1 has been installed.\nRestart to use the new version."
 msgctxt "chrono_quick::CUpdater|"
 msgid "This copy was not installed from a package, so it cannot update itself. It is version %1."
 msgstr "This copy was not installed from a package, so it cannot update itself. It is version %1."
+
+msgctxt "QPlatformTheme|"
+msgid "OK"
+msgstr "OK"
+
+msgctxt "QPlatformTheme|"
+msgid "Save"
+msgstr "Save"
+
+msgctxt "QPlatformTheme|"
+msgid "Save All"
+msgstr "Save All"
+
+msgctxt "QPlatformTheme|"
+msgid "Open"
+msgstr "Open"
+
+msgctxt "QPlatformTheme|"
+msgid "&Yes"
+msgstr "&Yes"
+
+msgctxt "QPlatformTheme|"
+msgid "Yes to &All"
+msgstr "Yes to &All"
+
+msgctxt "QPlatformTheme|"
+msgid "&No"
+msgstr "&No"
+
+msgctxt "QPlatformTheme|"
+msgid "N&o to All"
+msgstr "N&o to All"
+
+msgctxt "QPlatformTheme|"
+msgid "Abort"
+msgstr "Abort"
+
+msgctxt "QPlatformTheme|"
+msgid "Retry"
+msgstr "Retry"
+
+msgctxt "QPlatformTheme|"
+msgid "Ignore"
+msgstr "Ignore"
+
+msgctxt "QPlatformTheme|"
+msgid "Close"
+msgstr "Close"
+
+msgctxt "QPlatformTheme|"
+msgid "Cancel"
+msgstr "Cancel"
+
+msgctxt "QPlatformTheme|"
+msgid "Discard"
+msgstr "Discard"
+
+msgctxt "QPlatformTheme|"
+msgid "Help"
+msgstr "Help"
+
+msgctxt "QPlatformTheme|"
+msgid "Apply"
+msgstr "Apply"
+
+msgctxt "QPlatformTheme|"
+msgid "Reset"
+msgstr "Reset"
+
+msgctxt "QPlatformTheme|"
+msgid "Restore Defaults"
+msgstr "Restore Defaults"

@@ -2,6 +2,14 @@
 
 One entry per version, newest first. An entry is never changed later.
 
+## 0.0.11 (29 December 2026)
+
+Every open fault, and four decisions that were built otherwise. The heads of a table are never narrower than their words, and the file window is wide enough for them in every language. The first
+start and Restore Defaults take the language of the computer, else US English. A busy progress bar has moving stripes (D-032), the icon button shows hover as decided (D-033), Preferences and Keyboard Shortcuts are 760 wide in every
+language (D-041), and Preview stands on the row of the buttons (D-047). The menu key and Shift+F10 ask for the menu of a row in a table and a tree. The UI Theme Editor has its icon in its program file on Windows and, once installed, in the menu of a Linux desktop. The standard buttons were English in Portuguese,
+Norwegian and wherever Qt's own files are missing: the library has those words itself now. What it taught: KWin moves a window whose title bar would be above the screen, so a late title bar only goes wrong with a window manager that tells and
+doesn't move, which a test can play on a bare X server; and a shortcut must be kept in the words it had, with a mark whether it names a key or what is typed, because another keyboard gives the same words another meaning.
+
 ## 0.0.10 (29 December 2026)
 
 After a change of language the standard buttons (OK, Cancel, Close), the names of the keys, the names of days and months and what the updater says stayed in the old language in

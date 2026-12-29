@@ -18,9 +18,10 @@ import QtQuick
 import QtQuick.Templates as T
 
 // --- Version ------------------------------------------------------------
-// CTree.qml 0.0.2
+// CTree.qml 0.0.11
 
 // --- Version history ----------------------------------------------------
+// v0.0.11: The menu key and Shift+F10 ask for the menu of a row
 // v0.0.2: Initial release
 
 // A tree: rows with rows under them that open and close. Each node is {key, text, icon, children, isOpen}; "key" tells it from every
@@ -132,7 +133,13 @@ T.Control {
             }
         } else if ((event.key === Qt.Key_Return || event.key === Qt.Key_Enter) && row)
             activated(row.key)
-        else
+        else if (event.key === Qt.Key_Menu || (event.key === Qt.Key_F10 && event.modifiers === Qt.ShiftModifier)) {
+            // The menu of a right click, below the row that has the keyboard.
+            if (row) {
+                select(row.key)
+                menuAsked(row.key, list.mapToItem(tree, (20 + row.depth * 16) * CScale.factor, (at + 1) * rowHeight - list.contentY + list.originY))
+            }
+        } else
             event.accepted = false
     }
     readonly property real rowHeight: 22 * CScale.factor

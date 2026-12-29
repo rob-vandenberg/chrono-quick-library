@@ -18,9 +18,10 @@ import QtQuick
 import QtQuick.Layouts
 
 // --- Version ------------------------------------------------------------
-// CPartsDialog.qml 0.0.2
+// CPartsDialog.qml 0.0.11
 
 // --- Version history ----------------------------------------------------
+// v0.0.11: Preview on the row of the buttons (D-047)
 // v0.0.2: Initial release
 
 // The window of Import and that of Export: a tick box for each part, and a button that does it, gray while nothing is ticked. With
@@ -74,12 +75,12 @@ CDialogBox {
             enabled: dialog.chosenThemes.length > 0
             text: qsTr("Activate theme after import")
         }
-        CTickBox {
-            id: preview
-            visible: dialog.themes.length > 0
-            enabled: dialog.chosenThemes.length > 0
-            text: qsTr("Preview")
-        }
+    }
+    ownAtLeft: CTickBox {
+        id: preview
+        visible: dialog.themes.length > 0
+        enabled: dialog.chosenThemes.length > 0
+        text: qsTr("Preview")
     }
     CText { visible: text !== ""; text: dialog.below; textFormat: Text.PlainText; wrapMode: Text.Wrap; Layout.fillWidth: true }
 }

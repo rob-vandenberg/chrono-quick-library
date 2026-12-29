@@ -108,6 +108,48 @@ TestCase {
         tryVerify(() => knob.x > track.width * 0.4)
         compare(track.color, toggle.colours.sliderFill)
     }
+    // Under the mouse, or reached with the keyboard: the colors of hover, with the border of active when it is on. Pressed: active alone.
+    function test_aRoundButtonShowsItsState() {
+        const colours = round.colours
+        const looks = (what, fill, border) => { compare(round.background.color, fill, what); compare(round.background.border.color, border, what) }
+        round.checked = false
+        mouseMove(test, 390, 290)
+        tag.forceActiveFocus()
+        looks("off", colours.iconButtonBackground, colours.iconButtonBorder)
+        mouseMove(round, round.width / 2, round.height / 2)
+        tryVerify(() => round.hovered)
+        looks("hover", colours.iconButtonHoverBackground, colours.iconButtonHoverBorder)
+        round.checked = true
+        looks("on, hover", colours.iconButtonHoverBackground, colours.iconButtonActiveBorder)
+        mousePress(round)
+        looks("pressed", colours.iconButtonActiveBackground, colours.iconButtonActiveBorder)
+        mouseRelease(round)
+        round.checked = true
+        mouseMove(test, 390, 290)
+        tryVerify(() => !round.hovered)
+        looks("on", colours.iconButtonActiveBackground, colours.iconButtonActiveBorder)
+        round.checked = false
+        test.Window.window.requestActivate()
+        tryVerify(() => Outside.front() === test.Window.window)
+        tag.forceActiveFocus() // the click gave it the keyboard
+        round.forceActiveFocus(Qt.TabFocusReason)
+        looks("keyboard", colours.iconButtonHoverBackground, colours.iconButtonHoverBorder)
+        tag.forceActiveFocus()
+    }
+    CIconButton { id: round; x: 250; y: 200; text: "\u25CF"; tip: "Round"; checkable: true }
+    CButton { id: tag; x: 250; y: 240; text: "Tag" }
+    CProgressBar { id: busy; x: 250; y: 280; width: 100; indeterminate: true }
+    // The whole bar in the selection color, with stripes that move along it.
+    function test_aBusyBarHasMovingStripes() {
+        const stripes = Outside.itemWith(test.Window.window, "objectName", "stripes")
+        verify(stripes)
+        compare(stripes.width, busy.width)
+        const run = stripes.run
+        tryVerify(() => stripes.run !== run)
+        busy.indeterminate = false
+        verify(!stripes.visible)
+        busy.indeterminate = true
+    }
     // After a number is typed and Enter, the field still follows its setting.
     function test_aNumberFieldGoesOnFollowingItsSetting() {
         number.contentItem.forceActiveFocus()
