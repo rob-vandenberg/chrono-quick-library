@@ -7,7 +7,7 @@
 4. Its parts follow the C... classes of the Chrono C++ library. Parts that Qt Quick lacks, or that do not do what is wanted, are made here and fit in that model.
 5. The windows and controls of Chrono Vault are the starting point of its look.
 6. It is generic: nothing in it names a program that uses it, stands in that program's namespace, or includes that program's headers.
-7. A program takes it with CMake FetchContent: the folder beside the program first, else a tagged version on GitHub, never the main branch.
+7. Every program has its own copy of it, in the folder `chrono-quick-library` inside its project, committed with the program and never changed by hand. The copy is a finished version, fetched from GitHub by its tag. No program reads, uses or changes the folder where the library is developed. Every finished version is pushed to GitHub with its tag.
 8. README.md is the complete guide with which any program is switched to it, without a question left; `docs/` has a page per group.
 9. Its texts are translated into the same 13 languages as the Chrono programs.
 10. Every group has its own tests, which run without a screen.

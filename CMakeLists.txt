@@ -1,10 +1,11 @@
 cmake_minimum_required(VERSION 3.21)
-project(chrono-quick-library VERSION 0.0.12 LANGUAGES CXX)
+project(chrono-quick-library VERSION 0.0.13 LANGUAGES CXX)
 
 # --- Version ------------------------------------------------------------
-# CMakeLists.txt 0.0.12
+# CMakeLists.txt 0.0.13
 
 # --- Version history ----------------------------------------------------
+# v0.0.13: Version 0.0.13; the comments on how a program adds the library
 # v0.0.12: CWebReader; the option CHRONO_QUICK_WEB_BROWSER
 # v0.0.11: Version 0.0.11
 # v0.0.10: Version 0.0.10
@@ -18,7 +19,7 @@ project(chrono-quick-library VERSION 0.0.12 LANGUAGES CXX)
 # v0.0.2: The library: target chrono_quick, QML module Chrono.Quick
 # v0.0.1: Initial release: the project's name and version, no code yet
 
-# A program adds the library with add_subdirectory or FetchContent and links the target chrono_quick (README.md). Every name in it is
+# A program has its own copy of the library, adds it with add_subdirectory(chrono-quick-library) and links the target chrono_quick (README.md). Every name in it is
 # its own, so that a program can link the library made with Qt Widgets beside it.
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
@@ -35,7 +36,7 @@ qt_policy(SET QTP0004 NEW)
 # For work on the library: the QML is not compiled ahead of time, so a change of it builds at once
 option(CHRONO_QUICK_FAST_BUILD "Do not compile the QML ahead of time" OFF)
 
-# CWebReader can read websites as a browser too. A program says it before it fetches the library: set(CHRONO_QUICK_WEB_BROWSER ON)
+# CWebReader can read websites as a browser too. A program says it before it adds the library: set(CHRONO_QUICK_WEB_BROWSER ON)
 option(CHRONO_QUICK_WEB_BROWSER "Read websites as a browser too, with curl-impersonate" OFF)
 
 # Every QML file stands beside the others in the module, whatever folder it is in here

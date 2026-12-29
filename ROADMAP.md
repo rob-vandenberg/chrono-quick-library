@@ -7,7 +7,7 @@ The order is the owner's.
 3. Done: Chrono Vault 2.0 on this library, not released yet (0.0.4 to 0.0.6).
 4. Done: the documents, complete for any program that switches (0.0.7).
 5. Done: the library builds on Windows, and its tests pass there (0.0.7).
-6. Next: the public repository on GitHub, and a program that fetches the library from there.
+6. Done: the public repository on GitHub. Next: every program has its own copy, fetched from there (0.0.13).
 7. Done: what was decided and not built so yet: the busy progress bar, the icon button, the fixed width of Preferences and the place of Preview (0.0.11).
 8. Done: reading websites, with Qt or as a browser (0.0.12).
 9. Later: Chrono Text and Chrono Thumbnails; a phone, for which the windows with sections need a narrow layout.

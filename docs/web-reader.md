@@ -133,7 +133,7 @@ The profile `okhttp4_android` is marked as not working by the makers of curl-imp
 
 ## Switching the method Browser on
 
-One line in the program's `CMakeLists.txt`, before `FetchContent_MakeAvailable(chrono_quick_library)`:
+One line in the program's `CMakeLists.txt`, before `add_subdirectory(chrono-quick-library)`:
 
 ```cmake
 set(CHRONO_QUICK_WEB_BROWSER ON)
@@ -145,7 +145,7 @@ Without the line nothing is fetched, no package gets larger, `hasBrowser` is `fa
 
 ### In the package
 
-The file and the licenses of everything in it go into the package. In the program's `CMakeLists.txt`, after `FetchContent_MakeAvailable()`:
+The file and the licenses of everything in it go into the package. In the program's `CMakeLists.txt`, after `add_subdirectory(chrono-quick-library)`:
 
 ```cmake
 install(TARGETS chrono-example DESTINATION .)

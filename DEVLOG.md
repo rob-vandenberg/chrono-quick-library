@@ -2,6 +2,12 @@
 
 One entry per version, newest first. An entry is never changed later.
 
+## 0.0.13 (29 December 2026)
+
+Every program has its own copy of the library, in the folder `chrono-quick-library` inside its project, fetched from GitHub and committed with the program (D-078, in place of D-002). README.md, the requirements and the pages
+say so; what an existing program changes stands in README.md, "Moving to version ...". No code of the library changed. What it taught: the folder in which the library is developed can hold a version that isn't finished, so a
+program that took that folder first could be built with it unnoticed.
+
 ## 0.0.12 (29 December 2026)
 
 `CWebReader` reads websites, with Qt's network or as a browser with curl-impersonate (D-077). What it taught: curl-impersonate shows about 1,700 names, and beside the libraries of a Linux system more than 200 of its

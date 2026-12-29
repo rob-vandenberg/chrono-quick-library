@@ -169,23 +169,23 @@ What the library lacks for your program is a question to the owner; the program 
 
 ## The CMake lines
 
-A program takes the library from its repository at a tagged version, so one clone of the program is enough to build it; CMake downloads the
-archive itself, without git. **Where the library's own folder stands beside the program's folder, that folder is used instead**: local comes
-first, GitHub is the fallback. In the program's top-level `CMakeLists.txt`, after its `find_package(Qt6 ...)` and before the folder with its
-windows:
+A program has **its own copy of the library, in the folder `chrono-quick-library` inside its project**. The copy is a finished version, fetched
+from the library's repository on GitHub by its version tag, and it is committed with the program. So one clone of the program is enough to build it, on
+every computer and in the container that makes the packages, and the program's git says which version of the library is in it.
+
+The copy is fetched with the script of the Chrono projects, in the folder of the program. Without a version it takes the newest one on GitHub:
+
+```bash
+./fetch-library.sh
+```
+
+In the program's top-level `CMakeLists.txt`, after its `find_package(Qt6 ...)` and before the folder with its windows, stands one line for the library.
+The two lines above it are the program's own: without the first the program doesn't compile, and without the second CMake stops at its QML module:
 
 ```cmake
-include(FetchContent)
-if(POLICY CMP0135)
-    cmake_policy(SET CMP0135 NEW)  # the files of the archive get the time of the download
-endif()
-FetchContent_Declare(chrono_quick_library
-    URL https://github.com/rob-vandenberg/chrono-quick-library/archive/refs/tags/0.0.12.tar.gz
-    URL_HASH SHA256=0000000000000000000000000000000000000000000000000000000000000000)
-if(NOT DEFINED FETCHCONTENT_SOURCE_DIR_CHRONO_QUICK_LIBRARY AND EXISTS "${CMAKE_SOURCE_DIR}/../chrono-quick-library/CMakeLists.txt")
-    set(FETCHCONTENT_SOURCE_DIR_CHRONO_QUICK_LIBRARY "${CMAKE_SOURCE_DIR}/../chrono-quick-library")
-endif()
-FetchContent_MakeAvailable(chrono_quick_library)
+set(CMAKE_CXX_STANDARD 20)
+qt_standard_project_setup(REQUIRES 6.10)
+add_subdirectory(chrono-quick-library)
 ```
 
 and with the program itself:
@@ -196,21 +196,13 @@ qt_add_qml_module(chrono-example URI Chrono.Example VERSION 1.0 QML_FILES Main.q
 target_link_libraries(chrono-example PRIVATE chrono_quick chrono_quickplugin)
 ```
 
-1. **The repository on GitHub isn't there yet.** Until its first tag the lines work with the folder beside the program only. The zeros are no
-   hash: with them a download stops with an error, which is right as long as there is nothing to download. A build elsewhere, such as in the container that makes the packages
-   or on the Windows computer, then gets a copy of the library's folder beside the program's folder, or anywhere (a second folder that the container mounts, for example), with
-   `-DFETCHCONTENT_SOURCE_DIR_CHRONO_QUICK_LIBRARY=<that folder>` for `cmake`. For packages to test only: a release waits for the tag.
-2. **The hash** is that of the archive of the tag. A version's own README can't hold it, because the hash covers the README. It is calculated
-   after the tag is on GitHub, for example for 0.0.12:
-
-   ```bash
-   curl -sL https://github.com/rob-vandenberg/chrono-quick-library/archive/refs/tags/0.0.12.tar.gz | sha256sum
-   ```
-
-3. Use the newest tag. Another tag changes both the `URL` and the `URL_HASH` line.
-4. The build with the folder beside the program makes it possible to try a change of the library in the program before it has a tag. Once the tag is there, the
-   program's build scripts need no change for any of this, and no `add_subdirectory()` or path to the library stands anywhere else in the program.
-5. The builder of the packages works without the folder beside it, so it downloads the tag, as soon as there is one (until then: point 1). That is the build users get: do it once before a release.
+1. **The copy is never changed by hand**, not for a fault either (rule 5 of [the library](#rules-of-the-library)). Another version comes in only as a whole, with the script.
+2. **Nothing else is a source of the library.** A program, its build and its scripts never read, use or look for the folder in which the library is developed: it can hold a version that isn't finished.
+   No `FetchContent` for the library, no symbolic link and no path to a folder outside the project.
+3. **A newer version** of the library comes into a program only when somebody runs the script. Then read [Moving to version ...](#moving-to-version-) for every version in between, change what it asks, raise the program's own
+   version, build and test. The new copy and the changes of the program go into git together. Updating one program changes no other.
+4. **Where the library stands**: `${CMAKE_SOURCE_DIR}/chrono-quick-library` in CMake, `chrono-quick-library/` in the program's scripts. A script that copies chosen folders to the place where the packages are built names this folder too.
+5. **What goes through all files of the project**, such as `lupdate`, a test that reads the source files or a `file(GLOB_RECURSE ...)`, leaves this folder out. The library has its own texts and tests, and its tests aren't built in a program.
 6. The `find_package(Qt6 6.10 REQUIRED COMPONENTS ...)` of the program names what the program uses itself, and these, or CMake warns about targets it
    can't see: Core, Gui, Svg, Network, Concurrent, Qml, Quick and QuickControls2. The library finds its own, on Linux DBus too, and the private headers of Gui (on Debian and Ubuntu the package `qt6-base-private-dev`), on a phone
    QuickDialogs2. Warnings that "the qml plugin ... will not be linked" are of Qt itself and mean nothing: Qt's plugins are loaded when the program runs.
@@ -413,7 +405,7 @@ The changelist for the switch has these items, in this order. Each one names the
 do the whole switch in one version, and don't ship a version that is half of it.
 
 1. **CMake.**
-   1. Add the lines of [The CMake lines](#the-cmake-lines) to the top-level `CMakeLists.txt`, with the newest tag and its hash, the folder beside the program included.
+   1. Fetch the newest version of the library into the program's folder `chrono-quick-library`, and add the line of [The CMake lines](#the-cmake-lines) to the top-level `CMakeLists.txt`.
    2. Link the program's targets, and those of its tests that need them, to `chrono_quick` and `chrono_quickplugin`.
    3. Take out `Qt6::Widgets`, `chrono_cpp` and its `FetchContent` lines, and every source file of a copy that item 3 deletes.
    4. Qt must be 6.10 or later, C++ must be C++20.
@@ -439,7 +431,7 @@ do the whole switch in one version, and don't ship a version that is half of it.
    that it is done. Leave the old ones as they are when the old version may still be used beside the new one, else remove them.
 5. **Translations.** The library carries its own texts in 13 languages, and `CProgram` loads them, those of Qt and those of the program, at the start and at every change of language.
    1. Name the program's own catalogs in `ProgramFacts::translations`. A `QTranslator` of the program, and its code that changes the language, go.
-   2. The program's `lupdate` reads only its own folders, never `${chrono_quick_library_SOURCE_DIR}`. It reads QML too: `-extensions cpp,h,qml`.
+   2. The program's `lupdate` reads only its own folders, never `chrono-quick-library`. It reads QML too: `-extensions cpp,h,qml`.
    3. Texts that are the library's now leave the program's catalog. Texts that move from C++ to QML change their context from the class to the QML file: `lupdate` finds the same words again, and Poedit
       shows them as to be checked, so look that no translation gets lost.
 6. **Packaging.** See [What a package carries](#what-a-package-carries).
@@ -546,7 +538,7 @@ The library itself is part of the program file. What must stand beside it:
 4. **HTTPS**, for the updates. On Linux: the `tls` plugins (`copy_plugins tls '*.so'` in `packaging/builder/build_in_container.sh`), OpenSSL's `libssl` (`- libssl3 | libssl3t64` in the `depends` of the `.deb`, `- libssl.so.3()(64bit)` in those of the `.rpm`, or the file in the package when the program ships its own
    OpenSSL), and `- ca-certificates` in both.
 5. **Where they stand.** On Linux beside the program file, with a `qt.conf` there that has `Prefix = .`, `Libraries = lib`, `Plugins = plugins` and `QmlImports = qml` under `[Paths]`. On Windows `windeployqt` puts them beside the program file, where Qt finds them without a `qt.conf` ([Windows](#windows)). Qt's own translations aren't needed ([translations](docs/translations.md)).
-6. **The licenses**: `fonts/OFL.txt` of the library for the Noto Sans fonts in the program file, and `LICENSE` of the library (AGPL-3.0-only, like the programs). In the folder of the build they are in `_deps/chrono_quick_library-src/` when CMake downloaded the library; the variable `chrono_quick_library_SOURCE_DIR` in CMake names the folder in both cases.
+6. **The licenses**: `fonts/OFL.txt` of the library for the Noto Sans fonts in the program file, and `LICENSE` of the library (AGPL-3.0-only, like the programs). Both are in the program's folder `chrono-quick-library`.
 7. **On Linux the program also needs** `libGL`, `libEGL`, `libOpenGL`, `libxkbcommon`, `libxcb-cursor`, `libfontconfig`, `libfreetype` and the other libraries of X11 and Wayland that `ldd` names: they are in the `depends` of the package.
 8. **To read websites as a browser**, only when the program has `set(CHRONO_QUICK_WEB_BROWSER ON)`: the file of curl-impersonate and its licenses, which `chrono_quick_install_web_browser()` installs ([in the package](docs/web-reader.md#in-the-package)).
 
@@ -555,6 +547,16 @@ The library itself is part of the program file. What must stand beside it:
 ## Moving to version ...
 
 Every version that asks something of a program gets a paragraph here, newest first, in the same commit.
+
+### 0.0.13
+
+The code of the library is that of 0.0.12. What changes is how a program takes it: from now on it has its own copy, inside its own project ([The CMake lines](#the-cmake-lines)).
+
+1. Fetch the library with `./fetch-library.sh`. It comes in the folder `chrono-quick-library` of the program, which is committed with the program.
+2. In `CMakeLists.txt`, `add_subdirectory(chrono-quick-library)` takes the place of the lines with `FetchContent` for the library, with their `URL`, their `URL_HASH` and the folder beside the program. A line `set(CHRONO_QUICK_WEB_BROWSER ON)` stays before it.
+3. `chrono_quick_library_SOURCE_DIR` isn't there any more. Every place that uses it, in CMake, tests and scripts, names `${CMAKE_SOURCE_DIR}/chrono-quick-library`. `FETCHCONTENT_SOURCE_DIR_CHRONO_QUICK_LIBRARY` and `_deps/chrono_quick_library-src` go too.
+4. The scripts that make the packages take the folder `chrono-quick-library` along, for example the list of folders in `packaging/builder/build_in_container.sh`.
+5. The program's documents that say where the library comes from say it as it is now.
 
 ### 0.0.12
 
@@ -569,7 +571,7 @@ Every version that asks something of a program gets a paragraph here, newest fir
 
 ### 0.0.7
 
-1. A program takes the library with `FetchContent`, by the name `chrono_quick_library` ([The CMake lines](#the-cmake-lines)). `add_subdirectory(../chrono-quick-library ...)` and every other path to the library go, also from the scripts that make the packages.
+1. `add_subdirectory(../chrono-quick-library ...)` and every other path to a folder of the library outside the project go, also from the scripts that make the packages. What takes their place stands at 0.0.13.
 
 ### 0.0.6
 
@@ -589,7 +591,7 @@ The library is developed on Linux. On Windows it builds with the compiler of Vis
    setup can replace it. When it stays open, because the user cancelled a question about unsaved work, Install can be chosen again. Starting the new version is the work of the setup.
 3. File names: the save window refuses names that Windows can't have ([file windows](docs/file-windows.md)). Drives are among its places.
 4. Theme Custom: its file has a place of its own when the settings are in the registry.
-5. A setup needs `windeployqt` with `--qmldir` for the program's QML and once more for the library's folder `src` (`chrono_quick_library_SOURCE_DIR` in CMake), which uses modules that the program may not name, such as `QtQuick.Shapes`, and `QtQuick/Controls/Basic` in its `qml` folder. It needs the plugins `tls/qschannelbackend.dll` and `iconengines/qsvgicon.dll`, and `fonts/OFL.txt`.
+5. A setup needs `windeployqt` with `--qmldir` for the program's QML and once more for the folder `chrono-quick-library/src`, which uses modules that the program may not name, such as `QtQuick.Shapes`, and `QtQuick/Controls/Basic` in its `qml` folder. It needs the plugins `tls/qschannelbackend.dll` and `iconengines/qsvgicon.dll`, and `fonts/OFL.txt`.
 
 The build is that of every Chrono program there, in a command window of the Visual Studio build tools:
 
@@ -618,9 +620,9 @@ The Chrono Quick Library is free software under the GNU Affero General Public Li
 2. Every C++, QML and CMake file shows its own version and version history right after its `#include` or `import` lines (or its `project()` line), newest entry first.
 3. A class or QML type that is added, renamed or removed changes the [class overview](docs/class-hierarchy.md) in the same version. A change that asks something of a program gets its paragraph in [Moving to version ...](#moving-to-version-), and changes the page of its group.
 4. Nothing in it names a program that uses it, stands in that program's namespace, or includes that program's headers. The namespace is `chrono_quick`, the QML module `Chrono.Quick`.
-5. Only the library's own coding chat changes it. When a program's chat finds that the library lacks something it needs, or has a fault, it never changes the library and never keeps or writes a copy of its own to get around it: it tells the owner what is missing or wrong, and the owner has it added or fixed in the library, or agrees that the program makes it, as with a tray icon.
+5. Only the library's own chats work in the folder where it is developed; no other project's chat, build or script reads or changes that folder. Every finished version is pushed to GitHub with its tag. When a program's chat finds that the library lacks something it needs, or has a fault, it never changes the library, also not the copy in its program, and never writes a part of its own to get around it: it tells the owner what is missing or wrong, and the owner has it added or fixed in the library, or agrees that the program makes it, as with a tray icon.
 6. Every group has its own tests. They run with `ctest`, on a screen of their own, and pass before every commit.
-7. A program builds from a tag, never from main.
+7. A program uses its own copy of a finished version, fetched from GitHub by its tag ([The CMake lines](#the-cmake-lines)), never main and never the folder where the library is developed.
 8. Nothing of Qt Widgets gets in, not by way of another module either: every build and a test look for it.
 9. No color stands in the code: every color is a role of the UI theme, or stands in a UI theme file. No size without the UI scaling.
 10. A program uses the controls of the library, never those of `QtQuick.Controls`. From `QtQuick.Templates` it uses what has no look: `Action`, `ButtonGroup`, the attached properties of `SplitView` and `ScrollBar`.

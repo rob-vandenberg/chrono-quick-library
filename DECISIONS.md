@@ -4,7 +4,7 @@ One short file per decision: `decisions/D-nnn.md`. Each says on its first lines 
 decisions changed. "(assistant)": taken in autonomous mode; the owner can change it.
 
 1. [D-001](decisions/D-001.md) A library in Qt Quick, beside the one in Qt Widgets
-2. [D-002](decisions/D-002.md) A program fetches the library, from the folder beside it first
+2. [D-002](decisions/D-002.md) A program fetches the library, from the folder beside it first (replaced by D-078)
 3. [D-003](decisions/D-003.md) The library works on Linux and on Windows
 4. [D-004](decisions/D-004.md) The documents are the foundation
 5. [D-005](decisions/D-005.md) One copy of the shared code
@@ -80,13 +80,14 @@ decisions changed. "(assistant)": taken in autonomous mode; the owner can change
 75. [D-075](decisions/D-075.md) UI Theme Editor: its own settings, and no update (assistant)
 76. [D-076](decisions/D-076.md) One rule for names of files (assistant)
 77. [D-077](decisions/D-077.md) Reading websites, with Qt or as a browser
+78. [D-078](decisions/D-078.md) Every program has its own copy of the library, fetched from GitHub
 
 ## Decisions of the Chrono C++ library that do not hold here
 
 | There | Why |
 |---|---|
 | D-003 | The update comes from Chrono Viewer: history. The code here was taken over from the Chrono C++ library. |
-| D-002, D-005, D-021 | Replaced by D-002, D-004 and D-003 of this library. |
+| D-002, D-005, D-021 | Replaced by D-078, D-004 and D-003 of this library. |
 | D-013 | The first width of the editor, replaced there already. |
 | D-014 | No reviewers for the work on the editor of the other library: it held for that work. |
 | D-052 | The start script of the editor. There is none here: the program file is started ([its page](docs/ui-theme-editor.md)). |
