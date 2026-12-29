@@ -23,9 +23,10 @@
 #include <QVariant>
 
 // --- Version ------------------------------------------------------------
-// c_window_tools.cpp 0.0.2
+// c_window_tools.cpp 0.0.15
 
 // --- Version history ----------------------------------------------------
+// v0.0.15: A minimized window comes back maximized when it was
 // v0.0.2: Initial release
 
 namespace chrono_quick {
@@ -58,6 +59,11 @@ bool CWindowTools::closeAllOf(QWindow* window)
             return false;
     }
     return true;
+}
+
+void CWindowTools::endMinimized(QWindow* window)
+{
+    window->setWindowStates(window->windowStates() & ~Qt::WindowStates(Qt::WindowMinimized));
 }
 
 QSize CWindowTools::roomFor(QWindow* window)

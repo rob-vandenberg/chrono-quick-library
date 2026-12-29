@@ -2,6 +2,11 @@
 
 One entry per version, newest first. An entry is never changed later.
 
+## 0.0.15 (29 December 2026)
+
+The windows of the UI Theme Editor: the samples Preferences and About no longer stay in front, and a program can add windows of its own (D-080). What it taught: a dialog without a window it belongs to is tied to the whole program, and `transientParent: null` doesn't prevent that, only the flags of a normal window do; and a test of the order of windows first waits until the window
+manager knows them all. A folder that a program adds by itself must not look for its files with `PROJECT_SOURCE_DIR`, which is then the folder of the program. The button Import Theme... on the page General is "Laden" in German and "Charger" in French, so it is whole with the largest text too.
+
 ## 0.0.14 (29 December 2026)
 
 The font scaling: all text of a program from 4 points smaller to 8 points larger while it runs, with an optional slider on the page General (D-079). What it taught: only an `ApplicationWindow` gives a changed font to everything in it, a plain

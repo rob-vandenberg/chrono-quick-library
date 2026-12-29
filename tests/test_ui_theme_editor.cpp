@@ -37,10 +37,15 @@
 #include <QTemporaryDir>
 #include <QtTest>
 
+#include <algorithm>
+#include <memory>
+#include <vector>
+
 // --- Version ------------------------------------------------------------
-// test_ui_theme_editor.cpp 0.0.3
+// test_ui_theme_editor.cpp 0.0.15
 
 // --- Version history ----------------------------------------------------
+// v0.0.15: The windows of a program
 // v0.0.3: Initial release
 
 Q_IMPORT_QML_PLUGIN(Chrono_QuickPlugin)
@@ -73,6 +78,7 @@ private slots:
     void aBrokenThemeOfAnApplicationIsTold();
     void changesThatAreNotSavedAreAskedAbout();
     void theLibraryThemeGoesToTheSideItWasAskedFor();
+    void aProgramAddsItsOwnWindows();
     void aFactoryResetAsksOnceAndLeavesNoSettings();
 
 private:
@@ -513,6 +519,114 @@ void TestUiThemeEditor::theLibraryThemeGoesToTheSideItWasAskedFor()
     QVERIFY(m_themes->isUnsaved(false)); // the other side is left alone
     m_themes->setDark(false);
     m_themes->undo();
+}
+
+void TestUiThemeEditor::aProgramAddsItsOwnWindows()
+{
+    const auto buttons = [this] {
+        QStringList names;
+        const QQuickItem* about = itemNamed(m_editor, QStringLiteral("CButton"), QStringLiteral("About box"));
+        for (const QQuickItem* each : about->parentItem()->childItems()) {
+            if (const QString name = each->property("text").toString(); !name.isEmpty())
+                names << name;
+        }
+        return names;
+    };
+    // A menu closes when another window gets the keyboard, so the editor has it first.
+    const auto openView = [this] {
+        m_editor->requestActivate();
+        QVERIFY(QTest::qWaitForWindowActive(m_editor));
+        const QQuickItem* view = itemNamed(m_editor, QStringLiteral("CMenuBarItem"), QStringLiteral("&View"));
+        QTest::mouseClick(m_editor, Qt::LeftButton, {}, view->mapToScene(QPointF(8, 8)).toPoint());
+        QTRY_VERIFY(itemNamed(m_editor, QStringLiteral("CMenuItem"), QStringLiteral("&Main window")) != nullptr);
+        // Its entries get their places when it is drawn.
+        QVERIFY(QTest::qWaitForWindowExposed(m_editor));
+        QTest::qWait(50);
+    };
+    const auto entries = [this, &openView] {
+        openView();
+        QStringList names;
+        const QQuickItem* first = itemNamed(m_editor, QStringLiteral("CMenuItem"), QStringLiteral("&Main window"));
+        if (first == nullptr)
+            return names;
+        QList<const QQuickItem*> all;
+        for (const QQuickItem* each : first->parentItem()->childItems()) {
+            if (each->isVisible() && !each->property("text").toString().isEmpty())
+                all << each;
+        }
+        std::ranges::sort(all, {}, [](const QQuickItem* each) { return each->y(); });
+        for (const QQuickItem* each : std::as_const(all))
+            names << each->property("text").toString();
+        QTest::keyClick(m_editor, Qt::Key_Escape);
+        static_cast<void>(QTest::qWaitFor([this] { return itemNamed(m_editor, QStringLiteral("CMenuItem"), QStringLiteral("&Main window")) == nullptr; }));
+        QTest::qWait(50);
+        return names;
+    };
+    const auto click = [this](const QQuickItem* item) {
+        QVERIFY(item != nullptr);
+        QTest::mouseClick(m_editor, Qt::LeftButton, {}, item->mapToScene(QPointF(item->width() / 2, item->height() / 2)).toPoint());
+    };
+    const QStringList samples{QStringLiteral("Main window"), QStringLiteral("Preferences window"), QStringLiteral("About box")};
+    const QStringList view{QStringLiteral("&Main window"), QStringLiteral("&Preferences window")};
+    QCOMPARE(buttons(), samples);
+    QCOMPARE(entries(), view);
+
+    // One made with the library, and one of Qt's own.
+    std::vector<std::unique_ptr<QQuickWindow>> windows;
+    for (const char* code : {"import Chrono.Quick\nCWindow { title: \"First\"; placeKey: \"first-of-the-program\" }", "import QtQuick\nWindow { title: \"Second\"; width: 300; height: 200 }"}) {
+        QQmlComponent component(&*m_engine);
+        component.setData(code, QUrl());
+        windows.emplace_back(qobject_cast<QQuickWindow*>(component.create()));
+        QVERIFY2(windows.back(), qPrintable(component.errorString()));
+    }
+    const QStringList names{QStringLiteral("Files & folders"), QStringLiteral("Second")};
+    const QStringList written{QStringLiteral("Files && folders"), QStringLiteral("Second")};
+    QVariantList own;
+    for (int count = 1; count <= 2; ++count) {
+        own << QVariantMap{{QStringLiteral("name"), names[count - 1]}, {QStringLiteral("window"), QVariant::fromValue<QObject*>(windows[count - 1].get())}};
+        m_editor->setProperty("ownWindows", own);
+        QTest::qWait(50);
+        QCOMPARE(buttons(), samples + written.first(count));
+        QCOMPARE(entries(), view + written.first(count));
+        for (int index = 0; index < count; ++index) {
+            QQuickWindow* window = windows[index].get();
+            for (const bool byMenu : {false, true}) {
+                for (const bool isMinimized : {false, true}) {
+                    isMinimized ? window->showMinimized() : window->hide();
+                    m_editor->requestActivate();
+                    QTRY_VERIFY(m_editor->isActive());
+                    if (byMenu)
+                        openView();
+                    click(itemNamed(m_editor, byMenu ? QStringLiteral("CMenuItem") : QStringLiteral("CButton"), written[index]));
+                    QTRY_VERIFY(window->isVisible());
+                    QVERIFY(window->visibility() != QWindow::Minimized);
+                    QTRY_VERIFY(window->isActive());
+                }
+            }
+        }
+    }
+    // The buttons stay in view, also in the narrowest window.
+    const QSize was = m_editor->size();
+    m_editor->resize(m_editor->minimumWidth(), was.height());
+    QTest::qWait(50);
+    for (const QString& name : samples + written) {
+        const QQuickItem* button = itemNamed(m_editor, QStringLiteral("CButton"), name);
+        QVERIFY(button != nullptr);
+        QVERIFY2(button->mapToScene(QPointF(button->width(), 0)).x() <= m_editor->width(), qPrintable(name));
+    }
+    m_editor->resize(was);
+    // A window that is gone does nothing.
+    windows.pop_back();
+    QTest::failOnWarning(QRegularExpression(QStringLiteral("Error")));
+    QCOMPARE(itemNamed(m_editor, QStringLiteral("CButton"), written[1])->property("target").value<QObject*>(), nullptr);
+    openView();
+    QCOMPARE(itemNamed(m_editor, QStringLiteral("CMenuItem"), written[1])->property("target").value<QObject*>(), nullptr);
+    click(itemNamed(m_editor, QStringLiteral("CMenuItem"), written[1]));
+    click(itemNamed(m_editor, QStringLiteral("CButton"), written[1]));
+    m_editor->setProperty("ownWindows", QVariantList());
+    QTest::qWait(50);
+    QCOMPARE(buttons(), samples);
+    QCOMPARE(entries(), view);
 }
 
 void TestUiThemeEditor::aFactoryResetAsksOnceAndLeavesNoSettings()

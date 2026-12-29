@@ -1,10 +1,14 @@
 # --- Version ------------------------------------------------------------
-# CMakeLists.txt 0.0.11
+# CMakeLists.txt 0.0.15
 
 # --- Version history ----------------------------------------------------
+# v0.0.15: A program that opens the editor itself can add this folder
 # v0.0.11: The icon in the program file on Windows, and in the menu of a Linux desktop once installed
 # v0.0.7: Without the warnings of Qt's own headers on Windows
 # v0.0.3: Initial release: the UI Theme Editor
+
+# Not the folder of the project: that is another one when a program adds this folder itself.
+cmake_path(GET CMAKE_CURRENT_SOURCE_DIR PARENT_PATH library_folder)
 
 # The parts are a library of their own, so the test checks the very windows the program shows.
 file(GLOB editor_qml_files RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}" CONFIGURE_DEPENDS *.qml)
@@ -28,10 +32,10 @@ qt_add_qml_module(chrono_ui_theme_editor_parts
         role_layout.cpp role_layout.h
         theme_editor.cpp theme_editor.h
     QML_FILES ${editor_qml_files})
-qt_add_resources(chrono_ui_theme_editor_parts chrono_ui_theme_editor_license PREFIX "/ui-theme-editor" BASE "${PROJECT_SOURCE_DIR}"
-    FILES "${PROJECT_SOURCE_DIR}/LICENSE")
-qt_add_resources(chrono_ui_theme_editor_parts chrono_ui_theme_editor_icon PREFIX "/ui-theme-editor" BASE "${PROJECT_SOURCE_DIR}/art"
-    FILES "${PROJECT_SOURCE_DIR}/art/chrono-ui-theme-editor.svg")
+qt_add_resources(chrono_ui_theme_editor_parts chrono_ui_theme_editor_license PREFIX "/ui-theme-editor" BASE "${library_folder}"
+    FILES "${library_folder}/LICENSE")
+qt_add_resources(chrono_ui_theme_editor_parts chrono_ui_theme_editor_icon PREFIX "/ui-theme-editor" BASE "${library_folder}/art"
+    FILES "${library_folder}/art/chrono-ui-theme-editor.svg")
 target_compile_options(chrono_ui_theme_editor_parts PRIVATE "$<IF:$<CXX_COMPILER_ID:MSVC>,/W4;/wd4702,-Wall;-Wextra;-Wpedantic>")
 target_include_directories(chrono_ui_theme_editor_parts PUBLIC "${CMAKE_CURRENT_SOURCE_DIR}")
 target_link_libraries(chrono_ui_theme_editor_parts PUBLIC chrono_quick)
@@ -48,8 +52,8 @@ if(WIN32)
     set(editor_ico "${CMAKE_CURRENT_BINARY_DIR}/chrono-ui-theme-editor.ico")
     add_custom_command(OUTPUT "${editor_ico}"
         COMMAND "${CMAKE_COMMAND}" -E env --modify "PATH=path_list_prepend:$<TARGET_FILE_DIR:Qt6::Gui>" QT_QPA_PLATFORM=offscreen
-                $<TARGET_FILE:chrono_make_ico> "${PROJECT_SOURCE_DIR}/art/chrono-ui-theme-editor.svg" "${editor_ico}"
-        DEPENDS chrono_make_ico "${PROJECT_SOURCE_DIR}/art/chrono-ui-theme-editor.svg"
+                $<TARGET_FILE:chrono_make_ico> "${library_folder}/art/chrono-ui-theme-editor.svg" "${editor_ico}"
+        DEPENDS chrono_make_ico "${library_folder}/art/chrono-ui-theme-editor.svg"
         VERBATIM)
     file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/chrono-ui-theme-editor.rc" "IDI_ICON1 ICON \"${editor_ico}\"\n")
     set_source_files_properties("${CMAKE_CURRENT_BINARY_DIR}/chrono-ui-theme-editor.rc" PROPERTIES OBJECT_DEPENDS "${editor_ico}")
@@ -66,5 +70,5 @@ if(WIN32)
 endif()
 if(UNIX AND NOT APPLE)
     install(FILES chrono-ui-theme-editor.desktop DESTINATION "${CMAKE_INSTALL_DATADIR}/applications")
-    install(FILES "${PROJECT_SOURCE_DIR}/art/chrono-ui-theme-editor.svg" DESTINATION "${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps")
+    install(FILES "${library_folder}/art/chrono-ui-theme-editor.svg" DESTINATION "${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps")
 endif()

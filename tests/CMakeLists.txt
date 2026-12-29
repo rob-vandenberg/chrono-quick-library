@@ -1,7 +1,8 @@
 # --- Version ------------------------------------------------------------
-# CMakeLists.txt 0.0.14
+# CMakeLists.txt 0.0.15
 
 # --- Version history ----------------------------------------------------
+# v0.0.15: test_window_order
 # v0.0.14: test_font_scaling
 # v0.0.12: test_web_reader; test_web_browser, in a build that can read as a browser
 # v0.0.11: test_window_frame, with a real window manager
@@ -73,6 +74,10 @@ if(UNIX AND NOT APPLE)
         add_test(NAME test_window_frame_${kind} COMMAND "${CMAKE_CURRENT_SOURCE_DIR}/under_kwin.sh" ${kind} $<TARGET_FILE:test_window_frame>)
         set_tests_properties(test_window_frame_${kind} PROPERTIES TIMEOUT 60 SKIP_RETURN_CODE 77)
     endforeach()
+    qt_add_executable(test_window_order test_window_order.cpp)
+    target_link_libraries(test_window_order PRIVATE chrono_ui_theme_editor_parts chrono_ui_theme_editor_partsplugin chrono_quickplugin Qt6::Test)
+    add_test(NAME test_window_order COMMAND "${CMAKE_CURRENT_SOURCE_DIR}/under_kwin.sh" x11 $<TARGET_FILE:test_window_order>)
+    set_tests_properties(test_window_order PROPERTIES TIMEOUT 60 SKIP_RETURN_CODE 77)
 endif()
 
 # The tests in windows/ are QML: one program runs them, a file at a time

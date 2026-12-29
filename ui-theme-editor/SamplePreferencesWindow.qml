@@ -20,9 +20,10 @@ import Chrono.Quick
 import Chrono.UiThemeEditor
 
 // --- Version ------------------------------------------------------------
-// SamplePreferencesWindow.qml 0.0.14
+// SamplePreferencesWindow.qml 0.0.15
 
 // --- Version history ----------------------------------------------------
+// v0.0.15: A normal window: it no longer stays in front of the others, and can be minimized
 // v0.0.14: Has a font scaling of its own, as its UI scaling
 // v0.0.3: Initial release
 
@@ -37,6 +38,8 @@ CSectionsWindow {
     title: "Sample Preferences window - UI Theme Editor"
     placeKey: "sample-settings-window"
     isBlocking: false
+    // A dialog without a window it belongs to would stay in front of every window of the program.
+    flags: Qt.Window
     firstSize: Qt.size(900, 600)
     abovePage: [Item { Layout.fillWidth: true }, MoreButton {}]
     pageButtons: [CButton { text: "Restore Defaults" }]

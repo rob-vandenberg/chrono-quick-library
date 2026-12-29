@@ -209,7 +209,7 @@ target_link_libraries(chrono-example PRIVATE chrono_quick chrono_quickplugin)
 
 `chrono_quick` brings its include folder (`#include "chrono_quick/program/c_program.h"`), its Qt modules, icons, fonts, UI themes and
 translations. `chrono_quickplugin` brings the QML module `Chrono.Quick`; it is a static plugin, so `main.cpp` also has
-`Q_IMPORT_QML_PLUGIN(Chrono_QuickPlugin)`. The library's tests, example and UI Theme Editor are built only when the library is built by itself:
+`Q_IMPORT_QML_PLUGIN(Chrono_QuickPlugin)`. The library's tests, example and UI Theme Editor are built only when the library is built by itself; a program that opens the editor adds that folder too ([the windows of a program](docs/ui-theme-editor.md#the-windows-of-a-program)):
 
 ```bash
 cmake -S . -B build -G Ninja && cmake --build build && ctest --test-dir build --output-on-failure
@@ -548,6 +548,14 @@ The library itself is part of the program file. What must stand beside it:
 ## Moving to version ...
 
 Every version that asks something of a program gets a paragraph here, newest first, in the same commit.
+
+### 0.0.15
+
+No program has to change anything. Points 1 and 2 are only for a program that opens the UI Theme Editor itself.
+
+1. To give the editor a button and an entry in the menu View for a window of the program, set `ownWindows` of the `EditorWindow`: a list of `{name: "Example window", window: exampleWindow}`, in QML or from C++ after the editor was loaded ([the windows of a program](docs/ui-theme-editor.md#the-windows-of-a-program)). Without it the editor stays as it is.
+2. The sample Preferences window and the sample About box don't stay in front of the other windows any more. This needs nothing in the program.
+3. The button Import Theme... on the page General is "Laden" in German and "Charger" in French.
 
 ### 0.0.14
 

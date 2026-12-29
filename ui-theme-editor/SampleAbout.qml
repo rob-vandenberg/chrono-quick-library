@@ -19,9 +19,10 @@ import Chrono.Quick
 import Chrono.UiThemeEditor
 
 // --- Version ------------------------------------------------------------
-// SampleAbout.qml 0.0.3
+// SampleAbout.qml 0.0.15
 
 // --- Version history ----------------------------------------------------
+// v0.0.15: No longer stays in front of the other windows
 // v0.0.3: Initial release
 
 // The About box in the colours that are edited. It blocks nothing.
@@ -30,5 +31,7 @@ CAboutBox {
     CStyle.colours: ThemeEditor.colours
     title: "Sample About window - UI Theme Editor"
     isBlocking: false
+    // The buttons of a dialog, but no dialog: without a window it belongs to, that would stay in front of every window of the program.
+    flags: Qt.Window | Qt.CustomizeWindowHint | Qt.WindowTitleHint | Qt.WindowSystemMenuHint | Qt.WindowCloseButtonHint | Qt.WindowMaximizeButtonHint
     checksForUpdate: false
 }

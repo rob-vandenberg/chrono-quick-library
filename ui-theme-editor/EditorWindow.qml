@@ -21,9 +21,10 @@ import Chrono.Quick
 import Chrono.UiThemeEditor
 
 // --- Version ------------------------------------------------------------
-// EditorWindow.qml 0.0.14
+// EditorWindow.qml 0.0.15
 
 // --- Version history ----------------------------------------------------
+// v0.0.15: A program can add its own windows, each with a button and an entry in the menu View
 // v0.0.14: Follows the font scaling
 // v0.0.3: Initial release
 
@@ -37,6 +38,9 @@ CWindow {
     // The row at the top with text of 10 points: larger text makes no window larger, its buttons then stand in a row of their own.
     minimumWidth: 570 * CScale.factor
     minimumHeight: 360 * CScale.factor
+    // Windows of the program that opens the editor, each {name: "...", window: ...}: a button beside those of the sample windows and an entry in
+    // the menu View bring it back. From C++ a QVariantList of QVariantMaps.
+    property var ownWindows: []
     readonly property alias codeTip: codeTip
     property bool isClosingAll: false
     property string foundFolder: CFiles.kept("ui-theme-files/last-used-folder", "")
@@ -68,10 +72,13 @@ CWindow {
         mainSample.firstPlace = Qt.point(room.x + Math.max(firstSize.width, minimumWidth) + 39 * CScale.factor, room.y + 142 * CScale.factor)
     }
     function bringBack(window) {
+        // A window of the program can be gone.
+        if (!window)
+            return
         if (window.visibility === Window.Minimized)
-            window.showNormal()
+            CWindowTools.endMinimized(window)
         if (!window.visible)
-            window.open()
+            window.open ? window.open() : window.show()
         window.raise()
         window.requestActivate()
     }
@@ -396,9 +403,22 @@ CWindow {
             Entry { words: "&Preferences"; onChosen: preferences.open() }
         }
         CMenu {
+            id: viewMenu
             title: "&View"
             Entry { words: "&Main window"; onChosen: editor.bringBack(mainSample) }
             Entry { words: "&Preferences window"; onChosen: editor.bringBack(preferencesSample) }
+            Instantiator {
+                model: editor.ownWindows
+                delegate: Entry {
+                    required property var modelData
+                    // Null once the program deletes the window; in the list itself it would stay.
+                    property QtObject target: modelData.window
+                    words: CMnemonics.escaped(modelData.name)
+                    onChosen: editor.bringBack(target)
+                }
+                onObjectAdded: (index, entry) => viewMenu.insertItem(2 + index, entry)
+                onObjectRemoved: (index, entry) => viewMenu.removeItem(entry)
+            }
         }
         CMenu {
             title: "&Help"
@@ -421,7 +441,7 @@ CWindow {
         spacing: 8 * CScale.factor
         RowLayout {
             id: top
-            readonly property bool isTooWide: CScale.textGrowth > 1 && themeChoice.Layout.minimumWidth + windowButtons.implicitWidth + 30 * CScale.factor > editor.width
+            readonly property bool isTooWide: (CScale.textGrowth > 1 || editor.ownWindows.length > 0) && themeChoice.Layout.minimumWidth + windowButtons.inOneRow + 30 * CScale.factor > editor.width
             spacing: 6 * CScale.factor
             RowLayout {
                 id: themeChoice
@@ -440,12 +460,27 @@ CWindow {
                 }
                 Item { Layout.fillWidth: true }
             }
-            RowLayout {
+            GridLayout {
                 id: windowButtons
-                spacing: 6 * CScale.factor
+                columnSpacing: 6 * CScale.factor
+                rowSpacing: 6 * CScale.factor
+                // One row; with many windows as many rows as they need.
+                readonly property var widths: Array.from(children).filter(each => each instanceof CButton).map(each => each.implicitWidth)
+                readonly property real inOneRow: widths.reduce((sum, each) => sum + each + columnSpacing, -columnSpacing)
+                readonly property real room: editor.width - 24 * CScale.factor
+                columns: inOneRow <= room ? Math.max(1, widths.length) : Math.max(1, Math.floor((room + columnSpacing) / (Math.max(...widths) + columnSpacing)))
                 CButton { text: "Main window"; onClicked: editor.bringBack(mainSample) }
                 CButton { text: "Preferences window"; onClicked: editor.bringBack(preferencesSample) }
                 CButton { text: "About box"; onClicked: editor.bringBack(aboutSample) }
+                Repeater {
+                    model: editor.ownWindows
+                    CButton {
+                        required property var modelData
+                        property QtObject target: modelData.window
+                        text: CMnemonics.escaped(modelData.name)
+                        onClicked: editor.bringBack(target)
+                    }
+                }
             }
             Item { id: restOfRow; Layout.fillWidth: true }
             // The rest of the row always comes last.

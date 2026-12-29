@@ -36,10 +36,43 @@ An item that can do nothing now is disabled.
 |---|---|
 | File | Open... (Ctrl+O), Load library theme, Load application theme..., Save (Ctrl+S), Save as... (Ctrl+Shift+S), Factory reset, Quit (Ctrl+Q) |
 | Edit | Undo (Ctrl+Z), Redo (Ctrl+Y or Ctrl+Shift+Z), Tick all (Ctrl+A), Untick all (Ctrl+Shift+A), Reset defaults, Preferences |
-| View | Main window, Preferences window |
+| View | Main window, Preferences window, and the windows of a program that [gave them](#the-windows-of-a-program) |
 | Help | About... (F1) |
 
-**View**, and the buttons **Main window** and **Preferences window**, bring back a sample window that was closed, or bring it to the front. The button **About box** opens the sample About box. The cogwheel opens the Preferences of the editor. Closing the editor closes the program; with changes not saved it asks first, about each side.
+**View**, and the buttons **Main window** and **Preferences window**, bring back a sample window that was closed or minimized, or bring it to the front. No sample window stays in front of the others. The button **About box** opens the sample About box. The cogwheel opens the Preferences of the editor. Closing the editor closes the program; with changes not saved it asks first, about each side.
+
+## The windows of a program
+
+A program that opens the editor itself can add its own windows to it, such as one that shows its own colors. Each gets a button at the right of **About box** and an entry in the menu **View**, which show the window again when it was closed or minimized and bring it to the front. Without them the editor has neither.
+
+The program adds the editor in its `CMakeLists.txt`, below the line for the library, and links its two targets. `EXCLUDE_FROM_ALL` leaves out the editor as a program of its own:
+
+```cmake
+add_subdirectory(chrono-quick-library)
+add_subdirectory(chrono-quick-library/ui-theme-editor EXCLUDE_FROM_ALL)
+target_link_libraries(chrono-example PRIVATE chrono_ui_theme_editor_parts chrono_ui_theme_editor_partsplugin)
+```
+
+In C++ it does what the editor's own `main.cpp` does: `Q_IMPORT_QML_PLUGIN(Chrono_UiThemeEditorPlugin)`, `choosePlatform()` before the `QGuiApplication` (native Wayland lets no program place its windows or bring one to the front by itself), `CProgram::start(...)`, then a `ThemeEditor` that is given to `ThemeEditor::use()`, an `EditorSettings` and a `ClickToFind`, and `engine.loadFromModule("Chrono.UiThemeEditor", "EditorWindow")`.
+
+The property `ownWindows` of `EditorWindow` is a list with a name and a window for each. In QML:
+
+```qml
+EditorWindow {
+    ownWindows: [{name: "Example window", window: exampleWindow}]
+}
+```
+
+From C++, also after the editor was loaded:
+
+```cpp
+QVariantMap entry{{"name", "Example window"}, {"window", QVariant::fromValue<QObject*>(exampleWindow)}};
+engine.rootObjects().constFirst()->setProperty("ownWindows", QVariantList{entry});
+```
+
+1. Set the whole list again to change it. The name is shown as it is, a `&` included.
+2. The window can be a `CWindow`, or any other window of Qt Quick. The editor doesn't open it by itself and doesn't own it; the button of a window that is gone does nothing.
+3. A window that must not stay in front of the others is no dialog: a `CWindow`, or a `CDialogWindow` with `flags: Qt.Window`. When it stands inside another window in QML, it also needs `transientParent: null`.
 
 ## Click to find a color
 
@@ -177,4 +210,4 @@ The editor is in `ui-theme-editor/`, a program of its own built from the library
 | `click_to_find`, `element_roles` | What a click in a sample finds. An item that a sample draws itself names its colors in `sampleElement` |
 | `application_theme`, `last_themes`, `editor_settings`, `qt_platform` | The theme of an application, the files remembered, the settings, Xwayland |
 
-`tests/test_ui_theme_editor.cpp` tests it. It is in English only, looks for no updates, and is not a program for a phone. It builds and starts on Windows too.
+`tests/test_ui_theme_editor.cpp` tests it, and `tests/test_window_order.cpp` which window is in front, with a real window manager. It is in English only, looks for no updates, and is not a program for a phone. It builds and starts on Windows too.

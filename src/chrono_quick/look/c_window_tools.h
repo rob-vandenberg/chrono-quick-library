@@ -24,9 +24,10 @@
 #include <QtQml/qqmlregistration.h>
 
 // --- Version ------------------------------------------------------------
-// c_window_tools.h 0.0.2
+// c_window_tools.h 0.0.15
 
 // --- Version history ----------------------------------------------------
+// v0.0.15: A minimized window comes back maximized when it was
 // v0.0.2: Initial release
 
 namespace chrono_quick {
@@ -49,6 +50,8 @@ public:
     Q_INVOKABLE static void leaveOut(QWindow* window, int pixels);
     // Closes the windows that belong to it; false when one stays, such as one that asks about changes.
     Q_INVOKABLE static bool closeAllOf(QWindow* window);
+    // Brings back a minimized window as it was, also when that was maximized; showNormal() would undo that.
+    Q_INVOKABLE static void endMinimized(QWindow* window);
     // The width of a text at 100%.
     Q_INVOKABLE static qreal widthOf(const QString& text, const QFont& font);
     // Whether the window takes the keyboard when it shows.

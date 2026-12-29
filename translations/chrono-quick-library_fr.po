@@ -277,7 +277,7 @@ msgstr "Personnalisé"
 
 msgctxt "CGeneralSection|"
 msgid "Import Theme..."
-msgstr "Importer un thème..."
+msgstr "Charger"
 
 msgctxt "CGeneralSection|"
 msgid "User-interface scaling"
