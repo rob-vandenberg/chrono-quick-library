@@ -36,14 +36,14 @@ An item that can do nothing now is disabled.
 |---|---|
 | File | Open... (Ctrl+O), Load library theme, Load application theme..., Save (Ctrl+S), Save as... (Ctrl+Shift+S), Factory reset, Quit (Ctrl+Q) |
 | Edit | Undo (Ctrl+Z), Redo (Ctrl+Y or Ctrl+Shift+Z), Tick all (Ctrl+A), Untick all (Ctrl+Shift+A), Reset defaults, Preferences |
-| View | Main window, Preferences window, and the windows of a program that [gave them](#the-windows-of-a-program) |
+| View | Main window, Preferences window, the windows of a program that [gave them](#the-windows-of-a-program), and always last About box |
 | Help | About... (F1) |
 
-**View**, and the buttons **Main window** and **Preferences window**, bring back a sample window that was closed or minimized, or bring it to the front. No sample window stays in front of the others. The button **About box** opens the sample About box. The cogwheel opens the Preferences of the editor. Closing the editor closes the program; with changes not saved it asks first, about each side.
+**View**, and the buttons **Main window**, **Preferences window** and **About box**, bring back a sample window that was closed or minimized, or bring it to the front. The buttons stand in the same order as the menu. No sample window stays in front of the others. The cogwheel opens the Preferences of the editor. Closing the editor closes the program; with changes not saved it asks first, about each side.
 
 ## The windows of a program
 
-A program that opens the editor itself can add its own windows to it, such as one that shows its own colors. Each gets a button at the right of **About box** and an entry in the menu **View**, which show the window again when it was closed or minimized and bring it to the front. Without them the editor has neither.
+A program that opens the editor itself can add its own windows to it, such as one that shows [its own colors](#the-colors-of-an-application). Each gets a button and an entry in the menu **View**, between **Preferences window** and **About box**, in the order in which they are given. Both show the window again when it was closed or minimized, and bring it to the front. A click in such a window [finds its colors](#click-to-find-a-color), as in the sample windows. Without them the editor has none of this.
 
 The program adds the editor in its `CMakeLists.txt`, below the line for the library, and links its two targets. `EXCLUDE_FROM_ALL` leaves out the editor as a program of its own:
 
@@ -74,9 +74,69 @@ engine.rootObjects().constFirst()->setProperty("ownWindows", QVariantList{entry}
 2. The window can be a `CWindow`, or any other window of Qt Quick. The editor doesn't open it by itself and doesn't own it; the button of a window that is gone does nothing.
 3. A window that must not stay in front of the others is no dialog: a `CWindow`, or a `CDialogWindow` with `flags: Qt.Window`. When it stands inside another window in QML, it also needs `transientParent: null`.
 
+## The colors of an application
+
+An application can have colors that only it has, in the section `applications` of a UI theme file. When a theme with such a section is opened, the list at the left gets an entry with the name of the application below **Frames**; with sections for two applications it gets two. Its page is one plain list of the colors, in the order of the file.
+Every row works as all others: a color of its own, or a base color that it follows. **Save**, **Undo**, **Reset defaults** and **Tick all** work for them too, and the library's colors stay editable. This needs no program of the application: any theme file will do.
+
+An application that opens the editor itself also shows its colors with every theme, and in a window of its own. Step by step:
+
+1. **Its colors in two UI theme files**, one dark and one light, that come with the application. Both name the same colors. The order of the dark one is the order in the editor:
+
+   ```json
+   {
+       "ui-theme": {
+           "theme": "dark",
+           "applications": {
+               "chrono-example": {
+                   "needle": "#ff0000",
+                   "gauge_blue": "#102030",
+                   "dial": "accent"
+               }
+           }
+       }
+   }
+   ```
+
+   `chrono-example` becomes "Chrono Example" in the list, and `gauge_blue` the row "Gauge blue". The same files serve the application itself, through [`useApplicationColours()`](look-and-scaling.md).
+2. **Hand them over** in C++, after the `ThemeEditor` is made and before the window of the editor is loaded. The files can be in the resources of the program or on disk. The answer is empty, or says in words what is wrong with them:
+
+   ```cpp
+   ThemeEditor editor(&settings);
+   ThemeEditor::use(&editor);
+   if (const QString problem = editor.useApplicationThemes(":/ui-themes/ui-theme-dark.json", ":/ui-themes/ui-theme-light.json"); !problem.isEmpty())
+       qWarning("%s", qPrintable(problem));
+   ```
+
+   The section is then there with every theme, the library theme too. A color that the open theme lacks shows the value of these files. That alone is no change; the next save writes it into the theme with all others. Colors that only the open theme has come after them.
+3. **A window that shows them**, given to the editor in [`ownWindows`](#the-windows-of-a-program). It takes all its colors from `ThemeEditor.colours`, so every change shows in it at once. `ofApplication()` is a function, so its binding reads `ThemeEditor.revision`:
+
+   ```qml
+   import QtQuick
+   import Chrono.Quick
+   import Chrono.UiThemeEditor
+
+   CWindow {
+       title: "Example window"
+       placeKey: "example-window"
+       CStyle.colours: ThemeEditor.colours
+       Rectangle {
+           width: 100
+           height: 100
+           color: { ThemeEditor.revision; return ThemeEditor.colours.ofApplication("chrono-example", "gauge_blue") }
+           property var applicationColours: "gauge_blue"
+       }
+   }
+   ```
+
+4. **Each element names its colors** in a property `applicationColours`: one name, or a list as `["needle", "dial"]`. A click on it shows those rows, with a frame, under the title "Clicked item" without a name. The name is that of the file; `"chrono-example/needle"` when two applications have the same one.
+   1. The texts and pictures in an element belong to it. A control in it that names nothing, such as a button, is an element of its own.
+   2. An element without the property, or with a name that the theme doesn't know, shows the colors of the library that it uses.
+   3. The window keeps working as it does: a button that is clicked does what it does.
+
 ## Click to find a color
 
-Click any element of a sample window: the editor shows every color that element uses, in one view, "Clicked item: " with what was clicked. The part that was clicked has a frame, and the groups that hold the colors are bold in the list. A click on a group shows that group again. The click still does what it always does: a button opens its message box, a tab switches.
+Click any element of a sample window, or of [a window of a program](#the-windows-of-a-program): the editor shows every color that element uses, in one view, "Clicked item: " with what was clicked. The part that was clicked has a frame, and the groups that hold the colors are bold in the list. A click on a group shows that group again. The click still does what it always does: a button opens its message box, a tab switches.
 
 1. One click on a row of a list, tree or table shows every color a row can have: its background, text, hover, selected and selection, and the tick box where it has one. A tab shows Tab and Tab selected. A click in a menu, on the menu bar or in the opened list of a dropdown shows the colors of all menus. A round button shows all nine of its colors.
 2. The sample message boxes and the sample About box block nothing: the editor and the samples stay usable, and a click in a box shows its colors. Their buttons, Esc and Enter leave the box open; the close button of the title bar closes it. The title bar is drawn by the desktop, so a click there finds nothing.
@@ -110,8 +170,8 @@ src/ui-themes/ui-theme-dark.json
 src/ui-themes/ui-theme-light.json
 ```
 
-1. Both are loaded, and Dark and Light switch between them. The list at the left gets a section with the name of the application, with a row for each of its colors, which works as every other row.
-2. The library's own colors are shown, but can't be changed here.
+1. Both are loaded, and Dark and Light switch between them. The list at the left gets an entry with the name of the application, with a row for each of its colors in the order of the file, which works as every other row.
+2. The library's own colors are shown, but can't be changed here; neither can those of another application that opened the editor.
 3. **Save** writes both files, and of each only the values that changed; all other text in them stays as it is. **Save as...** is disabled.
 4. **Load library theme** and **Open...** end it.
 5. When one of the two files isn't there or is damaged, a message says so, and the theme on screen stays.
@@ -158,6 +218,11 @@ A UI theme file is a JSON file. Its UI theme is in a section of its own, so the 
             },
             "own": {
                 "focus_ring": "0, 255, 255"
+            },
+            "applications": {
+                "chrono-example": {
+                    "toolbar_red": "0, 132, 255"
+                }
             }
         },
         "program": "Chrono UI Theme Editor",
@@ -169,9 +234,9 @@ A UI theme file is a JSON file. Its UI theme is in a section of its own, so the 
 
 1. `program` and `version` name the program that saved it; `theme` says dark or light.
 2. `base` holds the base colors, `own` the colors that roles were given alone, `follow` the base color that each role follows. A save writes every one; a role left out has the standard one, and a base color left out is that of the built-in theme of 4.0.71, whatever the built-in themes are now.
-3. `applications` holds the colors that only one application has, each a color or the base color it follows.
+3. `applications` holds [the colors that only one application has](#the-colors-of-an-application), each a color or the base color it follows. A save keeps their order.
 4. A color is `#rrggbb`, or `#rrggbbaa` with its opacity last.
-5. `hsv` and `color-space` are for the UI Theme Editor alone; the library leaves them alone, and they may be missing. Hue is 0 to 359, saturation and value 0 to 255, with the opacity as a fourth number when the color is partly see-through.
+5. `hsv` and `color-space` are for the UI Theme Editor alone; the library leaves them alone, and they may be missing. Hue is 0 to 359, saturation and value 0 to 255, with the opacity as a fourth number when the color is partly see-through. The numbers of an application's color count only when they give the color that `applications` has, so a color changed there by hand is the one that is shown.
 6. A file written by hand names `secluded` too, so that its shades are read with the names of today.
 7. Files of every older version are read, and keep their look: from before 4.0.71, 4.0.69, 4.0.62, 4.0.52 and 4.0.51 of the Chrono C++ library, which had other shades and other roles. The file itself changes only when it is saved. How each one is read stands in `src/chrono_quick/look/ui_theme_file.h`.
 8. Names the library doesn't know are left alone, so a file from a later version still loads. A damaged file or a wrong value is refused with a message, and the theme on screen stays as it was.
@@ -207,7 +272,7 @@ The editor is in `ui-theme-editor/`, a program of its own built from the library
 | `theme_editor` | `ThemeEditor`: the theme that is edited, for the windows |
 | `edited_theme`, `hsv_table_file` | A theme with its HSV numbers, and those in a file |
 | `role_layout`, `colour_names` | The groups, boxes and rows, and their names |
-| `click_to_find`, `element_roles` | What a click in a sample finds. An item that a sample draws itself names its colors in `sampleElement` |
+| `click_to_find`, `element_roles` | What a click in a sample finds. An item that a sample draws itself names its colors in `sampleElement`, an item of a program in `applicationColours` |
 | `application_theme`, `last_themes`, `editor_settings`, `qt_platform` | The theme of an application, the files remembered, the settings, Xwayland |
 
-`tests/test_ui_theme_editor.cpp` tests it, and `tests/test_window_order.cpp` which window is in front, with a real window manager. It is in English only, looks for no updates, and is not a program for a phone. It builds and starts on Windows too.
+`tests/test_ui_theme_editor.cpp` tests it, `tests/test_application_colours.cpp` the colors of an application, and `tests/test_window_order.cpp` which window is in front, with a real window manager. It is in English only, looks for no updates, and is not a program for a phone. It builds and starts on Windows too.

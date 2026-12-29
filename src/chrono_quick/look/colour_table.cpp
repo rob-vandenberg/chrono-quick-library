@@ -22,9 +22,10 @@
 #include <utility>
 
 // --- Version ------------------------------------------------------------
-// colour_table.cpp 0.0.2
+// colour_table.cpp 0.0.18
 
 // --- Version history ----------------------------------------------------
+// v0.0.18: The order of the colours of applications
 // v0.0.2: Taken over from the library made with Qt Widgets
 
 namespace chrono_quick {
@@ -468,7 +469,22 @@ QColor ColourTable::colour(const QString& application, const QString& name) cons
 
 void ColourTable::setColour(const QString& application, const QString& name, const ApplicationColour& colour)
 {
-    m_applicationColours.insert(applicationKey(application, name), colour);
+    const QString key = applicationKey(application, name);
+    if (!m_applicationColours.contains(key))
+        m_applicationOrder.names.append(key);
+    m_applicationColours.insert(key, colour);
+}
+
+void ColourTable::putApplicationColoursFirst(const QStringList& names)
+{
+    QStringList ordered;
+    for (const QString& key : names) {
+        if (m_applicationColours.contains(key))
+            ordered.append(key);
+    }
+    ordered.append(m_applicationOrder.names);
+    ordered.removeDuplicates();
+    m_applicationOrder.names = ordered;
 }
 
 const QHash<QString, ApplicationColour>& ColourTable::applicationColours() const

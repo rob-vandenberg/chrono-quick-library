@@ -18,16 +18,22 @@
 
 #include "chrono_quick/look/ui_theme_json.h"
 
+#include "chrono_quick/look/application_colour_places.h"
 #include "chrono_quick/look/colour_table.h"
 #include "chrono_quick/look/ui_theme_file.h"
 
+#include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QUuid>
+
+#include <algorithm>
 
 // --- Version ------------------------------------------------------------
-// ui_theme_json.cpp 0.0.2
+// ui_theme_json.cpp 0.0.18
 
 // --- Version history ----------------------------------------------------
+// v0.0.18: The colours of applications keep the order of the file, at reading and at writing
 // v0.0.2: Taken over from the library made with Qt Widgets
 
 namespace chrono_quick {
@@ -42,6 +48,45 @@ QString textOf(const QJsonValue& value)
     if (value.isArray())
         return QStringLiteral("[...]");
     return value.isNull() ? QStringLiteral("null") : value.toVariant().toString();
+}
+
+// The colours of applications in the order in which they stand in the file. The name of an entry is that of its part, a dot, and its key.
+void putInOrderOfTheFile(QList<UiThemeEntry>& entries, const QByteArray& content)
+{
+    if (entries.size() < 2)
+        return;
+    QHash<QString, qsizetype> turns;
+    for (const ApplicationColourPlace& place : applicationColourPlaces(content))
+        turns.insert(place.key, turns.size());
+    const auto turnOf = [&turns](const UiThemeEntry& entry) { return turns.value(entry.key.section(QLatin1Char('.'), 1), turns.size()); };
+    std::stable_sort(entries.begin(), entries.end(), [&](const UiThemeEntry& one, const UiThemeEntry& other) { return turnOf(one) < turnOf(other); });
+}
+
+// A text as JSON writes it, with its quotes.
+QByteArray quoted(const QString& text)
+{
+    const QByteArray list = QJsonDocument(QJsonArray{text}).toJson(QJsonDocument::Compact);
+    return list.sliced(1, list.size() - 2);
+}
+
+// The part "applications" as it stands in the file, in the order of the table: a QJsonObject would sort it.
+QByteArray applicationsText(const ColourTable& table)
+{
+    QStringList applications;
+    QHash<QString, QByteArrayList> lines;
+    for (const QString& key : table.applicationColourNames()) {
+        const ApplicationColour colour = table.applicationColours().value(key);
+        const qsizetype slash = key.indexOf(QLatin1Char('/'));
+        const QString application = key.left(slash);
+        if (!lines.contains(application))
+            applications.append(application);
+        lines[application].append(QByteArray(16, ' ') + quoted(key.mid(slash + 1)) + ": "
+                                  + quoted(colour.followed ? baseColourKey(*colour.followed) : uiThemeColourText(colour.own)));
+    }
+    QByteArrayList parts;
+    for (const QString& application : std::as_const(applications))
+        parts.append(QByteArray(12, ' ') + quoted(application) + ": {\n" + lines.value(application).join(",\n") + '\n' + QByteArray(12, ' ') + '}');
+    return "{\n" + parts.join(",\n") + '\n' + QByteArray(8, ' ') + '}';
 }
 
 } // namespace
@@ -61,6 +106,7 @@ std::optional<QList<UiThemeEntry>> readUiThemeJson(const QString& path, const QB
         return std::nullopt;
     }
     QList<UiThemeEntry> entries;
+    QList<UiThemeEntry> ofApplications;
     const QJsonObject parts = theme.toObject();
     for (auto part = parts.begin(); part != parts.end(); ++part) {
         if (!part.value().isObject()) {
@@ -76,16 +122,18 @@ std::optional<QList<UiThemeEntry>> readUiThemeJson(const QString& path, const QB
         const QJsonObject colours = part.value().toObject();
         for (auto colour = colours.begin(); colour != colours.end(); ++colour) {
             const QString key = part.key() + QLatin1Char('.') + colour.key();
+            const bool isOfApplication = part.key() == QLatin1String("applications") || part.key() == QLatin1String("group");
             if (part.key() != QLatin1String("applications") || !colour.value().isObject()) {
-                entries.append({0, key, textOf(colour.value())});
+                (isOfApplication ? ofApplications : entries).append({0, key, textOf(colour.value())});
                 continue;
             }
             const QJsonObject ofApplication = colour.value().toObject();
             for (auto own = ofApplication.begin(); own != ofApplication.end(); ++own)
-                entries.append({0, key + QLatin1Char('/') + own.key(), textOf(own.value())});
+                ofApplications.append({0, key + QLatin1Char('/') + own.key(), textOf(own.value())});
         }
     }
-    return entries;
+    putInOrderOfTheFile(ofApplications, content);
+    return entries + ofApplications;
 }
 
 QByteArray uiThemeJson(const QByteArray& existing, const ColourTable& table, const QString& program, const QString& version,
@@ -106,17 +154,8 @@ QByteArray uiThemeJson(const QByteArray& existing, const ColourTable& table, con
             own.insert(colourRoleKey(role), uiThemeColourText(table.ownColour(role)));
         follow.insert(colourRoleKey(role), baseColourKey(table.followed(role)));
     }
-    // Those of every application, also of the ones this program knows nothing of.
-    QHash<QString, QJsonObject> applicationParts;
-    const QHash<QString, ApplicationColour>& ofApplications = table.applicationColours();
-    for (auto colour = ofApplications.begin(); colour != ofApplications.end(); ++colour) {
-        const qsizetype slash = colour.key().indexOf(QLatin1Char('/'));
-        applicationParts[colour.key().left(slash)].insert(colour.key().mid(slash + 1), colour->followed ? baseColourKey(*colour->followed)
-                                                                                                        : uiThemeColourText(colour->own));
-    }
-    QJsonObject applications;
-    for (auto part = applicationParts.begin(); part != applicationParts.end(); ++part)
-        applications.insert(part.key(), part.value());
+    // Those of every application, also of the ones this program knows nothing of. A mark holds their place until all is text.
+    const QString mark = QUuid::createUuid().toString();
 
     QJsonObject theme{{QStringLiteral("program"), program},
                       {QStringLiteral("version"), version},
@@ -124,8 +163,8 @@ QByteArray uiThemeJson(const QByteArray& existing, const ColourTable& table, con
                       {QStringLiteral("base"), bases},
                       {QStringLiteral("follow"), follow},
                       {QStringLiteral("own"), own}};
-    if (!applications.isEmpty())
-        theme.insert(QStringLiteral("applications"), applications);
+    if (!table.applicationColourNames().isEmpty())
+        theme.insert(QStringLiteral("applications"), mark);
     // Reading leaves these parts alone; none takes the place of one of the theme's own.
     for (auto part = added.begin(); part != added.end(); ++part) {
         if (!theme.contains(part.key()))
@@ -133,7 +172,10 @@ QByteArray uiThemeJson(const QByteArray& existing, const ColourTable& table, con
     }
     QJsonObject sections = QJsonDocument::fromJson(existing).object();
     sections.insert(QLatin1String(uiThemeSection), theme);
-    return QJsonDocument(sections).toJson(QJsonDocument::Indented);
+    QByteArray text = QJsonDocument(sections).toJson(QJsonDocument::Indented);
+    if (!table.applicationColourNames().isEmpty())
+        text.replace(quoted(mark), applicationsText(table));
+    return text;
 }
 
 } // namespace chrono_quick

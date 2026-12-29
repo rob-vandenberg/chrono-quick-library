@@ -26,9 +26,10 @@
 #include <QQuickWindow>
 
 // --- Version ------------------------------------------------------------
-// click_to_find.cpp 0.0.3
+// click_to_find.cpp 0.0.18
 
 // --- Version history ----------------------------------------------------
+// v0.0.18: The windows of a program too
 // v0.0.3: Initial release
 
 ClickToFind::ClickToFind(ThemeEditor& editor) : m_editor(editor)
@@ -36,10 +37,10 @@ ClickToFind::ClickToFind(ThemeEditor& editor) : m_editor(editor)
     qApp->installEventFilter(this);
 }
 
-bool ClickToFind::isSample(const QWindow* window)
+bool ClickToFind::isSample(const QWindow* window) const
 {
     for (; window != nullptr; window = window->transientParent()) {
-        if (window->property("isSample").toBool())
+        if (window->property("isSample").toBool() || m_editor.isOwnWindow(window))
             return true;
     }
     return false;

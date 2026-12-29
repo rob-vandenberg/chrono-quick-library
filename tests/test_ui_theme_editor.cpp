@@ -42,9 +42,10 @@
 #include <vector>
 
 // --- Version ------------------------------------------------------------
-// test_ui_theme_editor.cpp 0.0.15
+// test_ui_theme_editor.cpp 0.0.18
 
 // --- Version history ----------------------------------------------------
+// v0.0.18: The windows of a program stand before About box, which is in the menu View too
 // v0.0.15: The windows of a program
 // v0.0.3: Initial release
 
@@ -524,12 +525,17 @@ void TestUiThemeEditor::theLibraryThemeGoesToTheSideItWasAskedFor()
 void TestUiThemeEditor::aProgramAddsItsOwnWindows()
 {
     const auto buttons = [this] {
-        QStringList names;
+        QList<const QQuickItem*> all;
         const QQuickItem* about = itemNamed(m_editor, QStringLiteral("CButton"), QStringLiteral("About box"));
         for (const QQuickItem* each : about->parentItem()->childItems()) {
-            if (const QString name = each->property("text").toString(); !name.isEmpty())
-                names << name;
+            if (!each->property("text").toString().isEmpty())
+                all << each;
         }
+        // As a person reads them.
+        std::ranges::sort(all, {}, [](const QQuickItem* each) { return std::pair(each->y(), each->x()); });
+        QStringList names;
+        for (const QQuickItem* each : std::as_const(all))
+            names << each->property("text").toString();
         return names;
     };
     // A menu closes when another window gets the keyboard, so the editor has it first.
@@ -566,10 +572,18 @@ void TestUiThemeEditor::aProgramAddsItsOwnWindows()
         QVERIFY(item != nullptr);
         QTest::mouseClick(m_editor, Qt::LeftButton, {}, item->mapToScene(QPointF(item->width() / 2, item->height() / 2)).toPoint());
     };
-    const QStringList samples{QStringLiteral("Main window"), QStringLiteral("Preferences window"), QStringLiteral("About box")};
-    const QStringList view{QStringLiteral("&Main window"), QStringLiteral("&Preferences window")};
-    QCOMPARE(buttons(), samples);
-    QCOMPARE(entries(), view);
+    // Always in the same order: the windows of the program after the first two, the About box last.
+    const auto samples = [](const QStringList& own) { return QStringList{QStringLiteral("Main window"), QStringLiteral("Preferences window")} + own + QStringList{QStringLiteral("About box")}; };
+    const auto view = [](const QStringList& own) { return QStringList{QStringLiteral("&Main window"), QStringLiteral("&Preferences window")} + own + QStringList{QStringLiteral("&About box")}; };
+    QCOMPARE(buttons(), samples({}));
+    QCOMPARE(entries(), view({}));
+    // The About box from the menu.
+    QQuickWindow* aboutBox = sample(QStringLiteral("about"));
+    aboutBox->close();
+    openView();
+    click(itemNamed(m_editor, QStringLiteral("CMenuItem"), QStringLiteral("&About box")));
+    QTRY_VERIFY(aboutBox->isVisible());
+    aboutBox->close();
 
     // One made with the library, and one of Qt's own.
     std::vector<std::unique_ptr<QQuickWindow>> windows;
@@ -586,8 +600,8 @@ void TestUiThemeEditor::aProgramAddsItsOwnWindows()
         own << QVariantMap{{QStringLiteral("name"), names[count - 1]}, {QStringLiteral("window"), QVariant::fromValue<QObject*>(windows[count - 1].get())}};
         m_editor->setProperty("ownWindows", own);
         QTest::qWait(50);
-        QCOMPARE(buttons(), samples + written.first(count));
-        QCOMPARE(entries(), view + written.first(count));
+        QCOMPARE(buttons(), samples(written.first(count)));
+        QCOMPARE(entries(), view(written.first(count)));
         for (int index = 0; index < count; ++index) {
             QQuickWindow* window = windows[index].get();
             for (const bool byMenu : {false, true}) {
@@ -609,7 +623,7 @@ void TestUiThemeEditor::aProgramAddsItsOwnWindows()
     const QSize was = m_editor->size();
     m_editor->resize(m_editor->minimumWidth(), was.height());
     QTest::qWait(50);
-    for (const QString& name : samples + written) {
+    for (const QString& name : samples(written)) {
         const QQuickItem* button = itemNamed(m_editor, QStringLiteral("CButton"), name);
         QVERIFY(button != nullptr);
         QVERIFY2(button->mapToScene(QPointF(button->width(), 0)).x() <= m_editor->width(), qPrintable(name));
@@ -625,8 +639,8 @@ void TestUiThemeEditor::aProgramAddsItsOwnWindows()
     click(itemNamed(m_editor, QStringLiteral("CButton"), written[1]));
     m_editor->setProperty("ownWindows", QVariantList());
     QTest::qWait(50);
-    QCOMPARE(buttons(), samples);
-    QCOMPARE(entries(), view);
+    QCOMPARE(buttons(), samples({}));
+    QCOMPARE(entries(), view({}));
 }
 
 void TestUiThemeEditor::aFactoryResetAsksOnceAndLeavesNoSettings()

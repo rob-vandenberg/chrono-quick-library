@@ -20,9 +20,10 @@ import Chrono.Quick
 import Chrono.UiThemeEditor
 
 // --- Version ------------------------------------------------------------
-// ThemePage.qml 0.0.14
+// ThemePage.qml 0.0.18
 
 // --- Version history ----------------------------------------------------
+// v0.0.18: The colours of an application in one plain list
 // v0.0.14: Follows the font scaling, and scrolls sideways when larger text needs it
 // v0.0.3: Initial release
 
@@ -98,19 +99,23 @@ Flickable {
             CGroupBox {
                 id: box
                 required property var modelData
-                title: modelData.name
+                // One plain list: no frame and no title.
+                readonly property bool isPlain: modelData.isPlain === true
+                title: isPlain ? "" : modelData.name
+                padding: isPlain ? 0 : Math.round(9 * CScale.factor)
+                Component.onCompleted: background.visible = !isPlain
                 width: content.width
                 Column {
                     width: parent.width
                     Item {
-                        visible: !box.modelData.isBase && box.modelData.rows.length > 0
+                        visible: !box.modelData.isBase && !box.isPlain && box.modelData.rows.length > 0
                         width: parent.width
                         height: visible ? (18 + CScale.moreLine) * CScale.factor : 0
                         Repeater {
                             model: ["foreground", "background", "border"]
                             CText {
                                 required property string modelData
-                                visible: box.modelData.rows.some(row => (row[modelData] ?? []).length > 0) && !ThemeEditor.editsApplication
+                                visible: box.modelData.rows.some(row => (row[modelData] ?? []).length > 0) && !box.modelData.isApplication && !ThemeEditor.editsApplication
                                 x: view.columns[modelData]
                                 width: view.columns[modelData + "Width"]
                                 horizontalAlignment: Text.AlignHCenter

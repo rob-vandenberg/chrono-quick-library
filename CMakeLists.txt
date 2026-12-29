@@ -1,10 +1,11 @@
 cmake_minimum_required(VERSION 3.21)
-project(chrono-quick-library VERSION 0.0.17 LANGUAGES CXX)
+project(chrono-quick-library VERSION 0.0.18 LANGUAGES CXX)
 
 # --- Version ------------------------------------------------------------
-# CMakeLists.txt 0.0.17
+# CMakeLists.txt 0.0.18
 
 # --- Version history ----------------------------------------------------
+# v0.0.18: application_colour_places
 # v0.0.17: Version 0.0.17
 # v0.0.16: Version 0.0.16
 # v0.0.15: Version 0.0.15
@@ -124,6 +125,8 @@ qt_add_qml_module(chrono_quick
         src/chrono_quick/look/ui_theme_file.h
         src/chrono_quick/look/ui_theme_ini.cpp
         src/chrono_quick/look/ui_theme_ini.h
+        src/chrono_quick/look/application_colour_places.cpp
+        src/chrono_quick/look/application_colour_places.h
         src/chrono_quick/look/ui_theme_json.cpp
         src/chrono_quick/look/ui_theme_json.h
         src/chrono_quick/look/ui_theme_xml.cpp

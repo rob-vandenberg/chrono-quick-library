@@ -25,11 +25,13 @@
 #include <QJsonDocument>
 
 #include <algorithm>
+#include <cstdlib>
 
 // --- Version ------------------------------------------------------------
-// hsv_table_file.cpp 0.0.3
+// hsv_table_file.cpp 0.0.18
 
 // --- Version history ----------------------------------------------------
+// v0.0.18: The numbers of the colours of applications
 // v0.0.3: Taken over from the editor made with Qt Widgets
 
 using chrono_quick::BaseColour;
@@ -51,6 +53,13 @@ QJsonObject themeIn(const QString& path)
     if (content.startsWith("\xEF\xBB\xBF"))
         content.remove(0, 3);
     return QJsonDocument::fromJson(content).object().value(QLatin1String(chrono_quick::uiThemeSection)).toObject();
+}
+
+// Whether the numbers give the colour; saved with one decimal they can be one step off.
+bool isAlmost(const QColor& one, const QColor& other)
+{
+    return std::abs(one.red() - other.red()) <= 1 && std::abs(one.green() - other.green()) <= 1 && std::abs(one.blue() - other.blue()) <= 1
+           && one.alpha() == other.alpha();
 }
 
 } // namespace
@@ -158,6 +167,20 @@ bool readHsvTable(const QString& path, ColourSpace chosen, EditedTheme& theme, Q
                 theme.setColour(role, *colour);
         }
     }
+    const QJsonObject applications = part.toObject().value(QLatin1String("applications")).toObject();
+    for (const QString& key : QStringList(theme.applicationColourNames())) {
+        const QString application = key.section(QLatin1Char('/'), 0, 0);
+        const QString name = key.section(QLatin1Char('/'), 1);
+        const QJsonValue numbers = applications.value(application).toObject().value(name);
+        const chrono_quick::ApplicationColour now = theme.applicationColours().value(key);
+        if (numbers.isUndefined() || now.followed)
+            continue;
+        const std::optional<HsvColour> colour = HsvColour::fromText(numbers.toString());
+        if (!colour && isChosen)
+            return wrong("applications", key, numbers);
+        if (colour && (isChosen ? isAlmost(colour->colour(), now.own) : colour->colour() == now.own))
+            theme.setApplicationColour(application, name, *colour);
+    }
     // A file from before 4.0.62 names no Icon button in its links, of which it names every one (D-054).
     const QStringList links = follow.keys();
     if (std::none_of(links.begin(), links.end(), chrono_quick::isIconButtonName) && theme.ownColour(ColourRole::WindowBackground).isValid()) {
@@ -190,6 +213,18 @@ QJsonObject hsvParts(const EditedTheme& theme, ColourSpace savedIn)
         if (theme.ownColour(role).isValid())
             own.insert(chrono_quick::colourRoleKey(role), theme.roleHsv(role).text());
     }
-    return {{spaceField, savedIn == ColourSpace::Hsv ? QStringLiteral("hsv") : QStringLiteral("rgb")},
-            {hsvPart, QJsonObject{{QStringLiteral("base"), bases}, {QStringLiteral("own"), own}}}};
+    QJsonObject numbers{{QStringLiteral("base"), bases}, {QStringLiteral("own"), own}};
+    QJsonObject applications;
+    for (const QString& key : theme.applicationColourNames()) {
+        if (theme.applicationColours().value(key).followed)
+            continue;
+        const QString application = key.section(QLatin1Char('/'), 0, 0);
+        const QString name = key.section(QLatin1Char('/'), 1);
+        QJsonObject ofApplication = applications.value(application).toObject();
+        ofApplication.insert(name, theme.applicationHsv(application, name).text());
+        applications.insert(application, ofApplication);
+    }
+    if (!applications.isEmpty())
+        numbers.insert(QStringLiteral("applications"), applications);
+    return {{spaceField, savedIn == ColourSpace::Hsv ? QStringLiteral("hsv") : QStringLiteral("rgb")}, {hsvPart, numbers}};
 }

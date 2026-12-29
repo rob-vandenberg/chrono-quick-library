@@ -25,9 +25,10 @@
 #include <optional>
 
 // --- Version ------------------------------------------------------------
-// hsv_table_file.h 0.0.3
+// hsv_table_file.h 0.0.18
 
 // --- Version history ----------------------------------------------------
+// v0.0.18: The numbers of the colours of applications
 // v0.0.3: Taken over from the editor made with Qt Widgets
 
 using chrono_quick::ColourSpace;
@@ -46,7 +47,8 @@ ThemeFileSpaces spacesOf(const QString& path);
 // Completes a theme loaded from the file's RGB table with its HSV table, if it has one. With HSV chosen, that table says
 // the colours, and which roles have one of their own; a base colour it leaves out stays as it is. With RGB chosen, only
 // numbers that give the colour the theme has are taken. False, with the reason in words, at a wrong number in the table
-// chosen.
+// chosen. The numbers of an application's colour count in both cases only when they give the colour of the RGB table: that one can be
+// written by hand, or alone by Load application theme.
 bool readHsvTable(const QString& path, ColourSpace chosen, EditedTheme& theme, QString* problem);
 
 // The parts to save beside the RGB table: the HSV table, and the color space the theme is saved in.

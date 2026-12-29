@@ -19,16 +19,17 @@
 #include <QObject>
 
 // --- Version ------------------------------------------------------------
-// click_to_find.h 0.0.3
+// click_to_find.h 0.0.18
 
 // --- Version history ----------------------------------------------------
+// v0.0.18: The windows of a program too
 // v0.0.3: Initial release
 
 class QWindow;
 class ThemeEditor;
 
 // A click with the left button on an element of a sample window shows its colours in the editor; the element gets the click too. A
-// sample window has "isSample", or belongs to one that has.
+// sample window has "isSample", is one of the windows a program added to the editor, or belongs to such a window.
 class ClickToFind : public QObject
 {
     Q_OBJECT
@@ -40,7 +41,7 @@ protected:
     bool eventFilter(QObject* watched, QEvent* event) override;
 
 private:
-    static bool isSample(const QWindow* window);
+    bool isSample(const QWindow* window) const;
 
     ThemeEditor& m_editor;
 };

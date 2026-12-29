@@ -549,6 +549,14 @@ The library itself is part of the program file. What must stand beside it:
 
 Every version that asks something of a program gets a paragraph here, newest first, in the same commit.
 
+### 0.0.18
+
+No program has to change anything.
+
+1. The colors that only your application has can be edited in the UI Theme Editor, in every theme file that has them. For a program that opens the editor itself, four steps: [the colors of an application](docs/ui-theme-editor.md#the-colors-of-an-application).
+2. In such a program the buttons of its own windows now stand before "About box", and "About box" is in the menu View too.
+3. A UI theme that a program saves keeps the colors of applications in the order of the file it came from; it used to sort them.
+
 ### 0.0.15
 
 No program has to change anything. Points 1 and 2 are only for a program that opens the UI Theme Editor itself.

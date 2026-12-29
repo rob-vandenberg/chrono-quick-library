@@ -21,9 +21,10 @@ import Chrono.Quick
 import Chrono.UiThemeEditor
 
 // --- Version ------------------------------------------------------------
-// EditorWindow.qml 0.0.15
+// EditorWindow.qml 0.0.18
 
 // --- Version history ----------------------------------------------------
+// v0.0.18: The windows of a program stand before About box, which is in the menu View too; a click in them finds their colours
 // v0.0.15: A program can add its own windows, each with a button and an entry in the menu View
 // v0.0.14: Follows the font scaling
 // v0.0.3: Initial release
@@ -38,15 +39,18 @@ CWindow {
     // The row at the top with text of 10 points: larger text makes no window larger, its buttons then stand in a row of their own.
     minimumWidth: 570 * CScale.factor
     minimumHeight: 360 * CScale.factor
-    // Windows of the program that opens the editor, each {name: "...", window: ...}: a button beside those of the sample windows and an entry in
-    // the menu View bring it back. From C++ a QVariantList of QVariantMaps.
+    // Windows of the program that opens the editor, each {name: "...", window: ...}: a button between those of the sample windows and an entry
+    // in the menu View bring it back, and a click in it finds its colours. From C++ a QVariantList of QVariantMaps.
     property var ownWindows: []
+    onOwnWindowsChanged: takeOwnWindows()
+    function takeOwnWindows() { ThemeEditor.takeWindows(Array.from(ownWindows, each => each.window)) }
     readonly property alias codeTip: codeTip
     property bool isClosingAll: false
     property string foundFolder: CFiles.kept("ui-theme-files/last-used-folder", "")
 
     Component.onCompleted: {
         EditorWork.window = editor
+        takeOwnWindows()
         placeWindows()
         const problem = ThemeEditor.openLast()
         open()
@@ -419,6 +423,7 @@ CWindow {
                 onObjectAdded: (index, entry) => viewMenu.insertItem(2 + index, entry)
                 onObjectRemoved: (index, entry) => viewMenu.removeItem(entry)
             }
+            Entry { words: "&About box"; onChosen: editor.bringBack(aboutSample) }
         }
         CMenu {
             title: "&Help"
@@ -471,7 +476,6 @@ CWindow {
                 columns: inOneRow <= room ? Math.max(1, widths.length) : Math.max(1, Math.floor((room + columnSpacing) / (Math.max(...widths) + columnSpacing)))
                 CButton { text: "Main window"; onClicked: editor.bringBack(mainSample) }
                 CButton { text: "Preferences window"; onClicked: editor.bringBack(preferencesSample) }
-                CButton { text: "About box"; onClicked: editor.bringBack(aboutSample) }
                 Repeater {
                     model: editor.ownWindows
                     CButton {
@@ -481,6 +485,7 @@ CWindow {
                         onClicked: editor.bringBack(target)
                     }
                 }
+                CButton { text: "About box"; onClicked: editor.bringBack(aboutSample) }
             }
             Item { id: restOfRow; Layout.fillWidth: true }
             // The rest of the row always comes last.

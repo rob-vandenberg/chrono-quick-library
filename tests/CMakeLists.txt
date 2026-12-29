@@ -1,7 +1,8 @@
 # --- Version ------------------------------------------------------------
-# CMakeLists.txt 0.0.17
+# CMakeLists.txt 0.0.18
 
 # --- Version history ----------------------------------------------------
+# v0.0.18: test_application_colours
 # v0.0.17: test_general_sliders
 # v0.0.15: test_window_order
 # v0.0.14: test_font_scaling
@@ -62,6 +63,8 @@ if(CHRONO_QUICK_WEB_BROWSER)
 endif()
 chrono_quick_test(test_ui_theme_editor)
 target_link_libraries(test_ui_theme_editor PRIVATE chrono_ui_theme_editor_parts chrono_ui_theme_editor_partsplugin)
+chrono_quick_test(test_application_colours)
+target_link_libraries(test_application_colours PRIVATE chrono_ui_theme_editor_parts chrono_ui_theme_editor_partsplugin)
 target_compile_definitions(test_colour_table PRIVATE TEST_FOLDER="${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_definitions(test_ui_theme_file PRIVATE TEST_FOLDER="${CMAKE_CURRENT_SOURCE_DIR}")
 target_compile_definitions(test_colours_in_code PRIVATE SOURCE_FOLDER="${PROJECT_SOURCE_DIR}")

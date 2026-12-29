@@ -22,14 +22,16 @@
 
 #include <QHash>
 #include <QString>
+#include <QStringList>
 
 #include <array>
 #include <optional>
 
 // --- Version ------------------------------------------------------------
-// edited_theme.h 0.0.3
+// edited_theme.h 0.0.18
 
 // --- Version history ----------------------------------------------------
+// v0.0.18: The colours of applications in every theme, and the starting colours of an application
 // v0.0.3: Taken over from the editor made with Qt Widgets
 
 using chrono_quick::ColourSpace;
@@ -60,6 +62,10 @@ public:
     chrono_quick::BaseColour applicationFollowed(const QString& application, const QString& name) const;
     // As a file gives it.
     void takeApplicationColour(const QString& application, const QString& name, const chrono_quick::ApplicationColour& colour);
+
+    // The colours of `starting` that this theme lacks. All of `names`, "application/name", stand in that order; those that only this theme has
+    // come after them. The applications of `except` are left alone.
+    void addStartingColours(const chrono_quick::ColourTable& starting, const QStringList& names, const QStringList& except);
 
     // Two themes that look the same differ when an entered number does.
     bool operator==(const EditedTheme& other) const = default;

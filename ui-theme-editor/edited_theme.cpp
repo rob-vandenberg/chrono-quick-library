@@ -22,9 +22,10 @@
 #include <limits>
 
 // --- Version ------------------------------------------------------------
-// edited_theme.cpp 0.0.3
+// edited_theme.cpp 0.0.18
 
 // --- Version history ----------------------------------------------------
+// v0.0.18: The colours of applications in every theme, and the starting colours of an application
 // v0.0.3: Taken over from the editor made with Qt Widgets
 
 using chrono_quick::BaseColour;
@@ -41,6 +42,22 @@ EditedTheme::EditedTheme(const ColourTable& table)
         if (own.isValid())
             m_ownHsv.at(static_cast<std::size_t>(i)) = HsvColour::of(own);
     }
+    for (const QString& key : table.applicationColourNames())
+        takeApplicationColour(key.section(QLatin1Char('/'), 0, 0), key.section(QLatin1Char('/'), 1), table.applicationColours().value(key));
+}
+
+void EditedTheme::addStartingColours(const ColourTable& starting, const QStringList& names, const QStringList& except)
+{
+    QStringList first;
+    for (const QString& key : names) {
+        const QString application = key.section(QLatin1Char('/'), 0, 0);
+        if (except.contains(application))
+            continue;
+        if (!applicationColours().contains(key))
+            takeApplicationColour(application, key.section(QLatin1Char('/'), 1), starting.applicationColours().value(key));
+        first.append(key);
+    }
+    putApplicationColoursFirst(first);
 }
 
 HsvColour EditedTheme::baseHsv(BaseColour base) const

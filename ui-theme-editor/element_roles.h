@@ -20,13 +20,15 @@
 
 #include <QList>
 #include <QString>
+#include <QStringList>
 
 #include <optional>
 
 // --- Version ------------------------------------------------------------
-// element_roles.h 0.0.3
+// element_roles.h 0.0.18
 
 // --- Version history ----------------------------------------------------
+// v0.0.18: An element of a program names the colours of its own
 // v0.0.3: Initial release
 
 class QPointF;
@@ -41,9 +43,12 @@ struct ClickedElement
     QList<chrono_quick::ColourRole> roles;
     QList<chrono_quick::ColourRole> part;
     std::optional<chrono_quick::BaseColour> base = {};
+    // The colours of an application that it names.
+    QStringList applicationColours = {};
 };
 
 // The element at `place` in the window. A control of the library is known by its type. An item that a sample window draws itself says its
 // colours in "sampleElement": {name, roles, part, base, isWhole}, with the names of the roles in the code; "isWhole" when the texts in it
-// belong to it.
+// belong to it. An item in a window of a program names colours of that program in "applicationColours", one name or a list, as in its UI
+// theme file: "gauge_blue", or "chrono-example/gauge_blue". It counts for the texts and pictures in it too, not for the controls in it.
 ClickedElement elementAt(const QQuickWindow* window, const QPointF& place);

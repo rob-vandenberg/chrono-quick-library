@@ -22,6 +22,8 @@
 #include "chrono_quick/look/c_colours.h"
 #include "chrono_quick/regional_formats/c_formats.h"
 
+#include <QPointer>
+#include <QStringList>
 #include <QUndoStack>
 #include <QVariantMap>
 #include <QtQml/qqmlregistration.h>
@@ -29,14 +31,16 @@
 #include <optional>
 
 // --- Version ------------------------------------------------------------
-// theme_editor.h 0.0.3
+// theme_editor.h 0.0.18
 
 // --- Version history ----------------------------------------------------
+// v0.0.18: A section for every application the theme has colours of, and the themes and the windows of a program that opens the editor
 // v0.0.3: Initial release
 
 class QJSEngine;
 class QQmlEngine;
 class QSettings;
+class QWindow;
 struct ClickedElement;
 struct RoleRow;
 
@@ -60,14 +64,14 @@ class ThemeEditor : public QObject
     // The list at the left, as {name, isBold}; -1 shows what was clicked.
     Q_PROPERTY(QVariantList groups READ groups NOTIFY pageChanged)
     Q_PROPERTY(int group READ group WRITE setGroup NOTIFY pageChanged)
-    // What the group shows, as {title, boxes: [{name, isBase, rows: [{name, codes, isFound, hasGap, foreground, background, border, text,
+    // What the group shows, as {title, boxes: [{name, isBase, isApplication, isPlain, rows: [{name, codes, isFound, hasGap, foreground, background, border, text,
     // behind}]}]}; the colours are lists of keys.
     Q_PROPERTY(QVariantMap page READ page NOTIFY pageChanged)
     Q_PROPERTY(bool canUndo READ canUndo NOTIFY changed)
     Q_PROPERTY(bool canRedo READ canRedo NOTIFY changed)
     Q_PROPERTY(bool canReset READ canReset NOTIFY changed)
     Q_PROPERTY(bool canTick READ canTick NOTIFY pageChanged)
-    // While an application's own colours are edited, those of the library are only shown.
+    // While the theme files of an application itself are edited (Load application theme), only its own colours can change.
     Q_PROPERTY(bool editsApplication READ editsApplication NOTIFY pageChanged)
     Q_PROPERTY(bool canChange READ canChange NOTIFY pageChanged)
     // 0 for HSV, 1 for RGB.
@@ -83,6 +87,13 @@ public:
     bool isDark() const { return m_isDark; }
     void setDark(bool dark);
     int revision() const { return m_revision; }
+    // For a program that opens the editor, before its window is loaded: the program's own dark and light UI theme file, in its resources or
+    // on disk. They say which colours it has, in the order of the dark one. These then stand in every theme; one that a theme lacks has the
+    // value it has here. Gives "" when it went well, else the reason in words, and nothing changes.
+    [[nodiscard]] QString useApplicationThemes(const QString& darkFile, const QString& lightFile);
+    // The windows of that program, for the click that finds a colour.
+    Q_INVOKABLE void takeWindows(const QVariantList& windows);
+    bool isOwnWindow(const QWindow* window) const;
     chrono_quick::CColours* colours() { return &m_colours; }
     chrono_quick::CFormats* sampleFormats() { return &m_sampleFormats; }
     const EditedTheme& theme() const { return side().theme; }
@@ -101,7 +112,7 @@ public:
     int colourSpace() const { return static_cast<int>(m_space); }
     void setColourSpace(int space);
 
-    // Shows every colour the element uses.
+    // Shows every colour the element uses, or, when it names colours of an application, those.
     void show(const ClickedElement& element);
 
     Q_INVOKABLE QColor colour(const QString& key) const;
@@ -176,11 +187,21 @@ private:
     void start(const EditedTheme& theme, const QString& file);
     void begin(const EditedTheme& theme, const QString& file);
     void leaveApplication(bool newIsDark);
+    // With the colours of the program that opened the editor.
+    void complete(EditedTheme& theme) const;
+    // The applications with a section in the list at the left, and the one that is open; empty when it is another group.
+    QStringList sections() const;
+    QString openSection() const;
+    // After another theme or side: the same section, where the theme has it.
+    void keepSection(const QString& application);
+    void showSide(bool dark, const QString& application);
+    QStringList keysNamed(const QStringList& names) const;
     void put(bool dark, const EditedTheme& theme);
     void tellChanged();
     QVariantMap rowOf(const RoleRow& row) const;
     QVariantMap baseRow(chrono_quick::BaseColour base) const;
-    QVariantMap applicationBox(const QString& application) const;
+    // All colours of the application, or only those of `keys`.
+    QVariantMap applicationBox(const QString& application, const QStringList& keys = {}) const;
     QStringList shownKeys() const;
 
     std::array<Side, 2> m_sides;
@@ -188,7 +209,11 @@ private:
     chrono_quick::CColours m_colours;
     int m_revision = 0;
     int m_group = 0;
+    // Those whose own files are edited.
     QStringList m_applications;
+    // The dark and the light theme of the program that opened the editor, for the names and the first values of its colours.
+    std::array<std::optional<chrono_quick::ColourTable>, 2> m_starting;
+    QList<QPointer<QObject>> m_windows;
     ColourSpace m_space = ColourSpace::Hsv;
     std::optional<LastThemes> m_last;
     // What was clicked in a sample window.
@@ -196,5 +221,7 @@ private:
     QList<chrono_quick::ColourRole> m_clicked;
     QList<chrono_quick::ColourRole> m_framed;
     std::optional<chrono_quick::BaseColour> m_clickedBase;
+    // Those of applications, by "application/name".
+    QStringList m_clickedOfApplications;
     chrono_quick::CFormats m_sampleFormats{true};
 };

@@ -23,14 +23,16 @@
 #include <QList>
 #include <QPalette>
 #include <QString>
+#include <QStringList>
 
 #include <array>
 #include <optional>
 
 // --- Version ------------------------------------------------------------
-// colour_table.h 0.0.2
+// colour_table.h 0.0.18
 
 // --- Version history ----------------------------------------------------
+// v0.0.18: The order of the colours of applications
 // v0.0.2: Taken over from the library made with Qt Widgets
 
 namespace chrono_quick {
@@ -268,6 +270,8 @@ public:
     void setColour(const QString& application, const QString& name, const ApplicationColour& colour);
     // What this theme itself gives to applications, whichever they are, by "application/name".
     const QHash<QString, ApplicationColour>& applicationColours() const;
+    // Their names, "application/name", in the order in which they were given: that of the file.
+    const QStringList& applicationColourNames() const { return m_applicationOrder.names; }
 
     // The palette of a window in these colours, and that of its menus and dropdown lists.
     QPalette palette() const;
@@ -279,6 +283,10 @@ public:
 
     bool operator==(const ColourTable& other) const = default;
 
+protected:
+    // These names come first, in this order; the others after them, in the order they have.
+    void putApplicationColoursFirst(const QStringList& names);
+
 private:
     static ColourTable builtInHighContrast(bool dark);
 
@@ -288,6 +296,12 @@ private:
     std::array<QColor, colourRoleCount> m_ownColours;
     std::array<BaseColour, colourRoleCount> m_followed;
     QHash<QString, ApplicationColour> m_applicationColours;
+    // Two tables with the same colours are the same, whatever the order of the file they came from.
+    struct Order {
+        QStringList names;
+        bool operator==(const Order&) const { return true; }
+    };
+    Order m_applicationOrder;
 };
 
 } // namespace chrono_quick

@@ -25,9 +25,10 @@
 #include <optional>
 
 // --- Version ------------------------------------------------------------
-// application_theme.h 0.0.3
+// application_theme.h 0.0.18
 
 // --- Version history ----------------------------------------------------
+// v0.0.18: The colours in the order of the file
 // v0.0.3: Taken over from the editor made with Qt Widgets
 
 // The UI theme files that come with an application stand in one fixed folder, below the application's root folder.
@@ -39,11 +40,11 @@ QString applicationThemeFile(const QString& applicationFolder, bool dark);
 // read, is damaged or is a theme of the other kind.
 std::optional<EditedTheme> loadApplicationTheme(const QString& path, bool dark, QString* problem);
 
-// Writes the applications' own colours of `theme` back to the file they came from. Only the values that changed are written: every
+// Writes the own colours of these applications back to the file they came from. Only the values that changed are written: every
 // other character of the file stays. False, with the reason in words, when that can't be done; the file is then as it was.
-bool saveApplicationColours(const QString& path, const EditedTheme& theme, QString* problem);
+bool saveApplicationColours(const QString& path, const EditedTheme& theme, const QStringList& applications, QString* problem);
 
-// The applications a theme gives colours to, and the names of the colours of one of them, in alphabetical order.
+// The applications a theme gives colours to, and the names of the colours of one of them, in the order of the file.
 QStringList applicationsIn(const EditedTheme& theme);
 QStringList coloursOfApplication(const EditedTheme& theme, const QString& application);
 

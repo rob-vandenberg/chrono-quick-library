@@ -18,118 +18,35 @@
 #include "application_theme.h"
 
 #include "hsv_table_file.h"
+#include "chrono_quick/look/application_colour_places.h"
 #include "chrono_quick/look/ui_theme_file.h"
 
 #include <QDir>
 #include <QFile>
-#include <QHash>
-#include <QJsonArray>
-#include <QJsonDocument>
 #include <QSaveFile>
 
 #include <algorithm>
 #include <utility>
 
 // --- Version ------------------------------------------------------------
-// application_theme.cpp 0.0.3
+// application_theme.cpp 0.0.18
 
 // --- Version history ----------------------------------------------------
+// v0.0.18: The colours in the order of the file; where they stand in it is found by the library
 // v0.0.3: Taken over from the editor made with Qt Widgets
 
 using chrono_quick::ApplicationColour;
+using chrono_quick::ApplicationColourPlace;
 using chrono_quick::ColourTable;
 
 namespace {
 
-QString keyOf(const QString& application, const QString& name)
+// {application, name}
+std::pair<QString, QString> partsOf(const QString& key)
 {
-    return application + QLatin1Char('/') + name;
+    const qsizetype slash = key.indexOf(QLatin1Char('/'));
+    return {key.left(slash), key.mid(slash + 1)};
 }
-
-// Where the values of the applications' colours stand in a JSON text, quotes included, by "application/name". The text is valid JSON.
-class ColourPlaces
-{
-public:
-    struct Place {
-        qsizetype from = 0;
-        qsizetype to = 0;
-    };
-
-    explicit ColourPlaces(const QByteArray& text)
-        : m_text(text)
-    {
-        // Some editors put a mark in front of UTF-8 text.
-        if (m_text.startsWith("\xEF\xBB\xBF"))
-            m_at = 3;
-        readValue({});
-    }
-
-    const QHash<QString, Place>& found() const { return m_found; }
-
-private:
-    char here() const { return m_at < m_text.size() ? m_text.at(m_at) : '\0'; }
-
-    void skipSpace()
-    {
-        while (here() == ' ' || here() == '\t' || here() == '\n' || here() == '\r')
-            ++m_at;
-    }
-
-    QString readString()
-    {
-        const qsizetype from = m_at++;
-        while (m_at < m_text.size() && here() != '"')
-            m_at += here() == '\\' ? 2 : 1;
-        ++m_at;
-        return QJsonDocument::fromJson('[' + m_text.sliced(from, std::min(m_at, m_text.size()) - from) + ']').array().at(0).toString();
-    }
-
-    void readValue(const QStringList& path)
-    {
-        skipSpace();
-        const qsizetype from = m_at;
-        if (here() == '"') {
-            readString();
-            keep(path, {from, m_at});
-        } else if (here() == '{' || here() == '[') {
-            const bool isObject = here() == '{';
-            const char end = isObject ? '}' : ']';
-            ++m_at;
-            for (skipSpace(); here() != end && here() != '\0'; skipSpace()) {
-                if (here() == ',') {
-                    ++m_at;
-                    continue;
-                }
-                QString name;
-                if (isObject) {
-                    name = readString();
-                    skipSpace();
-                    ++m_at;  // the colon
-                }
-                readValue(path + QStringList{name});
-            }
-            ++m_at;
-        } else {
-            while (here() != '\0' && !QByteArrayView(",]} \t\r\n").contains(here()))
-                ++m_at;
-        }
-    }
-
-    void keep(const QStringList& path, const Place& place)
-    {
-        if (path.size() < 3 || path.at(0) != QLatin1String(chrono_quick::uiThemeSection))
-            return;
-        // "group" is the name of "applications" in a file from before 7.0.84.
-        if (path.size() == 4 && path.at(1) == QLatin1String("applications"))
-            m_found.insert(keyOf(path.at(2), path.at(3)), place);
-        else if (path.size() == 3 && (path.at(1) == QLatin1String("applications") || path.at(1) == QLatin1String("group")))
-            m_found.insert(path.at(2), place);
-    }
-
-    QByteArray m_text;
-    qsizetype m_at = 0;
-    QHash<QString, Place> m_found;
-};
 
 QString inWords(QString name)
 {
@@ -159,15 +76,14 @@ std::optional<EditedTheme> loadApplicationTheme(const QString& path, bool dark, 
         return {};
     }
     EditedTheme theme = builtInTheme(dark);
-    const QHash<QString, ApplicationColour>& colours = file->applicationColours();
-    for (auto colour = colours.begin(); colour != colours.end(); ++colour) {
-        const qsizetype slash = colour.key().indexOf(QLatin1Char('/'));
-        theme.takeApplicationColour(colour.key().left(slash), colour.key().mid(slash + 1), colour.value());
+    for (const QString& key : file->applicationColourNames()) {
+        const auto [application, name] = partsOf(key);
+        theme.takeApplicationColour(application, name, file->applicationColours().value(key));
     }
     return theme;
 }
 
-bool saveApplicationColours(const QString& path, const EditedTheme& theme, QString* problem)
+bool saveApplicationColours(const QString& path, const EditedTheme& theme, const QStringList& applications, QString* problem)
 {
     // The file as it is now: something else in it may have changed since it was loaded.
     const std::optional<ColourTable> now = chrono_quick::loadUiTheme(path, problem);
@@ -180,18 +96,20 @@ bool saveApplicationColours(const QString& path, const EditedTheme& theme, QStri
     }
     QByteArray text = file.readAll();
     file.close();
-    const QHash<QString, ColourPlaces::Place> places = ColourPlaces(text).found();
-    QList<std::pair<ColourPlaces::Place, QByteArray>> changes;
-    const QHash<QString, ApplicationColour>& colours = theme.applicationColours();
-    for (auto colour = colours.begin(); colour != colours.end(); ++colour) {
-        if (now->applicationColours().contains(colour.key()) && now->applicationColours().value(colour.key()) == colour.value())
+    const QList<ApplicationColourPlace> places = chrono_quick::applicationColourPlaces(text);
+    QList<std::pair<ApplicationColourPlace, QByteArray>> changes;
+    for (const QString& key : theme.applicationColourNames()) {
+        const ApplicationColour colour = theme.applicationColours().value(key);
+        // Colours of an application whose files these are not are only shown.
+        if (!applications.contains(partsOf(key).first) || (now->applicationColours().contains(key) && now->applicationColours().value(key) == colour))
             continue;
-        if (!places.contains(colour.key())) {
-            *problem = QStringLiteral("%1 no longer has the colour \"%2\".").arg(path, colour.key());
+        const auto place = std::find_if(places.begin(), places.end(), [&key](const ApplicationColourPlace& one) { return one.key == key; });
+        if (place == places.end()) {
+            *problem = QStringLiteral("%1 no longer has the colour \"%2\".").arg(path, key);
             return false;
         }
-        const QString value = colour->followed ? QString(chrono_quick::baseColourKey(*colour->followed)) : chrono_quick::uiThemeColourText(colour->own);
-        changes.append({places.value(colour.key()), '"' + value.toUtf8() + '"'});
+        const QString value = colour.followed ? QString(chrono_quick::baseColourKey(*colour.followed)) : chrono_quick::uiThemeColourText(colour.own);
+        changes.append({*place, '"' + value.toUtf8() + '"'});
     }
     if (changes.isEmpty())
         return true;
@@ -210,10 +128,8 @@ bool saveApplicationColours(const QString& path, const EditedTheme& theme, QStri
 QStringList applicationsIn(const EditedTheme& theme)
 {
     QStringList applications;
-    const QHash<QString, ApplicationColour>& colours = theme.applicationColours();
-    for (auto colour = colours.begin(); colour != colours.end(); ++colour)
-        applications.append(colour.key().section(QLatin1Char('/'), 0, 0));
-    applications.sort();
+    for (const QString& key : theme.applicationColourNames())
+        applications.append(partsOf(key).first);
     applications.removeDuplicates();
     return applications;
 }
@@ -221,13 +137,10 @@ QStringList applicationsIn(const EditedTheme& theme)
 QStringList coloursOfApplication(const EditedTheme& theme, const QString& application)
 {
     QStringList names;
-    const QString start = keyOf(application, QString());
-    const QHash<QString, ApplicationColour>& colours = theme.applicationColours();
-    for (auto colour = colours.begin(); colour != colours.end(); ++colour) {
-        if (colour.key().startsWith(start))
-            names.append(colour.key().mid(start.size()));
+    for (const QString& key : theme.applicationColourNames()) {
+        if (const auto [of, name] = partsOf(key); of == application)
+            names.append(name);
     }
-    names.sort();
     return names;
 }
 

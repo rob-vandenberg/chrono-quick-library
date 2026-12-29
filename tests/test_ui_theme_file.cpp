@@ -28,9 +28,10 @@
 #include <QTest>
 
 // --- Version ------------------------------------------------------------
-// test_ui_theme_file.cpp 0.0.2
+// test_ui_theme_file.cpp 0.0.18
 
 // --- Version history ----------------------------------------------------
+// v0.0.18: The order of the colours of applications
 // v0.0.2: Taken over from the library made with Qt Widgets
 
 using namespace chrono_quick;
@@ -168,6 +169,7 @@ private slots:
     void aLinkLeftOutIsTheStandardOne();
     void partsForAProgramAloneAreSavedAndLeftAloneAtReading();
     void anApplicationBringsItsOwnColours();
+    void theColoursOfApplicationsKeepTheirOrder();
 
 private:
     QTemporaryDir m_folder;
@@ -1060,6 +1062,38 @@ void TestUiThemeFile::anApplicationBringsItsOwnColours()
     QCOMPARE(table.colour(letters, seal), QColor(1, 2, 3));
     // A theme holds only what it gives itself, not what came with the application.
     QCOMPARE(table.applicationColours().size(), 1);
+}
+
+void TestUiThemeFile::theColoursOfApplicationsKeepTheirOrder()
+{
+    const QStringList names{QStringLiteral("zebra/stripe"), QStringLiteral("zebra/eye \"left\""), QStringLiteral("zebra/belly"), QStringLiteral("ant/leg"), QStringLiteral("ant/\u00e9l\u00e9gant")};
+    const QString path = m_folder.filePath(QStringLiteral("order.json"));
+    write(path, QStringLiteral(R"({"other": {"applications": {"zebra": {"belly": "x"}}}, "ui-theme": {"applications": {"zebra": {"stripe": "#010203", "eye \"left\"": "accent",
+        "belly": "#01020380"}, "ant": {"leg": "warning", "\u00e9l\u00e9gant": "#0a0b0c"}}, "theme": "dark"}})").toUtf8());
+    QString problem;
+    std::optional<ColourTable> table = loadUiTheme(path, &problem);
+    QVERIFY2(table.has_value(), qPrintable(problem));
+    QCOMPARE(table->applicationColourNames(), names);
+    for (int time = 0; time < 2; ++time) {
+        QVERIFY2(saveUiTheme(path, *table, QStringLiteral("Test"), QStringLiteral("1"), &problem), qPrintable(problem));
+        const std::optional<ColourTable> again = loadUiTheme(path, &problem);
+        QVERIFY2(again.has_value(), qPrintable(problem));
+        QCOMPARE(again->applicationColourNames(), names);
+        QVERIFY(sameTable(*again, *table));
+    }
+    // The order makes no other theme of it.
+    ColourTable other(true);
+    ColourTable same(true);
+    other.setColour(QStringLiteral("a"), QStringLiteral("1"), {BaseColour::Text, {}});
+    other.setColour(QStringLiteral("a"), QStringLiteral("2"), {BaseColour::Text, {}});
+    same.setColour(QStringLiteral("a"), QStringLiteral("2"), {BaseColour::Text, {}});
+    same.setColour(QStringLiteral("a"), QStringLiteral("1"), {BaseColour::Text, {}});
+    QVERIFY(other == same);
+    const QString xml = m_folder.filePath(QStringLiteral("order.xml"));
+    write(xml, R"(<ui-theme theme="dark"><group name="b/z" colour="#010203"/><group name="b/a" colour="#010203"/><group name="a/x" colour="#010203"/></ui-theme>)");
+    table = loadUiTheme(xml, &problem);
+    QVERIFY2(table.has_value(), qPrintable(problem));
+    QCOMPARE(table->applicationColourNames(), QStringList({QStringLiteral("b/z"), QStringLiteral("b/a"), QStringLiteral("a/x")}));
 }
 
 void TestUiThemeFile::partsForAProgramAloneAreSavedAndLeftAloneAtReading()

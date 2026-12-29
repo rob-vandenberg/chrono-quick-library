@@ -2,6 +2,11 @@
 
 One entry per version, newest first. An entry is never changed later.
 
+## 0.0.18 (30 December 2026)
+
+The colors of any application in the UI Theme Editor (D-081). What it taught: Qt's JSON objects sort their names, at reading and at writing, so an order that counts is read from the text itself and written into it; and the light file of an application follows the order of its dark one, which a test found. An application's HSV numbers count only when they
+fit its color, because that color is also written by hand, and alone by Load application theme.
+
 ## 0.0.17 (29 December 2026)
 
 The two sliders on the page General are equally long, so 100% and 0 points stand below each other. Each kept room for its own widest value, and "+8 points" is wider than "200%"; now both keep the room of the wider one.

@@ -20,6 +20,7 @@
 #include "role_layout.h"
 
 #include <QHash>
+#include <QJSValue>
 #include <QQuickItem>
 #include <QQuickWindow>
 #include <QVariantMap>
@@ -27,9 +28,10 @@
 #include <algorithm>
 
 // --- Version ------------------------------------------------------------
-// element_roles.cpp 0.0.3
+// element_roles.cpp 0.0.18
 
 // --- Version history ----------------------------------------------------
+// v0.0.18: An element of a program names the colours of its own
 // v0.0.3: Initial release
 
 using chrono_quick::BaseColour;
@@ -306,6 +308,31 @@ std::optional<BaseColour> messageColourOf(const QQuickItem* item)
     return colour == colours.cend() ? std::nullopt : std::optional(*colour);
 }
 
+// The colours of a program that the item names.
+QStringList namedColours(const QQuickItem* item)
+{
+    QVariant names = item->property("applicationColours");
+    if (names.metaType() == QMetaType::fromType<QJSValue>())
+        names = names.value<QJSValue>().toVariant();
+    QStringList list = names.toStringList();
+    list.removeAll(QString());
+    return list;
+}
+
+// Those of the element clicked: the nearest item that names some. A control or a group in it that names none is an element of its own.
+QStringList applicationColoursIn(const QList<Clicked>& chain)
+{
+    bool isInAnother = false;
+    for (const Clicked& clicked : chain) {
+        const QStringList kinds = kindsOf(clicked.item);
+        if (const QStringList names = namedColours(clicked.item); !names.isEmpty())
+            return !isInAnother || std::any_of(kinds.begin(), kinds.end(), isWhole) ? names : QStringList();
+        isInAnother = isInAnother || !clicked.item->property("sampleElement").toMap().isEmpty()
+                      || std::any_of(kinds.begin(), kinds.end(), [&](const QString& kind) { return !kindElement(kind, clicked).roles.isEmpty(); });
+    }
+    return {};
+}
+
 // From the item on top at the place up to the window.
 void collect(QQuickItem* item, const QPointF& place, bool isEnabled, QList<Clicked>& chain)
 {
@@ -324,7 +351,7 @@ void collect(QQuickItem* item, const QPointF& place, bool isEnabled, QList<Click
         collect(*child, inChild, isEnabled && (*child)->isEnabled(), below);
         const Clicked& top = below.constFirst();
         // Room without a colour of its own lets what is behind it through.
-        const bool shows = !kindsOf(top.item).isEmpty() || top.item->property("sampleElement").isValid() || below.size() > chain.size() + 1;
+        const bool shows = !kindsOf(top.item).isEmpty() || top.item->property("sampleElement").isValid() || !namedColours(top.item).isEmpty() || below.size() > chain.size() + 1;
         if (top.item->contains(top.place) && shows) {
             chain = below;
             return;
@@ -334,13 +361,22 @@ void collect(QQuickItem* item, const QPointF& place, bool isEnabled, QList<Click
 
 } // namespace
 
+static ClickedElement elementIn(const QList<Clicked>& chain);
+
 ClickedElement elementAt(const QQuickWindow* window, const QPointF& place)
 {
     QList<Clicked> chain;
     collect(window->contentItem(), place, true, chain);
+    ClickedElement element = elementIn(chain);
+    element.applicationColours = applicationColoursIn(chain);
+    return element;
+}
+
+ClickedElement elementIn(const QList<Clicked>& chain)
+{
     ClickedElement text;
     ClickedElement best;
-    for (const Clicked& clicked : std::as_const(chain)) {
+    for (const Clicked& clicked : chain) {
         if (const QVariantMap own = clicked.item->property("sampleElement").toMap(); !own.isEmpty() && best.roles.isEmpty()) {
             ClickedElement element = ownElement(own);
             if (!clicked.isEnabled)
