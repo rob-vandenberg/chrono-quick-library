@@ -109,6 +109,8 @@ QObject
 ├── CWindowPlace            a window's size and place, kept
 ├── CWindowBlocker          singleton: our own modal: which windows are blocked
 ├── CWindowKeys             runs keys from everywhere in one window, pairs too
+├── CWebReader              reads pages and files from the web, with Qt's network or as a browser
+├── CWebTransfer            one request of it, while it runs
 ├── CPageSearch *           singleton: finds texts on the pages
 ├── CKeyCatcher             catches the key that the user presses for a command
 ├── CRowKeeper *            keeps the chosen rows of a list that gets new rows
@@ -137,6 +139,12 @@ Stand-alone
 ├── CPassingSettings                    settings that are only in memory
 ├── ExportFile                          the file of Import and Export
 ├── VsCodeColours                       every color VS Code shows with a theme
+├── WebBrowserLibrary *                 the functions of curl-impersonate, loaded so that nobody else sees its names
+├── WebReceiver *                       takes an answer from the web in, in memory or in a file
+├── WebNameLookup *                     asks for the name of a website without anybody having to wait
+├── WebEngine *                         one method of CWebReader, in a thread of its own
+│   ├── WebQtEngine *                   Qt's own network
+│   └── WebBrowserEngine *              curl-impersonate
 └── QtArguments                         the arguments for Qt, on Linux with -nograb
 QObject
 ├── CDropSender                         what became of something that was dragged away
@@ -148,6 +156,8 @@ Functions only (namespaces)
 ├── drop_answer                         the receiver's side of a drop
 ├── CUpdateCheck                        which release to offer; with Release, ReleaseFile and Offer
 ├── CSettingsFile                       the settings as a part of a file of Export
+├── CWeb                                the methods and the problems of CWebReader, in QML too
+├── WebCertificates *, WebProfiles *    the certificates of the system; the browsers
 ├── import_sentences *                  the sentences of the import
 ├── vs_code_theme, vs_code_ui_colours, vs_code_table *   themes for VS Code
 └── functions of chrono_quick           loadUiTheme(), contrast(), canBeFileName(), programScaleFactor() and others, in the headers of their folders
@@ -157,6 +167,7 @@ Plain data (struct, enum)
 ├── BaseColour, ColourRole, ApplicationColour, UiThemeEntry, TextOnBackgrounds
 ├── CImportedSettings, CFoundFile       what an import read
 ├── VsCodeTheme, VsCodeTokenRow
+├── WebRequest, WebAnswer               what CWebReader is asked, and what came; in QML webAnswer
 ├── HsvColour, DesktopPlace
 └── RoleRow *, BaseRow *                rows of the table for VS Code themes
 ```

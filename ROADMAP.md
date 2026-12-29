@@ -9,4 +9,5 @@ The order is the owner's.
 5. Done: the library builds on Windows, and its tests pass there (0.0.7).
 6. Next: the public repository on GitHub, and a program that fetches the library from there.
 7. Done: what was decided and not built so yet: the busy progress bar, the icon button, the fixed width of Preferences and the place of Preview (0.0.11).
-8. Later: Chrono Text and Chrono Thumbnails; a phone, for which the windows with sections need a narrow layout.
+8. Done: reading websites, with Qt or as a browser (0.0.12).
+9. Later: Chrono Text and Chrono Thumbnails; a phone, for which the windows with sections need a narrow layout.

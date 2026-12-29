@@ -1125,6 +1125,58 @@ msgctxt "chrono_quick::CUpdater|"
 msgid "This copy was not installed from a package, so it cannot update itself. It is version %1."
 msgstr "このコピーはパッケージからインストールされていないため、自動でアップデートできません。バージョン %1 です。"
 
+msgctxt "CWebReader|"
+msgid "This is not the address of a website."
+msgstr "これはウェブサイトのアドレスではありません。"
+
+msgctxt "CWebReader|"
+msgid "The request can't be sent like this."
+msgstr "このリクエストはこのままでは送信できません。"
+
+msgctxt "CWebReader|"
+msgid "The website was not found. Check the address and the internet connection."
+msgstr "ウェブサイトが見つかりませんでした。アドレスとインターネット接続を確認してください。"
+
+msgctxt "CWebReader|"
+msgid "No connection could be made with the website."
+msgstr "ウェブサイトに接続できませんでした。"
+
+msgctxt "CWebReader|"
+msgid "The website could not prove that it is the real one: its certificate was refused."
+msgstr "ウェブサイトが本物であることを証明できませんでした。証明書が拒否されました。"
+
+msgctxt "CWebReader|"
+msgid "The website took too long to answer."
+msgstr "ウェブサイトの応答に時間がかかりすぎました。"
+
+msgctxt "CWebReader|"
+msgid "The connection was lost before the answer was complete."
+msgstr "応答が完了する前に接続が切れました。"
+
+msgctxt "CWebReader|"
+msgid "The website sent the request on to another address too many times."
+msgstr "ウェブサイトがリクエストを別のアドレスに転送した回数が多すぎます。"
+
+msgctxt "CWebReader|"
+msgid "The answer of the website is too large."
+msgstr "ウェブサイトの応答が大きすぎます。"
+
+msgctxt "CWebReader|"
+msgid "The file could not be saved. Check the folder and the free space on the disk."
+msgstr "ファイルを保存できませんでした。フォルダーとディスクの空き容量を確認してください。"
+
+msgctxt "CWebReader|"
+msgid "The request was stopped."
+msgstr "リクエストは停止されました。"
+
+msgctxt "CWebReader|"
+msgid "The chosen browser is not known. Choose another one."
+msgstr "選択したブラウザーは不明です。別のブラウザーを選択してください。"
+
+msgctxt "CWebReader|"
+msgid "This version of the program can't read websites as a browser."
+msgstr "このバージョンのプログラムは、ブラウザーとしてウェブサイトを読み込めません。"
+
 msgctxt "QPlatformTheme|"
 msgid "OK"
 msgstr "OK"

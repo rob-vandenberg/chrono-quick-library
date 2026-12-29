@@ -875,38 +875,38 @@ msgctxt "CSectionsWindow|"
 msgid "Nothing found"
 msgstr ""
 
-#: ../src/chrono_quick/sections_window/CSettingsWindow.qml:41
+#: ../src/chrono_quick/sections_window/CSettingsWindow.qml:42
 msgctxt "CSettingsWindow|"
 msgid "Save the changes?"
 msgstr ""
 
-#: ../src/chrono_quick/sections_window/CSettingsWindow.qml:120
+#: ../src/chrono_quick/sections_window/CSettingsWindow.qml:121
 msgctxt "CSettingsWindow|"
 msgid "Import..."
 msgstr ""
 
-#: ../src/chrono_quick/sections_window/CSettingsWindow.qml:127
+#: ../src/chrono_quick/sections_window/CSettingsWindow.qml:128
 msgctxt "CSettingsWindow|"
 msgid "Export..."
 msgstr ""
 
-#: ../src/chrono_quick/sections_window/CSettingsWindow.qml:136
-#: ../src/chrono_quick/sections_window/CSettingsWindow.qml:174
+#: ../src/chrono_quick/sections_window/CSettingsWindow.qml:137
+#: ../src/chrono_quick/sections_window/CSettingsWindow.qml:182
 msgctxt "CSettingsWindow|"
 msgid "Restore Defaults"
 msgstr ""
 
-#: ../src/chrono_quick/sections_window/CSettingsWindow.qml:171
+#: ../src/chrono_quick/sections_window/CSettingsWindow.qml:179
 msgctxt "CSettingsWindow|"
 msgid "Restore defaults"
 msgstr ""
 
-#: ../src/chrono_quick/sections_window/CSettingsWindow.qml:173
+#: ../src/chrono_quick/sections_window/CSettingsWindow.qml:181
 msgctxt "CSettingsWindow|"
 msgid "Restore the default values on this page?"
 msgstr ""
 
-#: ../src/chrono_quick/sections_window/CSettingsWindow.qml:185
+#: ../src/chrono_quick/sections_window/CSettingsWindow.qml:193
 #, qt-format
 msgctxt "CSettingsWindow|"
 msgid ""
@@ -914,17 +914,17 @@ msgid ""
 "program ends."
 msgstr ""
 
-#: ../src/chrono_quick/sections_window/CSettingsWindow.qml:191
+#: ../src/chrono_quick/sections_window/CSettingsWindow.qml:199
 msgctxt "CSettingsWindow|"
 msgid "Unsaved changes"
 msgstr ""
 
-#: ../src/chrono_quick/sections_window/CSettingsWindow.qml:193
+#: ../src/chrono_quick/sections_window/CSettingsWindow.qml:201
 msgctxt "CSettingsWindow|"
 msgid "Discard"
 msgstr ""
 
-#: ../src/chrono_quick/sections_window/CSettingsWindow.qml:194
+#: ../src/chrono_quick/sections_window/CSettingsWindow.qml:202
 msgctxt "CSettingsWindow|"
 msgid "Save"
 msgstr ""
@@ -1064,6 +1064,75 @@ msgstr ""
 #, qt-format
 msgctxt "CUpdateSteps|"
 msgid "Saved in %1"
+msgstr ""
+
+#: ../src/chrono_quick/web/web_answer.cpp:121
+msgctxt "CWebReader|"
+msgid "This is not the address of a website."
+msgstr ""
+
+#: ../src/chrono_quick/web/web_answer.cpp:123
+msgctxt "CWebReader|"
+msgid "The request can't be sent like this."
+msgstr ""
+
+#: ../src/chrono_quick/web/web_answer.cpp:125
+msgctxt "CWebReader|"
+msgid ""
+"The website was not found. Check the address and the internet connection."
+msgstr ""
+
+#: ../src/chrono_quick/web/web_answer.cpp:127
+msgctxt "CWebReader|"
+msgid "No connection could be made with the website."
+msgstr ""
+
+#: ../src/chrono_quick/web/web_answer.cpp:129
+msgctxt "CWebReader|"
+msgid ""
+"The website could not prove that it is the real one: its certificate was "
+"refused."
+msgstr ""
+
+#: ../src/chrono_quick/web/web_answer.cpp:131
+msgctxt "CWebReader|"
+msgid "The website took too long to answer."
+msgstr ""
+
+#: ../src/chrono_quick/web/web_answer.cpp:133
+msgctxt "CWebReader|"
+msgid "The connection was lost before the answer was complete."
+msgstr ""
+
+#: ../src/chrono_quick/web/web_answer.cpp:135
+msgctxt "CWebReader|"
+msgid "The website sent the request on to another address too many times."
+msgstr ""
+
+#: ../src/chrono_quick/web/web_answer.cpp:137
+msgctxt "CWebReader|"
+msgid "The answer of the website is too large."
+msgstr ""
+
+#: ../src/chrono_quick/web/web_answer.cpp:139
+msgctxt "CWebReader|"
+msgid ""
+"The file could not be saved. Check the folder and the free space on the disk."
+msgstr ""
+
+#: ../src/chrono_quick/web/web_answer.cpp:141
+msgctxt "CWebReader|"
+msgid "The request was stopped."
+msgstr ""
+
+#: ../src/chrono_quick/web/web_answer.cpp:143
+msgctxt "CWebReader|"
+msgid "The chosen browser is not known. Choose another one."
+msgstr ""
+
+#: ../src/chrono_quick/web/web_answer.cpp:145
+msgctxt "CWebReader|"
+msgid "This version of the program can't read websites as a browser."
 msgstr ""
 
 #: ../src/chrono_quick/dialog/c_standard_button.cpp:39

@@ -79,6 +79,7 @@ decisions changed. "(assistant)": taken in autonomous mode; the owner can change
 74. [D-074](decisions/D-074.md) Keys in radio buttons and in the search of the settings (assistant)
 75. [D-075](decisions/D-075.md) UI Theme Editor: its own settings, and no update (assistant)
 76. [D-076](decisions/D-076.md) One rule for names of files (assistant)
+77. [D-077](decisions/D-077.md) Reading websites, with Qt or as a browser
 
 ## Decisions of the Chrono C++ library that do not hold here
 

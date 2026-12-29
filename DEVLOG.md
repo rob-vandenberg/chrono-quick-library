@@ -2,6 +2,12 @@
 
 One entry per version, newest first. An entry is never changed later.
 
+## 0.0.12 (29 December 2026)
+
+`CWebReader` reads websites, with Qt's network or as a browser with curl-impersonate (D-077). What it taught: curl-impersonate shows about 1,700 names, and beside the libraries of a Linux system more than 200 of its
+own calls went to the wrong library until it was loaded with its own names first; it opens a compressed answer only when it is asked to, though it says to the site that it can; Qt gives a header `Authorization` to every site
+it is sent on to, so the class follows redirects itself; and Qt waits for a name server that doesn't answer when a program closes, nine seconds in the trial, so the class asks for the name first.
+
 ## 0.0.11 (29 December 2026)
 
 Every open fault, and four decisions that were built otherwise. The heads of a table are never narrower than their words, and the file window is wide enough for them in every language. The first

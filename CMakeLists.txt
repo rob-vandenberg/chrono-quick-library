@@ -1,10 +1,11 @@
 cmake_minimum_required(VERSION 3.21)
-project(chrono-quick-library VERSION 0.0.11 LANGUAGES CXX)
+project(chrono-quick-library VERSION 0.0.12 LANGUAGES CXX)
 
 # --- Version ------------------------------------------------------------
-# CMakeLists.txt 0.0.11
+# CMakeLists.txt 0.0.12
 
 # --- Version history ----------------------------------------------------
+# v0.0.12: CWebReader; the option CHRONO_QUICK_WEB_BROWSER
 # v0.0.11: Version 0.0.11
 # v0.0.10: Version 0.0.10
 # v0.0.9: Version 0.0.9
@@ -33,6 +34,9 @@ qt_policy(SET QTP0004 NEW)
 
 # For work on the library: the QML is not compiled ahead of time, so a change of it builds at once
 option(CHRONO_QUICK_FAST_BUILD "Do not compile the QML ahead of time" OFF)
+
+# CWebReader can read websites as a browser too. A program says it before it fetches the library: set(CHRONO_QUICK_WEB_BROWSER ON)
+option(CHRONO_QUICK_WEB_BROWSER "Read websites as a browser too, with curl-impersonate" OFF)
 
 # Every QML file stands beside the others in the module, whatever folder it is in here
 file(GLOB_RECURSE chrono_quick_qml_files RELATIVE "${CMAKE_CURRENT_SOURCE_DIR}" CONFIGURE_DEPENDS src/chrono_quick/*.qml)
@@ -159,6 +163,22 @@ qt_add_qml_module(chrono_quick
         src/chrono_quick/vs_code_themes/vs_code_theme.h
         src/chrono_quick/vs_code_themes/vs_code_ui_colours.cpp
         src/chrono_quick/vs_code_themes/vs_code_ui_colours.h
+        src/chrono_quick/web/c_web.h
+        src/chrono_quick/web/c_web_reader.cpp
+        src/chrono_quick/web/c_web_reader.h
+        src/chrono_quick/web/web_answer.cpp
+        src/chrono_quick/web/web_answer.h
+        src/chrono_quick/web/web_certificates.cpp
+        src/chrono_quick/web/web_certificates.h
+        src/chrono_quick/web/web_name_lookup.cpp
+        src/chrono_quick/web/web_name_lookup.h
+        src/chrono_quick/web/web_profiles.cpp
+        src/chrono_quick/web/web_profiles.h
+        src/chrono_quick/web/web_qt_engine.cpp
+        src/chrono_quick/web/web_qt_engine.h
+        src/chrono_quick/web/web_receiver.cpp
+        src/chrono_quick/web/web_receiver.h
+        src/chrono_quick/web/web_request.h
     QML_FILES
         src/chrono_quick/about_box/CAboutBox.qml
         src/chrono_quick/color_picker/CColourFrame.qml
@@ -229,7 +249,7 @@ qt_add_qml_module(chrono_quick
         src/chrono_quick/sections_window/CShortcutsWindow.qml
         src/chrono_quick/updates/CUpdateSteps.qml
 )
-target_include_directories(chrono_quick PUBLIC src src/chrono_quick/color_picker src/chrono_quick/controls src/chrono_quick/dialog src/chrono_quick/drag_and_drop src/chrono_quick/files src/chrono_quick/import_export src/chrono_quick/look src/chrono_quick/program src/chrono_quick/program_restart src/chrono_quick/regional_formats src/chrono_quick/sections_window src/chrono_quick/updates src/chrono_quick/vs_code_themes)
+target_include_directories(chrono_quick PUBLIC src src/chrono_quick/color_picker src/chrono_quick/controls src/chrono_quick/dialog src/chrono_quick/drag_and_drop src/chrono_quick/files src/chrono_quick/import_export src/chrono_quick/look src/chrono_quick/program src/chrono_quick/program_restart src/chrono_quick/regional_formats src/chrono_quick/sections_window src/chrono_quick/updates src/chrono_quick/vs_code_themes src/chrono_quick/web)
 target_link_libraries(chrono_quick PUBLIC Qt6::Core Qt6::Gui Qt6::Svg Qt6::Network Qt6::Concurrent Qt6::Qml Qt6::Quick Qt6::QuickControls2)
 # Qt's own key mapper, for the key under a sign. Only its headers: a program doesn't have to look for them.
 target_include_directories(chrono_quick SYSTEM PRIVATE
@@ -237,9 +257,13 @@ target_include_directories(chrono_quick SYSTEM PRIVATE
 if(LINUX)
     target_link_libraries(chrono_quick PUBLIC Qt6::DBus)
 endif()
+if(WIN32)
+    target_link_libraries(chrono_quick PRIVATE ws2_32)
+endif()
 if(CHRONO_QUICK_FAST_BUILD)
     target_precompile_headers(chrono_quick PRIVATE <QtCore> <QtGui> <QtQml> <QtQuick>)
 endif()
+include(cmake/web_browser.cmake)
 # The phone's own file windows; no computer needs them
 if(ANDROID OR IOS)
     find_package(Qt6 6.10 REQUIRED COMPONENTS QuickDialogs2)

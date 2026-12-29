@@ -19,8 +19,9 @@ C++20 and Qt 6.10 or later with Qt Quick, built with CMake. One static library, 
 | `about_box/` | The About box |
 | `updates/` | The update check, the updater and its dialog boxes |
 | `program_restart/` | Starting the program again |
+| `web/` | Reading websites, with Qt's network or as a browser. curl-impersonate is loaded when it is needed, never linked ([why](docs/web-reader.md#why-it-is-loaded-and-not-linked)) |
 
-Beside it: `src/ui-themes/` (the built-in UI themes), `translations/` (the library's texts), `art/` (icons), `fonts/` (Noto Sans), `cmake/` (translations, and the check for Qt Widgets), `example/` (a small program with everything a program needs), `ui-theme-editor/` (the UI Theme Editor program) and `tests/`. Every class and what it is built on: [class hierarchy](docs/class-hierarchy.md).
+Beside it: `src/ui-themes/` (the built-in UI themes), `translations/` (the library's texts), `art/` (icons), `fonts/` (Noto Sans), `cmake/` (translations, the check for Qt Widgets, and curl-impersonate for a program that asks for it), `example/` (a small program with everything a program needs), `ui-theme-editor/` (the UI Theme Editor program) and `tests/`. Every class and what it is built on: [class hierarchy](docs/class-hierarchy.md).
 
 ## How it works together
 

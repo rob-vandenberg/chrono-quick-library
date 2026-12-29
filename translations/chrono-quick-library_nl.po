@@ -1127,6 +1127,58 @@ msgctxt "chrono_quick::CUpdater|"
 msgid "This copy was not installed from a package, so it cannot update itself. It is version %1."
 msgstr "Deze kopie is niet vanuit een pakket geïnstalleerd, dus hij kan zichzelf niet bijwerken. Het is versie %1."
 
+msgctxt "CWebReader|"
+msgid "This is not the address of a website."
+msgstr "Dit is niet het adres van een website."
+
+msgctxt "CWebReader|"
+msgid "The request can't be sent like this."
+msgstr "Het verzoek kan zo niet worden verzonden."
+
+msgctxt "CWebReader|"
+msgid "The website was not found. Check the address and the internet connection."
+msgstr "De website is niet gevonden. Controleer het adres en de internetverbinding."
+
+msgctxt "CWebReader|"
+msgid "No connection could be made with the website."
+msgstr "Er kon geen verbinding met de website worden gemaakt."
+
+msgctxt "CWebReader|"
+msgid "The website could not prove that it is the real one: its certificate was refused."
+msgstr "De website kon niet bewijzen dat het de echte is: het certificaat is geweigerd."
+
+msgctxt "CWebReader|"
+msgid "The website took too long to answer."
+msgstr "De website deed er te lang over om te antwoorden."
+
+msgctxt "CWebReader|"
+msgid "The connection was lost before the answer was complete."
+msgstr "De verbinding is verbroken voordat het antwoord volledig was."
+
+msgctxt "CWebReader|"
+msgid "The website sent the request on to another address too many times."
+msgstr "De website heeft het verzoek te vaak naar een ander adres doorgestuurd."
+
+msgctxt "CWebReader|"
+msgid "The answer of the website is too large."
+msgstr "Het antwoord van de website is te groot."
+
+msgctxt "CWebReader|"
+msgid "The file could not be saved. Check the folder and the free space on the disk."
+msgstr "Het bestand kon niet worden opgeslagen. Controleer de map en de vrije ruimte op de schijf."
+
+msgctxt "CWebReader|"
+msgid "The request was stopped."
+msgstr "Het verzoek is gestopt."
+
+msgctxt "CWebReader|"
+msgid "The chosen browser is not known. Choose another one."
+msgstr "De gekozen browser is niet bekend. Kies een andere."
+
+msgctxt "CWebReader|"
+msgid "This version of the program can't read websites as a browser."
+msgstr "Deze versie van het programma kan websites niet als browser lezen."
+
 msgctxt "QPlatformTheme|"
 msgid "OK"
 msgstr "OK"

@@ -1127,6 +1127,58 @@ msgctxt "chrono_quick::CUpdater|"
 msgid "This copy was not installed from a package, so it cannot update itself. It is version %1."
 msgstr "Den här kopian installerades inte från ett paket, så den kan inte uppdatera sig själv. Den är version %1."
 
+msgctxt "CWebReader|"
+msgid "This is not the address of a website."
+msgstr "Det här är inte adressen till en webbplats."
+
+msgctxt "CWebReader|"
+msgid "The request can't be sent like this."
+msgstr "Begäran kan inte skickas så här."
+
+msgctxt "CWebReader|"
+msgid "The website was not found. Check the address and the internet connection."
+msgstr "Webbplatsen hittades inte. Kontrollera adressen och internetanslutningen."
+
+msgctxt "CWebReader|"
+msgid "No connection could be made with the website."
+msgstr "Det gick inte att ansluta till webbplatsen."
+
+msgctxt "CWebReader|"
+msgid "The website could not prove that it is the real one: its certificate was refused."
+msgstr "Webbplatsen kunde inte bevisa att den är den äkta: dess certifikat avvisades."
+
+msgctxt "CWebReader|"
+msgid "The website took too long to answer."
+msgstr "Webbplatsen tog för lång tid på sig att svara."
+
+msgctxt "CWebReader|"
+msgid "The connection was lost before the answer was complete."
+msgstr "Anslutningen bröts innan svaret var fullständigt."
+
+msgctxt "CWebReader|"
+msgid "The website sent the request on to another address too many times."
+msgstr "Webbplatsen skickade begäran vidare till en annan adress för många gånger."
+
+msgctxt "CWebReader|"
+msgid "The answer of the website is too large."
+msgstr "Webbplatsens svar är för stort."
+
+msgctxt "CWebReader|"
+msgid "The file could not be saved. Check the folder and the free space on the disk."
+msgstr "Filen kunde inte sparas. Kontrollera mappen och det lediga utrymmet på disken."
+
+msgctxt "CWebReader|"
+msgid "The request was stopped."
+msgstr "Begäran stoppades."
+
+msgctxt "CWebReader|"
+msgid "The chosen browser is not known. Choose another one."
+msgstr "Den valda webbläsaren är okänd. Välj en annan."
+
+msgctxt "CWebReader|"
+msgid "This version of the program can't read websites as a browser."
+msgstr "Den här versionen av programmet kan inte läsa webbplatser som en webbläsare."
+
 msgctxt "QPlatformTheme|"
 msgid "OK"
 msgstr "Ok"

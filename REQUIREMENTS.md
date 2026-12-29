@@ -14,3 +14,13 @@
 11. The UI color table: every color on screen comes from a named role of the UI theme; nothing on screen is a color that Qt calculates. Dark, light, high-contrast dark and high-contrast light are built-in UI themes, kept as files. A color that only one application has stands in UI theme files of that application, never in the code.
 12. The UI Theme Editor shows a sample main window, a sample Preferences window and a sample About box, with every role on screen, and edits, loads and saves UI themes. Its files work here and in the Chrono C++ library; the editor of that library stays, and each opens the files of the other.
 13. No dropdown or menu ever takes the keyboard of the desktop.
+14. It reads websites with `CWebReader`:
+    1. It reads a page or a file, from C++ and from QML, in the background: no window waits for it.
+    2. The program chooses the method per request: Qt's own network, or as a browser with curl-impersonate. Both are asked and answer in the same way.
+    3. As a browser it is that browser in full, with its own headers. The class adds or changes nothing; only what the program gives goes over it.
+    4. It lists every browser it can be, with a name to pass and a name to show. Without a choice it is the newest Chrome for Windows.
+    5. It sends data and headers, keeps cookies per reader or forgets them, follows redirects up to a limit, opens compressed answers, tells the progress, can be stopped, and has limits for time and memory. The answer comes as text, as bytes or in a file, and a file never gets its name before it is whole.
+    6. When it fails, the program gets the reason, and a sentence for the user in every language of the library. An answer such as 403 is an answer, not a failure.
+    7. Certificates are always checked, against those of the system. Nothing turns that off.
+    8. Several requests run at once. A reader that goes away stops its requests, and closing a program never waits for them.
+    9. Reading as a browser is optional, with one line in CMake. Without it nothing is fetched, no package gets larger, and that method answers that it isn't in this build.

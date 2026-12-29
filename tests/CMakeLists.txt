@@ -1,7 +1,8 @@
 # --- Version ------------------------------------------------------------
-# CMakeLists.txt 0.0.11
+# CMakeLists.txt 0.0.12
 
 # --- Version history ----------------------------------------------------
+# v0.0.12: test_web_reader; test_web_browser, in a build that can read as a browser
 # v0.0.11: test_window_frame, with a real window manager
 # v0.0.10: test_language
 # v0.0.8: test_shift_and_signs
@@ -38,6 +39,24 @@ chrono_quick_test(test_program_restart)
 chrono_quick_test(test_desktop_places)
 chrono_quick_test(test_colours_in_code)
 chrono_quick_test(test_translations)
+chrono_quick_test(test_web_reader)
+# The method Browser, where the build has it. What is loaded first, OpenSSL or curl-impersonate, can only be tried once in a
+# program, so each order has a run of its own.
+if(CHRONO_QUICK_WEB_BROWSER)
+    chrono_quick_test(test_web_browser)
+    target_link_libraries(test_web_browser PRIVATE ${CMAKE_DL_LIBS})
+    find_package(OpenSSL QUIET)
+    if(LINUX AND TARGET OpenSSL::SSL)
+        # As a program that has OpenSSL of its own
+        target_link_libraries(test_web_browser PRIVATE OpenSSL::SSL OpenSSL::Crypto)
+        target_compile_definitions(test_web_browser PRIVATE HAS_OPENSSL)
+    endif()
+    get_test_property(test_web_browser ENVIRONMENT environment)
+    foreach(order IN ITEMS qt_first_and_the_browser_after_it the_browser_first_and_qt_after_it)
+        add_test(NAME test_web_${order} COMMAND test_web_browser ${order})
+        set_tests_properties(test_web_${order} PROPERTIES TIMEOUT 20 ENVIRONMENT "${environment}")
+    endforeach()
+endif()
 chrono_quick_test(test_ui_theme_editor)
 target_link_libraries(test_ui_theme_editor PRIVATE chrono_ui_theme_editor_parts chrono_ui_theme_editor_partsplugin)
 target_compile_definitions(test_colour_table PRIVATE TEST_FOLDER="${CMAKE_CURRENT_SOURCE_DIR}")

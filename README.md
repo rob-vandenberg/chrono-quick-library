@@ -35,6 +35,7 @@ The two libraries stand beside each other. New work is done here; the owner deci
 | `src/chrono_quick/about_box/` | The About box | [About box](docs/about-box.md) |
 | `src/chrono_quick/program_restart/` | Starting the program again | [restart](docs/restart.md) |
 | `src/chrono_quick/updates/` | The update check, and the boxes of an update | [updates](docs/updates.md) |
+| `src/chrono_quick/web/` | Reading pages and files from the web, with Qt's network or as a browser (optional) | [reading websites](docs/web-reader.md) |
 | `src/chrono_quick/vs_code_themes/` | Color themes of VS Code, read and written | [import and export](docs/import-and-export.md) |
 | `src/ui-themes/` and `ui-theme-editor/` | The built-in UI themes as files, and the program that makes them | [UI Theme Editor](docs/ui-theme-editor.md) |
 | `translations/` and `cmake/` | The texts of the library in 13 languages, for Poedit, and the build's own scripts | [translations](docs/translations.md) |
@@ -67,6 +68,7 @@ is when the names differ. The third column says what the program hands in; every
 | Drop | Code that accepts files or things of the program that are dropped; a drag between two instances | `CDropArea`; for what is dragged away a `CDropSender` in C++ |
 | About box | An About window with icon, name, version, copyright, link, license and Check for Update | `CAboutBox`: nothing, all of it is in `ProgramFacts` |
 | Restart | Code that starts the program again after a factory reset or an update | `CProgramRestart::ask()`, and `CProgramRestart::run()` last in `main()` |
+| Reading websites | `QNetworkAccessManager` for pages and files; code for cookies, redirects and encodings; a curl of the program's own | `CWebReader`. To read as a browser: `set(CHRONO_QUICK_WEB_BROWSER ON)` ([reading websites](docs/web-reader.md)) |
 | Updates | A check against the releases on GitHub, windows of an update, a download and an install | `CUpdateSteps` in the main window, and `CProgram.updater.startAutomaticChecks()`; the program's repository in `ProgramFacts` |
 
 ### What the library doesn't have
@@ -178,7 +180,7 @@ if(POLICY CMP0135)
     cmake_policy(SET CMP0135 NEW)  # the files of the archive get the time of the download
 endif()
 FetchContent_Declare(chrono_quick_library
-    URL https://github.com/rob-vandenberg/chrono-quick-library/archive/refs/tags/0.0.11.tar.gz
+    URL https://github.com/rob-vandenberg/chrono-quick-library/archive/refs/tags/0.0.12.tar.gz
     URL_HASH SHA256=0000000000000000000000000000000000000000000000000000000000000000)
 if(NOT DEFINED FETCHCONTENT_SOURCE_DIR_CHRONO_QUICK_LIBRARY AND EXISTS "${CMAKE_SOURCE_DIR}/../chrono-quick-library/CMakeLists.txt")
     set(FETCHCONTENT_SOURCE_DIR_CHRONO_QUICK_LIBRARY "${CMAKE_SOURCE_DIR}/../chrono-quick-library")
@@ -199,10 +201,10 @@ target_link_libraries(chrono-example PRIVATE chrono_quick chrono_quickplugin)
    or on the Windows computer, then gets a copy of the library's folder beside the program's folder, or anywhere (a second folder that the container mounts, for example), with
    `-DFETCHCONTENT_SOURCE_DIR_CHRONO_QUICK_LIBRARY=<that folder>` for `cmake`. For packages to test only: a release waits for the tag.
 2. **The hash** is that of the archive of the tag. A version's own README can't hold it, because the hash covers the README. It is calculated
-   after the tag is on GitHub, for example for 0.0.11:
+   after the tag is on GitHub, for example for 0.0.12:
 
    ```bash
-   curl -sL https://github.com/rob-vandenberg/chrono-quick-library/archive/refs/tags/0.0.11.tar.gz | sha256sum
+   curl -sL https://github.com/rob-vandenberg/chrono-quick-library/archive/refs/tags/0.0.12.tar.gz | sha256sum
    ```
 
 3. Use the newest tag. Another tag changes both the `URL` and the `URL_HASH` line.
@@ -546,12 +548,17 @@ The library itself is part of the program file. What must stand beside it:
 5. **Where they stand.** On Linux beside the program file, with a `qt.conf` there that has `Prefix = .`, `Libraries = lib`, `Plugins = plugins` and `QmlImports = qml` under `[Paths]`. On Windows `windeployqt` puts them beside the program file, where Qt finds them without a `qt.conf` ([Windows](#windows)). Qt's own translations aren't needed ([translations](docs/translations.md)).
 6. **The licenses**: `fonts/OFL.txt` of the library for the Noto Sans fonts in the program file, and `LICENSE` of the library (AGPL-3.0-only, like the programs). In the folder of the build they are in `_deps/chrono_quick_library-src/` when CMake downloaded the library; the variable `chrono_quick_library_SOURCE_DIR` in CMake names the folder in both cases.
 7. **On Linux the program also needs** `libGL`, `libEGL`, `libOpenGL`, `libxkbcommon`, `libxcb-cursor`, `libfontconfig`, `libfreetype` and the other libraries of X11 and Wayland that `ldd` names: they are in the `depends` of the package.
+8. **To read websites as a browser**, only when the program has `set(CHRONO_QUICK_WEB_BROWSER ON)`: the file of curl-impersonate and its licenses, which `chrono_quick_install_web_browser()` installs ([in the package](docs/web-reader.md#in-the-package)).
 
 `QT_QPA_PLATFORM=offscreen` starts the packaged program without a screen: a program that stops at once lacks a library or a QML module, and says which.
 
 ## Moving to version ...
 
 Every version that asks something of a program gets a paragraph here, newest first, in the same commit.
+
+### 0.0.12
+
+1. Nothing has to change. New is `CWebReader` ([reading websites](docs/web-reader.md)). The method Browser is only there after `set(CHRONO_QUICK_WEB_BROWSER ON)`.
 
 ### 0.0.8
 

@@ -891,7 +891,7 @@ Press ESC to cancel</source>
 <context>
     <name>CSettingsWindow</name>
     <message>
-        <location filename="../src/chrono_quick/sections_window/CSettingsWindow.qml" line="+41"/>
+        <location filename="../src/chrono_quick/sections_window/CSettingsWindow.qml" line="+42"/>
         <source>Save the changes?</source>
         <translation type="unfinished"></translation>
     </message>
@@ -907,7 +907,7 @@ Press ESC to cancel</source>
     </message>
     <message>
         <location line="+9"/>
-        <location line="+38"/>
+        <location line="+45"/>
         <source>Restore Defaults</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1080,6 +1080,74 @@ The partially downloaded file has been removed.</source>
     <message>
         <location line="+1"/>
         <source>Saved in %1</source>
+        <translation type="unfinished"></translation>
+    </message>
+</context>
+<context>
+    <name>CWebReader</name>
+    <message>
+        <location filename="../src/chrono_quick/web/web_answer.cpp" line="+121"/>
+        <source>This is not the address of a website.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>The request can&apos;t be sent like this.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>The website was not found. Check the address and the internet connection.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>No connection could be made with the website.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>The website could not prove that it is the real one: its certificate was refused.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>The website took too long to answer.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>The connection was lost before the answer was complete.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>The website sent the request on to another address too many times.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>The answer of the website is too large.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>The file could not be saved. Check the folder and the free space on the disk.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>The request was stopped.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>The chosen browser is not known. Choose another one.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+2"/>
+        <source>This version of the program can&apos;t read websites as a browser.</source>
         <translation type="unfinished"></translation>
     </message>
 </context>
