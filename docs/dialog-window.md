@@ -143,7 +143,7 @@ CDialogWindow {
 ```
 
 5. It opens centered every time, in its first size, and remembers nothing. It has no maximize button.
-6. **It is never smaller than what shows everything**, unless `smallestSize` (at 100%) says otherwise, and never larger than its screen. It gets no scroll bars of its own; a list in it has its own, and grows with the window when it has `Layout.fillHeight: true`.
+6. **It is never smaller than what shows everything** (but larger text never makes an open window larger: the user does that), unless `smallestSize` (at 100%) says otherwise, and never larger than its screen. It gets no scroll bars of its own; a list in it has its own, and grows with the window when it has `Layout.fillHeight: true`.
 7. **A message** is a `CText` with `wrapMode: Text.Wrap` and `Layout.fillWidth: true` as the last of the contents. Leave it visible while it is empty, so that the window doesn't jump when it comes.
 8. **The buttons**, the answer, Enter and Esc are those of [the dialog box](dialog-box.md): `buttons`, `leftButtons`, `defaultButton`, `escapeButton`, `mayClose`, `finished(button)`. A window with buttons and no Cancel names one of them in `escapeButton`, or its title bar can't close it. A window without buttons is closed by Esc and by its title bar.
 9. With `enterNeedsButton: true` Enter presses only the button that has the keyboard: for a window in which Enter does something else.

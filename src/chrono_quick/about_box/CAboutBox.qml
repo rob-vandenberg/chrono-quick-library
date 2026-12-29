@@ -19,9 +19,10 @@ import QtQuick.Layouts
 import QtQuick.Templates as T
 
 // --- Version ------------------------------------------------------------
-// CAboutBox.qml 0.0.2
+// CAboutBox.qml 0.0.14
 
 // --- Version history ----------------------------------------------------
+// v0.0.14: Its texts follow the font scaling, and its lines and buttons have room for them
 // v0.0.2: Initial release
 
 // The About box of a program: the icon, name and version, copyright and link, the license to read, Check for Update with its answer
@@ -55,19 +56,23 @@ CDialogWindow {
         // The first line at the top of the icon, the last at its bottom.
         Item {
             Layout.fillWidth: true
-            Layout.preferredHeight: 80 * CScale.factor
-            CText { text: CProgram.name + " " + CProgram.version; font.pixelSize: 20; font.bold: true; textFormat: Text.PlainText }
+            Layout.preferredHeight: Math.max(80 * CScale.factor, nameLine.implicitHeight + rightsLine.implicitHeight + (link.visible ? link.implicitHeight : 0))
+            CText { id: nameLine; text: CProgram.name + " " + CProgram.version; font.pixelSize: 20 + CScale.morePixels; font.bold: true; textFormat: Text.PlainText }
             CText {
+                id: rightsLine
                 text: "Copyright © " + CProgram.firstReleaseYear + " Rob Vandenberg"
-                font.pixelSize: 15
-                y: link.visible ? (parent.height - height) / 2 : parent.height - height
+                font.pixelSize: 15 + CScale.morePixels
+                y: link.visible ? Math.max(Math.min((parent.height - height) / 2, link.y - height), nameLine.height) : parent.height - height
             }
             CText {
                 id: link
                 visible: CProgram.repositoryUrl !== ""
+                // A link longer than the room goes on in a next line.
+                width: Math.min(Math.ceil(implicitWidth), parent.width)
+                wrapMode: Text.WrapAnywhere
                 text: "<a href=\"%1\">%1</a>".arg(CProgram.repositoryUrl)
                 textFormat: Text.StyledText
-                font.pixelSize: 15
+                font.pixelSize: 15 + CScale.morePixels
                 anchors.bottom: parent.bottom
                 activeFocusOnTab: true
                 Accessible.role: Accessible.Link
@@ -118,13 +123,13 @@ CDialogWindow {
                     height: contentHeight
                     scale: CScale.factor
                     transformOrigin: Item.TopLeft
-                    font.pixelSize: 15
+                    font.pixelSize: 15 + CScale.morePixels
                     color: box.CStyle.colours.fieldText
                     selectionColor: box.CStyle.colours.selectionBackground
                     selectedTextColor: box.CStyle.colours.selectionText
                     Accessible.name: qsTr("License")
                     Keys.onPressed: event => {
-                        const line = 20 * CScale.factor
+                        const line = (20 + CScale.lineChange) * CScale.factor
                         const moves = {[Qt.Key_Up]: -line, [Qt.Key_Down]: line, [Qt.Key_PageUp]: line - page.height, [Qt.Key_PageDown]: page.height - line,
                                        [Qt.Key_Home]: -page.contentHeight, [Qt.Key_End]: page.contentHeight}
                         if (moves[event.key] === undefined || (event.modifiers & ~Qt.KeypadModifier))
@@ -151,7 +156,7 @@ CDialogWindow {
             visible: box.checksForUpdate && CProgram.repositoryUrl !== ""
             text: qsTr("Check for Update")
             Layout.preferredWidth: Math.max(150 * CScale.factor, implicitWidth)
-            Layout.preferredHeight: 36 * CScale.factor
+            Layout.preferredHeight: Math.max(36 * CScale.factor, implicitHeight)
             onClicked: box.updater.checkNow()
         }
         CText {
@@ -166,7 +171,7 @@ CDialogWindow {
             text: CStandardButton.words(CStandardButton.Close)
             isDefault: true
             Layout.preferredWidth: Math.max(100 * CScale.factor, implicitWidth)
-            Layout.preferredHeight: 36 * CScale.factor
+            Layout.preferredHeight: Math.max(36 * CScale.factor, implicitHeight)
             onClicked: box.finish(CStandardButton.Close)
         }
     }

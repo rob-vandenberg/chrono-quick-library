@@ -129,9 +129,31 @@ A color that your program has now and that is none of these, such as green for g
    A step is kept at once.
 5. In C++ (`program_scale.h`): `programScale()` is the percentage, `scaledSize(size)` a size at 100% at the scaling in use, `whenScaled(owner, apply)` runs `apply` now and at every change.
 
+## Font scaling
+
+UI scaling enlarges everything, like the enlarge button of a photocopier. Font scaling changes only the sizes of the fonts: **the window does not grow, but the elements that hold text do** (tables, lists, buttons, fields and so on), and the UI around them adapts to fit the text, just as it is fitted to 10 points.
+
+1. **What it is**: all text of the program from 4 points smaller to 8 points larger than its 10 points, in whole points, while it runs. Icons, tick boxes and margins keep their size. It works beside the UI scaling. `CProgram.fontScaling` is the difference in points, -4 to 8 and 0 at the start; it is kept, put back and
+   reset with the other settings of General. The user has a slider for it [on that page](preferences-window.md#the-page-general), unless the program leaves it out.
+2. **Everything in a `CWindow`, a `CDialog` or a window built on them follows at once**, with menus, tooltips and lists that are open or open later. A plain `Window` doesn't follow. A text or control with a size of its own (`font.pointSize`, `font.pixelSize`) doesn't either: that takes its size from `CScale`.
+3. **What `CScale` gives**, all as at a UI scaling of 100%, and all at 10 points without any effect:
+
+   | Name | What | Example |
+   |---|---|---|
+   | `font` | The font of the program's text now. For what is no control, or measures text. `Application.font` doesn't tell when it changes: use this one | `font: CScale.font` |
+   | `morePixels` | What a text with a size of its own gets on top, less than 0 for smaller text | `font.pixelSize: 15 + CScale.morePixels` |
+   | `moreLine` | How much higher a line of text is, never less than 0. For the fixed height of a row | `height: (24 + CScale.moreLine) * CScale.factor` |
+   | `lineChange` | The same, less than 0 for smaller text | |
+   | `textGrowth` | How many times as wide the text is, never less than 1. For a fixed width that holds text | `width: 80 * CScale.textGrowth * CScale.factor` |
+
+4. **The controls and windows of the library grow by themselves**: the rows of `CTable`, `CTree` and `CTabBar`, the columns with a `width` (also those the user made wider; what is kept is the width at 10 points), and the fields. The symbol of a `CIconButton` is an icon, so it keeps its size.
+5. **Windows.** One that can be resized (`CWindow`, `CDialogWindow` and what is made from them) keeps its size, and what it is at least, when the size of the text changes: the user makes it larger. So a `minimumWidth` of the program's own doesn't follow the text either; let the contents wrap, scroll or go to a next row. A `CDialogWindow` without a
+   size of its own opens fitted to the text it has then. The size a user gave a window stays. A `CDialogBox` can't be resized, so it always fits its text, also while it is open: its `boxWidth` is that of 10 points, and it is wider in proportion.
+6. In C++ (`look/program_font.h`): `programFont()` is the font, `programTextSizes()` the numbers above, and `ProgramFontNotifier::instance()` has the signal `changed`, for an item that paints text itself.
+
 ## Fonts
 
-The font is Noto Sans 10 point, from the files in the library, so a program looks the same on every computer; the font of the desktop isn't used. A program that needs another font, such as one for code, adds its file with `QFontDatabase::addApplicationFont()` and names it in `font.family`.
+The font is Noto Sans 10 point, more or less by the font scaling, from the files in the library, so a program looks the same on every computer; the font of the desktop isn't used. A program that needs another font, such as one for code, adds its file with `QFontDatabase::addApplicationFont()` and names it in `font.family`.
 
 Signs that Noto Sans doesn't have, such as Japanese ones, come from the fonts of the computer. A program that brings a font for a computer without them adds it once, after `CProgram` is made and before the first window; it then holds for every control:
 
@@ -155,7 +177,7 @@ The letter after "&" in the text of a button, tick box, label or menu is pressed
 
 ## The place of a window
 
-`CWindow`, `CDialogWindow` and `CFileDialog` keep size, place and "maximized" by themselves under their `placeKey` ([dialog window](dialog-window.md)). For a `Window` of your own:
+`CWindow`, `CDialogWindow` and `CFileDialog` keep size, place and "maximized" by themselves under their `placeKey` ([dialog window](dialog-window.md)). For a `Window` of your own, which doesn't follow the font scaling:
 
 ```qml
 Window {

@@ -18,9 +18,10 @@ import QtQuick
 import Chrono.Quick
 
 // --- Version ------------------------------------------------------------
-// SampleDetails.qml 0.0.3
+// SampleDetails.qml 0.0.14
 
 // --- Version history ----------------------------------------------------
+// v0.0.14: Follows the font scaling
 // v0.0.3: Initial release
 
 // The preview panel of the sample windows: the details of a device in every colour a text can have, and a table.
@@ -47,7 +48,7 @@ Item {
             y: x
             width: panel.width - 2 * x
             spacing: 6 * CScale.factor
-            Words { text: "192.0.2.20"; font.pixelSize: 17; font.bold: true }
+            Words { text: "192.0.2.20"; font.pixelSize: 17 + CScale.morePixels; font.bold: true }
             Words { text: "Printer in the hall, answered 2 minutes ago"; role: "TextSecondary"; width: parent.width; wrapMode: Text.Wrap }
             Item { width: 1; height: 6 * CScale.factor }
             Words { text: "Details"; font.bold: true }
@@ -55,10 +56,13 @@ Item {
                 model: [["Name", "hall-printer"], ["Address", "192.0.2.20"], ["Answer time", "4 ms"]]
                 Item {
                     required property var modelData
+                    // Larger text has no room for two in a row in a narrow panel.
+                    readonly property bool isNarrow: CScale.textGrowth > 1 && column.width < (96 + 90) * CScale.textGrowth * CScale.factor
+                    readonly property real line: (17 + CScale.moreLine) * CScale.factor
                     width: column.width
-                    height: 17 * CScale.factor
+                    height: isNarrow ? 2 * line : line
                     Words { text: modelData[0]; font.bold: true }
-                    Words { x: 96 * CScale.factor; text: modelData[1] }
+                    Words { x: parent.isNarrow ? 0 : 96 * CScale.textGrowth * CScale.factor; y: parent.isNarrow ? parent.line : 0; text: modelData[1] }
                 }
             }
             Words {
@@ -74,7 +78,7 @@ Item {
             Words { text: "Open ports"; font.bold: true }
             CTable {
                 width: parent.width
-                height: 24 * 4 * CScale.factor + 2
+                height: (24 + CScale.moreLine) * 4 * CScale.factor + 2
                 isSortable: false
                 columns: [{title: "Port", role: "port", width: 60}, {title: "Service", role: "service"}]
                 model: ListModel {

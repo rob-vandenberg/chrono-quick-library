@@ -10,4 +10,5 @@ The order is the owner's.
 6. Done: the public repository on GitHub. Next: every program has its own copy, fetched from there (0.0.13).
 7. Done: what was decided and not built so yet: the busy progress bar, the icon button, the fixed width of Preferences and the place of Preview (0.0.11).
 8. Done: reading websites, with Qt or as a browser (0.0.12).
-9. Later: Chrono Text and Chrono Thumbnails; a phone, for which the windows with sections need a narrow layout.
+9. Done: the font scaling (0.0.14).
+10. Later: Chrono Text and Chrono Thumbnails; a phone, for which the windows with sections need a narrow layout.

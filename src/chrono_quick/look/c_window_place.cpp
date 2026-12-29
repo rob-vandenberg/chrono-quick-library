@@ -31,9 +31,10 @@
 #include <QDBusConnectionInterface>
 
 // --- Version ------------------------------------------------------------
-// c_window_place.cpp 0.0.11
+// c_window_place.cpp 0.0.14
 
 // --- Version history ----------------------------------------------------
+// v0.0.14: The size it keeps can be asked for before it opens
 // v0.0.11: A window is brought whole on the screen when its frame is known, not after a fixed time
 // v0.0.4: A window that keeps its size again reads it again
 // v0.0.3: A place to open at the first time
@@ -193,11 +194,14 @@ QRect CWindowPlace::wholeOnScreen(const QRect& place, const QMargins& frame)
     return moved;
 }
 
-void CWindowPlace::restore()
+QSizeF CWindowPlace::keptSize()
 {
-    if (m_window == nullptr)
-        return;
-    leaveOut(m_window, 0);
+    read();
+    return m_own;
+}
+
+void CWindowPlace::read()
+{
     QSettings* settings = m_key.isEmpty() || m_forgets ? nullptr : programSettings();
     if (m_forgets) {
         m_own = QSizeF();
@@ -209,6 +213,15 @@ void CWindowPlace::restore()
         m_hasPlace = settings->contains(m_key + QStringLiteral("-position"));
         m_place = settings->value(m_key + QStringLiteral("-position")).toPoint();
     }
+}
+
+void CWindowPlace::restore()
+{
+    if (m_window == nullptr)
+        return;
+    leaveOut(m_window, 0);
+    read();
+    QSettings* settings = m_key.isEmpty() || m_forgets ? nullptr : programSettings();
     // On its own screen first: that one limits its size.
     if (m_hasPlace) {
         const QPoint centre = QRect(m_place, m_own.isEmpty() ? m_window->size() : m_own.toSize()).center();

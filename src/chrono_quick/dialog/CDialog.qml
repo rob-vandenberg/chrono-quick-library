@@ -16,19 +16,31 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 import QtQuick
 import QtQuick.Layouts
+import QtQuick.Templates as T
 
 // --- Version ------------------------------------------------------------
-// CDialog.qml 0.0.6
+// CDialog.qml 0.0.14
 
 // --- Version history ----------------------------------------------------
+// v0.0.14: An ApplicationWindow with the font of the program, so all in it follows the font scaling
 // v0.0.6: The end of the session closes it without a question
 // v0.0.4: Buttons a program makes itself; Enter only on the button that has the keyboard
 // v0.0.3: A place to open at the first time
 // v0.0.2: Initial release
 
 // What dialog boxes and dialog windows share: the colours, the edge, the buttons, the keys, and our own blocking.
-Window {
+T.ApplicationWindow {
     id: dialog
+    // The font scaling: every control, menu, tooltip and list in it follows.
+    font.family: CScale.font.family
+    font.pointSize: CScale.font.pointSize
+    // What is in it gets its size when it is first shown, as in a plain Window: a layout that is given the size of now would divide it wrongly.
+    // The outermost item of the window gets its size at that moment.
+    readonly property bool hasSize: contentItem.parent.parent.width > 0
+    leftPadding: 0
+    topPadding: 0
+    rightPadding: hasSize ? 0 : width
+    bottomPadding: hasSize ? 0 : height
     default property alias content: contents.data
     property alias contents: contents
     property alias contentGap: contents.gap

@@ -18,9 +18,10 @@ import QtQuick
 import QtQuick.Layouts
 
 // --- Version ------------------------------------------------------------
-// CDialogBox.qml 0.0.2
+// CDialogBox.qml 0.0.14
 
 // --- Version history ----------------------------------------------------
+// v0.0.14: Wider with larger text, so everything in it still fits
 // v0.0.2: Initial release
 
 // A box that tells something or asks something: an icon, a text, buttons, and a part of the program's own below the text. It opens
@@ -31,7 +32,7 @@ CDialog {
     property int type: CDialogBox.Information
     property alias text: words.text
     property alias textFormat: words.textFormat
-    // The width of the box at 100%.
+    // The width of the box at 100% and with text of 10 points; with larger text it is wider in proportion, as far as its screen has room.
     property real boxWidth: 440
     // The part says the text itself; Ctrl+C still copies it.
     property bool isTextVisible: true
@@ -40,7 +41,8 @@ CDialog {
 
     buttons: [CStandardButton.Ok]
     isForgetting: true
-    readonly property int fittedWidth: Math.max(Math.round(boxWidth * CScale.factor), Math.ceil(buttonsWidth + 2 * edge))
+    readonly property int fittedWidth: Math.max(Math.round(boxWidth * CScale.factor), Math.ceil(buttonsWidth + 2 * edge),
+                                                   CScale.textGrowth > 1 ? Math.min(CWindowTools.roomFor(box).width, Math.round(boxWidth * CScale.textGrowth * CScale.factor)) : 0)
     readonly property int fittedHeight: Math.ceil(wantedHeight)
     width: fittedWidth
     height: fittedHeight

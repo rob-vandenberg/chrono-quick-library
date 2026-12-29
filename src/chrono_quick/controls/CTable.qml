@@ -19,14 +19,15 @@ import QtQuick.Layouts
 import QtQuick.Templates as T
 
 // --- Version ------------------------------------------------------------
-// CTable.qml 0.0.11
+// CTable.qml 0.0.14
 
 // --- Version history ----------------------------------------------------
+// v0.0.14: Rows, head and given widths grow with larger text
 // v0.0.11: The menu key and Shift+F10 ask for the menu of a row; a column is as wide as its head
 // v0.0.2: Initial release
 
 // A table: a header that sorts and whose columns can be made wider, and rows that are chosen with the mouse and the keys. Each column:
-// {title, role, width (at 100%; the first one without gets the rest), isRight (its texts stand at the right)}. The model has the roles;
+// {title, role, width (at 100% and text of 10 points; the first one without gets the rest), isRight (its texts stand at the right)}. The model has the roles;
 // "iconRole" names the icon before the first column.
 T.Control {
     id: table
@@ -46,7 +47,7 @@ T.Control {
     // The text of a row, for finding it by typing: function(row).
     property var textOf: null
     property string emptyText: ""
-    // Widths the user gave, by role, at 100%.
+    // Widths the user gave, by role, at 100% and text of 10 points.
     property var widths: ({})
     signal sortAsked(string role)
     signal activated(int row)
@@ -59,14 +60,19 @@ T.Control {
     readonly property CColours colours: CStyle.colours
     readonly property real room: list.width - (bar.visible ? bar.width : 0)
 
+    // A width that is given grows with the UI scaling and with larger text.
+    readonly property real growth: CScale.factor * CScale.textGrowth
     // What the words of a column's head need, with the arrow of a sorted column.
-    function headWidth(column) { return (Math.ceil(headFont.advanceWidth(column.title ?? "")) + 28) * CScale.factor }
+    function headWidth(column, font = headFont) {
+        void font.font // so that what uses it follows larger text
+        return (Math.ceil(font.advanceWidth(column.title ?? "")) + 28) * CScale.factor
+    }
     FontMetrics { id: headFont; font: measured.font }
     CText { id: measured; visible: false }
     function widthOf(column) {
         // Never narrower than its head, whatever the language, until the user makes it so.
-        const given = each => widths[each.role] !== undefined ? widths[each.role] * CScale.factor
-                              : each.width !== undefined ? Math.max(each.width * CScale.factor, headWidth(each)) : undefined
+        const given = each => widths[each.role] !== undefined ? widths[each.role] * growth
+                              : each.width !== undefined ? Math.max(each.width * growth, headWidth(each)) : undefined
         const heads = each => Math.min(given(each), headWidth(each))
         let all = 0, words = 0, free = 0
         for (const each of columns) {
@@ -78,7 +84,7 @@ T.Control {
             words += heads(each)
         }
         // In a narrow window every column gives a part, so that none falls outside: first what its head doesn't need.
-        const left = room - 90 * CScale.factor * free
+        const left = room - 90 * growth * free
         const fitted = each => all <= left ? given(each)
                                : words < left && all > words ? heads(each) + (given(each) - heads(each)) * (left - words) / (all - words)
                                : heads(each) * Math.max(0.2, left / words)
@@ -98,7 +104,7 @@ T.Control {
         const given = {}
         columns.forEach((each, index) => {
             if ((widths[each.role] ?? each.width) !== undefined)
-                given[each.role] = (before[index] + (index === at ? by : index === next ? -by : 0)) / CScale.factor
+                given[each.role] = (before[index] + (index === at ? by : index === next ? -by : 0)) / growth
         })
         widths = Object.assign({}, widths, given)
     }
@@ -178,7 +184,7 @@ T.Control {
             }
         }
     }
-    readonly property real rowHeight: 24 * CScale.factor
+    readonly property real rowHeight: (24 + CScale.moreLine) * CScale.factor
     background: Rectangle {
         color: table.colours.listRowBackground
         radius: 2 * CScale.factor

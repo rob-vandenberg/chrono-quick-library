@@ -19,9 +19,10 @@ import QtQuick.Layouts
 import QtQuick.Templates as T
 
 // --- Version ------------------------------------------------------------
-// CIconButton.qml 0.0.11
+// CIconButton.qml 0.0.14
 
 // --- Version history ----------------------------------------------------
+// v0.0.14: Its symbol keeps its size with larger and smaller text
 // v0.0.11: Reached with the keyboard it has the colors of hover, and so has one that is switched on under the mouse (D-033)
 // v0.0.4: Its mark can have a color of its own
 // v0.0.2: Initial release
@@ -45,6 +46,8 @@ T.Button {
     Layout.preferredWidth: implicitWidth
     Layout.preferredHeight: implicitHeight
     padding: 0
+    // Its symbol is an icon: it keeps its size with larger and smaller text.
+    font.pointSize: 10
     hoverEnabled: true
     icon.width: Math.round(size * 0.62 * CScale.factor)
     icon.height: Math.round(size * 0.62 * CScale.factor)

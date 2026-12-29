@@ -17,8 +17,8 @@
 #include "chrono_quick/look/library_look.h"
 
 #include "chrono_quick/look/c_mnemonics.h"
+#include "chrono_quick/look/program_font.h"
 
-#include <QFont>
 #include <QFontDatabase>
 #include <QGuiApplication>
 #include <QQmlComponent>
@@ -29,23 +29,20 @@
 #include <memory>
 
 // --- Version ------------------------------------------------------------
-// library_look.cpp 0.0.2
+// library_look.cpp 0.0.14
 
 // --- Version history ----------------------------------------------------
+// v0.0.14: The font comes from program_font
 // v0.0.2: Initial release
 
 namespace chrono_quick {
 
 void useLibraryLook()
 {
-    // The program's text is Noto Sans 10 pt, never the desktop's font or size; the library holds the files.
     for (const char* file : {":/chrono_quick/fonts/NotoSans-Regular.ttf", ":/chrono_quick/fonts/NotoSans-Bold.ttf",
                              ":/chrono_quick/fonts/NotoSansMono-Regular.ttf"})
         QFontDatabase::addApplicationFont(QLatin1String(file));
-    constexpr double programPoints = 10.0;
-    QFont font(QStringLiteral("Noto Sans"));
-    font.setPointSizeF(programPoints);
-    QGuiApplication::setFont(font);
+    useProgramFont();
     // For what a program still shows of Qt's own; the library's controls use no style.
     if (QQuickStyle::name().isEmpty())
         QQuickStyle::setStyle(QStringLiteral("Basic"));

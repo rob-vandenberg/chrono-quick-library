@@ -19,9 +19,10 @@ import QtQuick.Templates as T
 import QtQuick.Layouts
 
 // --- Version ------------------------------------------------------------
-// CFileDialog.qml 0.0.11
+// CFileDialog.qml 0.0.14
 
 // --- Version history ----------------------------------------------------
+// v0.0.14: The places are wider with larger text
 // v0.0.11: Every head of the list can be read in every language
 // v0.0.2: Initial release
 
@@ -56,9 +57,12 @@ CDialog {
     placeKey: "file-window"
     title: saves ? qsTr("Save file") : choosesFolder ? qsTr("Choose folder") : mode === CFileDialog.Open ? qsTr("Open file") : qsTr("Open files")
     firstSize: Qt.size(760, 480)
-    // Beside the places, the heads of the list can be read in every language.
+    // Beside the places, the heads of the list can be read in every language, with text of 10 points: larger text makes no window larger.
     minimumWidth: Math.min(CWindowTools.roomFor(dialog).width, Math.max(520 * CScale.factor, Math.ceil(headsWidth + 290 * CScale.factor + 2 * edge)))
-    readonly property real headsWidth: table.columns.reduce((all, each) => each.width !== undefined ? all + table.headWidth(each) : all, 0)
+    // Wider with larger text, but never so that the list has no room.
+    readonly property real placesWidth: CScale.textGrowth === 1 ? 160 * CScale.factor : Math.max(160 * CScale.factor, Math.min(160 * CScale.textGrowth * CScale.factor, width * 0.3))
+    FontMetrics { id: standardFont; font.family: CScale.font.family; font.pointSize: 10 }
+    readonly property real headsWidth: table.columns.reduce((all, each) => each.width !== undefined ? all + table.headWidth(each, standardFont) : all, 0)
     minimumHeight: Math.min(CWindowTools.roomFor(dialog).height, 320 * CScale.factor)
     flags: CWindowTools.dialogFlags(true)
     firstItem: saves ? nameField : table
@@ -294,7 +298,7 @@ CDialog {
         Layout.fillHeight: true
         spacing: 8 * CScale.factor
         Rectangle {
-            Layout.preferredWidth: 160 * CScale.factor
+            Layout.preferredWidth: dialog.placesWidth
             Layout.fillHeight: true
             radius: 2 * CScale.factor
             color: dialog.CStyle.colours.sidebarBackground

@@ -18,13 +18,14 @@ import QtQuick
 import QtQuick.Layouts
 
 // --- Version ------------------------------------------------------------
-// CGeneralSection.qml 0.0.4
+// CGeneralSection.qml 0.0.14
 
 // --- Version history ----------------------------------------------------
+// v0.0.14: The slider "Font scaling", which hasFontScaling: false leaves out
 // v0.0.4: A name for the tests
 // v0.0.2: Initial release
 
-// The page General: Language, User-interface theme, User-interface scaling, Check for updates when the program has an updater, the
+// The page General: Language, User-interface theme, User-interface scaling, Font scaling, Check for updates when the program has an updater, the
 // program's own groups, and always last Factory reset.
 CSettingsSection {
     id: page
@@ -34,6 +35,8 @@ CSettingsSection {
     // What the factory reset deletes and what it keeps: the text of its warning.
     property string factoryResetText: qsTr("All settings are deleted, and the program starts again.")
     property bool hasFactoryReset: true
+    // Whether the user can choose the size of the text here. Without it the program can still set CProgram.fontScaling itself.
+    property bool hasFontScaling: true
     // What the program settles first, such as work that is not saved: function(go), which calls go() when the reset may go on.
     property var mayReset: null
     // Lets the user export before a reset.
@@ -122,6 +125,28 @@ CSettingsSection {
             }
         },
         CGroupBox {
+            title: qsTr("Font scaling")
+            visible: page.hasFontScaling
+            Layout.fillWidth: true
+            CScaleSlider {
+                width: parent.width
+                from: -4
+                to: 8
+                step: 1
+                tickEvery: 1
+                largerTick: 0
+                // The slider gives a number that can be a hair off the whole one.
+                words: value => {
+                    const points = Math.round(value)
+                    const shown = points > 0 ? "+" + points : points < 0 ? "\u2212" + -points : "0"
+                    return (Math.abs(points) === 1 ? qsTr("%1 point") : qsTr("%1 points")).arg(shown)
+                }
+                value: page.program.fontScaling
+                slider.Accessible.name: qsTr("Font scaling")
+                onChosen: value => page.program.fontScaling = Math.round(value)
+            }
+        },
+        CGroupBox {
             title: qsTr("Check for updates")
             visible: page.program.updater !== null
             Layout.fillWidth: true
@@ -129,7 +154,7 @@ CSettingsSection {
                 id: updates
                 width: parent.width
                 // The answer goes below the button where there is no room beside it.
-                readonly property bool isWide: width > 440 * CScale.factor
+                readonly property bool isWide: width > 440 * CScale.textGrowth * CScale.factor
                 columns: isWide ? 3 : 2
                 columnSpacing: 8 * CScale.factor
                 rowSpacing: 8 * CScale.factor

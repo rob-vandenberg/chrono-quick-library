@@ -79,7 +79,7 @@ private:
 
 ## The page General
 
-`CGeneralSection` shows Language, User-interface theme, User-interface scaling, Check for updates and Factory reset, each only when the program has it (`hasLanguages` and `hasUpdater` in [`ProgramFacts`](../README.md#what-a-program-must-provide)). It works with `CProgram`: a program gives it nothing.
+`CGeneralSection` shows Language, User-interface theme, User-interface scaling, Font scaling, Check for updates and Factory reset, each only when the program has it (`hasLanguages` and `hasUpdater` in [`ProgramFacts`](../README.md#what-a-program-must-provide)). It works with `CProgram`: a program gives it nothing.
 
 1. **Groups of the program** are written inside it, and stand above Factory reset:
 
@@ -91,7 +91,8 @@ private:
 
    Their settings are not those of the page: hand them to the window in `parts`.
 2. **The themes** stand in two columns: Light, Dark and Follow the system; High-contrast light, High-contrast dark and Custom, with Import Theme... beside it. Custom is disabled until there are colors for it.
-3. **Factory reset** warns with `factoryResetText`, and offers an export first. Then it deletes every setting of the program and the file of the theme Custom, and asks for a [restart](restart.md). `CProgram.settingsDeleted` comes in between: a program that keeps more than its settings, such as a list of last files elsewhere, deletes it there. Say in `factoryResetText` what goes and what
+3. **Font scaling** is a slider from −4 to +8 points for all text of the program ([font scaling](look-and-scaling.md#font-scaling)). A program that doesn't want it writes `CGeneralSection { hasFontScaling: false }`: then the group isn't there, and the program can still set `CProgram.fontScaling` itself.
+4. **Factory reset** warns with `factoryResetText`, and offers an export first. Then it deletes every setting of the program and the file of the theme Custom, and asks for a [restart](restart.md). `CProgram.settingsDeleted` comes in between: a program that keeps more than its settings, such as a list of last files elsewhere, deletes it there. Say in `factoryResetText` what goes and what
    stays. A program with unsaved work asks about it in `mayReset: function(go)`, and calls `go()` when the reset may go on. `hasFactoryReset: false` leaves the group away.
 
 ## The page Regional Formats

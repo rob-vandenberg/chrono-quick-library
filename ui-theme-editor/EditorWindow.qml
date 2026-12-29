@@ -21,9 +21,10 @@ import Chrono.Quick
 import Chrono.UiThemeEditor
 
 // --- Version ------------------------------------------------------------
-// EditorWindow.qml 0.0.3
+// EditorWindow.qml 0.0.14
 
 // --- Version history ----------------------------------------------------
+// v0.0.14: Follows the font scaling
 // v0.0.3: Initial release
 
 // The window of the editor. Its menus, the choice of Dark or Light and the ways to the sample windows are above the list of groups and
@@ -33,7 +34,8 @@ CWindow {
     title: ThemeEditor.title
     placeKey: "editor-window"
     firstSize: Qt.size(870 * CScale.factor, 900 * CScale.factor)
-    minimumWidth: Math.max(560 * CScale.factor, top.implicitWidth + 24 * CScale.factor)
+    // The row at the top with text of 10 points: larger text makes no window larger, its buttons then stand in a row of their own.
+    minimumWidth: 570 * CScale.factor
     minimumHeight: 360 * CScale.factor
     readonly property alias codeTip: codeTip
     property bool isClosingAll: false
@@ -419,8 +421,10 @@ CWindow {
         spacing: 8 * CScale.factor
         RowLayout {
             id: top
+            readonly property bool isTooWide: CScale.textGrowth > 1 && themeChoice.Layout.minimumWidth + windowButtons.implicitWidth + 30 * CScale.factor > editor.width
             spacing: 6 * CScale.factor
             RowLayout {
+                id: themeChoice
                 spacing: 4 * CScale.factor
                 Layout.minimumWidth: groups.Layout.preferredWidth
                 CText { text: "Theme:" }
@@ -436,10 +440,24 @@ CWindow {
                 }
                 Item { Layout.fillWidth: true }
             }
-            CButton { text: "Main window"; onClicked: editor.bringBack(mainSample) }
-            CButton { text: "Preferences window"; onClicked: editor.bringBack(preferencesSample) }
-            CButton { text: "About box"; onClicked: editor.bringBack(aboutSample) }
-            Item { Layout.fillWidth: true }
+            RowLayout {
+                id: windowButtons
+                spacing: 6 * CScale.factor
+                CButton { text: "Main window"; onClicked: editor.bringBack(mainSample) }
+                CButton { text: "Preferences window"; onClicked: editor.bringBack(preferencesSample) }
+                CButton { text: "About box"; onClicked: editor.bringBack(aboutSample) }
+            }
+            Item { id: restOfRow; Layout.fillWidth: true }
+            // The rest of the row always comes last.
+            onIsTooWideChanged: {
+                windowButtons.parent = isTooWide ? secondRow : top
+                restOfRow.parent = null
+                restOfRow.parent = top
+            }
+        }
+        RowLayout {
+            id: secondRow
+            visible: top.isTooWide
         }
         RowLayout {
             spacing: 8 * CScale.factor
@@ -451,7 +469,7 @@ CWindow {
                 Layout.preferredWidth: {
                     let most = 0
                     for (const each of names)
-                        most = Math.max(most, CWindowTools.widthOf(each.name, Qt.font({family: Qt.application.font.family, pixelSize: Qt.application.font.pixelSize, bold: true})))
+                        most = Math.max(most, CWindowTools.widthOf(each.name, Qt.font({family: CScale.font.family, pixelSize: CScale.font.pixelSize, bold: true})))
                     return Math.max(190, Math.ceil(most) + 32) * CScale.factor
                 }
                 Layout.fillHeight: true

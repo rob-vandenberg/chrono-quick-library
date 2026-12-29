@@ -19,9 +19,10 @@ import QtQuick.Templates as T
 import QtQuick.Layouts
 
 // --- Version ------------------------------------------------------------
-// CSectionsWindow.qml 0.0.11
+// CSectionsWindow.qml 0.0.14
 
 // --- Version history ----------------------------------------------------
+// v0.0.14: A higher message line with larger text, and the buttons in two rows where one has no room for them
 // v0.0.11: Never wider in another language (D-041)
 // v0.0.4: A row above the page takes no room while it shows nothing
 // v0.0.2: Initial release
@@ -324,7 +325,7 @@ CDialogWindow {
         },
         Item {
             Layout.fillWidth: true
-            Layout.preferredHeight: 24 * CScale.factor
+            Layout.preferredHeight: (24 + CScale.moreLine) * CScale.factor
             CText {
                 id: messageLine
                 anchors.left: parent.left
@@ -341,6 +342,7 @@ CDialogWindow {
             }
         },
         RowLayout {
+            id: firstRow
             Layout.fillWidth: true
             spacing: 16 * CScale.factor
             RowLayout {
@@ -357,10 +359,21 @@ CDialogWindow {
             Item { Layout.fillWidth: true }
             RowLayout {
                 id: atRight
+                parent: window.isInTwoRows ? secondRow : firstRow
                 spacing: 8 * CScale.factor
             }
+        },
+        RowLayout {
+            id: secondRow
+            visible: window.isInTwoRows
+            Layout.fillWidth: true
+            Layout.topMargin: 8 * CScale.factor
+            Item { Layout.fillWidth: true }
         }
     ]
+    // Larger text doesn't make the window wider: where the buttons no longer stand in one row, those at the right get a row of their own.
+    readonly property bool isInTwoRows: CScale.textGrowth > 1 && (underList.visible ? listWidth + 16 * CScale.factor : 0) + underPage.implicitWidth
+                                        + atRight.implicitWidth + 2 * 16 * CScale.factor > width - 2 * edge
     // The names are measured, not the rows: a list that is searched keeps its width.
     readonly property real namesWidth: {
         CScale.factor

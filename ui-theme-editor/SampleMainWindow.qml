@@ -21,9 +21,10 @@ import Chrono.Quick
 import Chrono.UiThemeEditor
 
 // --- Version ------------------------------------------------------------
-// SampleMainWindow.qml 0.0.3
+// SampleMainWindow.qml 0.0.14
 
 // --- Version history ----------------------------------------------------
+// v0.0.14: Follows the font scaling
 // v0.0.3: Initial release
 
 // A main window as a program has it, in the colours that are edited: menus, a toolbar, tabs, a list with a preview panel, buttons that
@@ -107,7 +108,7 @@ CWindow {
         readonly property var sampleElement: ({name: "Toolbar", roles: ["ToolbarBackground", "WindowSeparator", "Text"]})
         y: menuBar.height
         width: parent.width
-        height: 34 * CScale.factor
+        height: (34 + CScale.moreLine) * CScale.factor
         color: window.colours.toolbarBackground
         clip: true
         Line { width: parent.width; height: 1; anchors.bottom: parent.bottom }
@@ -125,10 +126,10 @@ CWindow {
             InBar { ButtonIcon { text: "Find"; flat: true; iconName: "search" } }
             InBar { ButtonIcon { text: "Live"; flat: true; iconName: "view-detail"; checkable: true; checked: true } }
             InBar { Line { width: 1; height: 20 * CScale.factor } }
-            InBar { CTextField { placeholderText: "Address range"; width: 170 * CScale.factor } }
+            InBar { CTextField { placeholderText: "Address range"; width: 170 * CScale.textGrowth * CScale.factor } }
             InBar { CDropDown { model: ["All devices", "Only answering", "Only new"] } }
             InBar { CDropDown { model: ["Disabled dropdown"]; enabled: false } }
-            InBar { CSearchField { width: 150 * CScale.factor } }
+            InBar { CSearchField { width: 150 * CScale.textGrowth * CScale.factor } }
         }
     }
     CTabBar {
@@ -219,7 +220,7 @@ CWindow {
         id: statusBar
         readonly property var sampleElement: ({name: "Status bar", roles: ["WindowBackground", "WindowSeparator", "Text"]})
         width: parent.width
-        height: 26 * CScale.factor
+        height: (26 + CScale.moreLine) * CScale.factor
         anchors.bottom: parent.bottom
         color: window.colours.windowBackground
         Line { width: parent.width; height: 1 }

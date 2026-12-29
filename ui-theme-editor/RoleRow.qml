@@ -19,9 +19,10 @@ import Chrono.Quick
 import Chrono.UiThemeEditor
 
 // --- Version ------------------------------------------------------------
-// RoleRow.qml 0.0.3
+// RoleRow.qml 0.0.14
 
 // --- Version history ----------------------------------------------------
+// v0.0.14: Rows grow with larger text
 // v0.0.3: Initial release
 
 // A row of the editor: on its first line a tick box and its name, on its second a sample of a text and its colours. Ticked: the row has
@@ -35,7 +36,7 @@ Item {
     readonly property var keys: (entry.foreground ?? []).concat(entry.background ?? [], entry.border ?? [])
     readonly property bool isOwn: { ThemeEditor.revision; return keys.some(key => ThemeEditor.isOwn(key)) }
     readonly property real above: (entry.hasGap ? 18 : 6) * CScale.factor
-    implicitHeight: above + first.height + 3 * CScale.factor + 24 * CScale.factor
+    implicitHeight: above + first.height + 3 * CScale.factor + (24 + CScale.moreLine) * CScale.factor
     Component.onCompleted: if (entry.isFound) EditorWork.window.found(row)
 
     Item {
@@ -46,7 +47,7 @@ Item {
         CTickBox {
             id: tick
             objectName: "ownColours"
-            y: Math.round((20 * CScale.factor - height) / 2)
+            y: Math.round(((20 + CScale.moreLine) * CScale.factor - height) / 2)
             verticalPadding: 0
             checked: row.isOwn
             Accessible.name: row.entry.name
@@ -67,7 +68,7 @@ Item {
         x: 24 * CScale.factor
         y: first.y + first.height + 3 * CScale.factor
         width: row.columns.previewWidth
-        height: 24 * CScale.factor
+        height: (24 + CScale.moreLine) * CScale.factor
         color: { ThemeEditor.revision; return row.entry.behind ? ThemeEditor.colour(row.entry.behind) : "transparent" }
         CText {
             anchors.centerIn: parent
@@ -85,7 +86,7 @@ Item {
             x: row.columns[modelData]
             y: first.y + first.height + 3 * CScale.factor
             width: row.columns[modelData + "Width"]
-            height: 24 * CScale.factor
+            height: (24 + CScale.moreLine) * CScale.factor
             FollowPicker {
                 visible: !row.isOwn && place.visible
                 anchors.fill: parent

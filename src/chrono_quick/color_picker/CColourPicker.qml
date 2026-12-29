@@ -18,9 +18,10 @@ import QtQuick
 import QtQuick.Layouts
 
 // --- Version ------------------------------------------------------------
-// CColourPicker.qml 0.0.2
+// CColourPicker.qml 0.0.14
 
 // --- Version history ----------------------------------------------------
+// v0.0.14: Room for the place of the pointer with larger text
 // v0.0.2: Initial release
 
 // The colour picker: basic and custom colours, the field with hue and saturation and the strip with the value, the number fields, the new
@@ -153,7 +154,7 @@ CDialog {
                     picking.start(picker)
                 }
             }
-            CText { id: where; Layout.preferredHeight: 34 * CScale.factor; Layout.fillWidth: true }
+            CText { id: where; Layout.preferredHeight: (34 + 2 * CScale.moreLine) * CScale.factor; Layout.fillWidth: true }
             Item { Layout.fillHeight: true; implicitWidth: 1 }
             Label { text: qsTr("&Custom colors"); buddy: custom; alignment: Qt.AlignLeft }
             CColourGrid {

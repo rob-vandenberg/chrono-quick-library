@@ -17,6 +17,7 @@
 #include "chrono_quick/program/c_program.h"
 
 #include "chrono_quick/look/library_look.h"
+#include "chrono_quick/look/program_font.h"
 #include "chrono_quick/look/program_scale.h"
 #include "chrono_quick/program/program_settings.h"
 #include "chrono_quick/program_restart/c_program_restart.h"
@@ -38,9 +39,10 @@
 #include <algorithm>
 
 // --- Version ------------------------------------------------------------
-// c_program.cpp 0.0.11
+// c_program.cpp 0.0.14
 
 // --- Version history ----------------------------------------------------
+// v0.0.14: fontScaling
 // v0.0.11: The first start and Restore Defaults take the language of the computer
 // v0.0.10: A text of C++ shown in QML follows a change of language at once
 // v0.0.4: A restart taken back when the program stays
@@ -158,6 +160,7 @@ void CProgram::read()
         if (theme >= Light && (theme < Custom || (theme == Custom && hasCustomTheme())))
             kept.theme = static_cast<ThemeChoice>(theme);
         kept.scale = validProgramScale(settings.value(key("scale"), standardScale).toInt());
+        kept.fontScaling = validFontScaling(settings.value(key("fontScaling"), 0).toInt());
     }
     if (m_updater != nullptr)
         kept.howOften = static_cast<int>(m_updater->howOften());
@@ -165,6 +168,7 @@ void CProgram::read()
     m_saved = kept;
     showTheme();
     setProgramScale(kept.scale);
+    setProgramFontScaling(kept.fontScaling);
     useLanguage();
 }
 
@@ -301,6 +305,15 @@ void CProgram::setScale(int percent)
     emit changed();
 }
 
+void CProgram::setFontScaling(int points)
+{
+    setProgramFontScaling(points);
+    if (m_inUse.fontScaling == programFontScaling())
+        return;
+    m_inUse.fontScaling = programFontScaling();
+    emit changed();
+}
+
 void CProgram::stepScale(int direction)
 {
     setScale(direction == 0 ? standardScale : m_inUse.scale + direction * programScaleStep);
@@ -337,6 +350,7 @@ QString CProgram::save()
             m_facts.settings->setValue(key("language"), m_saved.language);
         m_facts.settings->setValue(key("theme"), static_cast<int>(m_saved.theme));
         m_facts.settings->setValue(key("scale"), m_saved.scale);
+        m_facts.settings->setValue(key("fontScaling"), m_saved.fontScaling);
     }
     emit changed();
     return isKept ? QString() : QDir::toNativeSeparators(m_custom->file());
@@ -358,6 +372,7 @@ void CProgram::put(const Values& values)
     m_inUse.howOften = values.howOften;
     setLanguage(values.language);
     setScale(values.scale);
+    setFontScaling(values.fontScaling);
     m_inUse.theme = values.theme == Custom && !hasCustomTheme() ? System : values.theme;
     showTheme();
 }
@@ -378,7 +393,8 @@ void CProgram::restoreDefaults()
 
 QVariantMap CProgram::values() const
 {
-    QVariantMap values{{key("theme"), static_cast<int>(m_inUse.theme)}, {key("scale"), m_inUse.scale}};
+    QVariantMap values{{key("theme"), static_cast<int>(m_inUse.theme)}, {key("scale"), m_inUse.scale},
+                       {key("fontScaling"), m_inUse.fontScaling}};
     if (m_facts.hasLanguages)
         values.insert(key("language"), m_inUse.language);
     return values;
@@ -388,6 +404,7 @@ void CProgram::use(const QVariantMap& values)
 {
     Values given = m_inUse;
     given.scale = validProgramScale(values.value(key("scale"), given.scale).toInt());
+    given.fontScaling = validFontScaling(values.value(key("fontScaling"), given.fontScaling).toInt());
     if (const int theme = values.value(key("theme"), static_cast<int>(given.theme)).toInt(); theme >= Light && theme <= Custom)
         given.theme = static_cast<ThemeChoice>(theme);
     if (const QString language = values.value(key("language")).toString(); isLanguage(language))

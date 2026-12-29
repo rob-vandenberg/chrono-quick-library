@@ -18,9 +18,10 @@ import QtQuick
 import QtQuick.Layouts
 
 // --- Version ------------------------------------------------------------
-// CRegionalFormatsSection.qml 0.0.2
+// CRegionalFormatsSection.qml 0.0.14
 
 // --- Version history ----------------------------------------------------
+// v0.0.14: Its fields are wider with larger text
 // v0.0.2: Initial release
 
 // The page Regional Formats: how the program writes dates, times, numbers and measurements. It shows only the groups the program uses.
@@ -89,7 +90,7 @@ CSettingsSection {
         property bool mayBeEmpty: false
         property real wide: 48
         text: page.parts[part]
-        Layout.preferredWidth: Math.round(wide * CScale.factor)
+        Layout.preferredWidth: Math.round(wide * CScale.textGrowth * CScale.factor)
         onTextEdited: if (mayBeEmpty || text !== "") page.formats.setPart(part, text)
         onEditingFinished: text = Qt.binding(() => page.parts[part])
     }
@@ -138,11 +139,11 @@ CSettingsSection {
                             CText { id: both; visible: false; text: dates.isCustom ? qsTr("Separator") : qsTr("Format") }
                         }
                         Item {
-                            implicitWidth: 160 * CScale.factor
+                            implicitWidth: 160 * CScale.textGrowth * CScale.factor
                             implicitHeight: separator.implicitHeight
                             enabled: !page.follows(CFormats.Date)
-                            Field { id: separator; part: "dateSeparator"; visible: !dates.isCustom; width: 48 * CScale.factor; Accessible.name: qsTr("Separator") }
-                            Field { part: "dateFormat"; visible: dates.isCustom; width: 160 * CScale.factor; Accessible.name: qsTr("Format") }
+                            Field { id: separator; part: "dateSeparator"; visible: !dates.isCustom; width: 48 * CScale.textGrowth * CScale.factor; Accessible.name: qsTr("Separator") }
+                            Field { part: "dateFormat"; visible: dates.isCustom; width: 160 * CScale.textGrowth * CScale.factor; Accessible.name: qsTr("Format") }
                         }
                         Example { group: CFormats.Date; Layout.columnSpan: 2 }
                         PartHeading { visible: page.hasLongDate; text: qsTr("Long date") }

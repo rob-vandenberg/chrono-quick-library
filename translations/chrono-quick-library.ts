@@ -4,12 +4,12 @@
 <context>
     <name>CAboutBox</name>
     <message>
-        <location filename="../src/chrono_quick/about_box/CAboutBox.qml" line="+31"/>
+        <location filename="../src/chrono_quick/about_box/CAboutBox.qml" line="+32"/>
         <source>About %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+94"/>
+        <location line="+97"/>
         <source>License</source>
         <translation type="unfinished"></translation>
     </message>
@@ -22,7 +22,7 @@
 <context>
     <name>CColourPicker</name>
     <message>
-        <location filename="../src/chrono_quick/color_picker/CColourPicker.qml" line="+40"/>
+        <location filename="../src/chrono_quick/color_picker/CColourPicker.qml" line="+41"/>
         <source>Choose color</source>
         <translation type="unfinished"></translation>
     </message>
@@ -134,7 +134,7 @@ Press ESC to cancel</source>
 <context>
     <name>CFileDialog</name>
     <message>
-        <location filename="../src/chrono_quick/files/CFileDialog.qml" line="+35"/>
+        <location filename="../src/chrono_quick/files/CFileDialog.qml" line="+36"/>
         <source>All files (*)</source>
         <translation type="unfinished"></translation>
     </message>
@@ -159,7 +159,7 @@ Press ESC to cancel</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+9"/>
+        <location line="+10"/>
         <source>Choose</source>
         <translation type="unfinished"></translation>
     </message>
@@ -303,12 +303,12 @@ Press ESC to cancel</source>
 <context>
     <name>CGeneralSection</name>
     <message>
-        <location filename="../src/chrono_quick/sections_window/CGeneralSection.qml" line="+35"/>
+        <location filename="../src/chrono_quick/sections_window/CGeneralSection.qml" line="+36"/>
         <source>All settings are deleted, and the program starts again.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+6"/>
+        <location line="+8"/>
         <source>General</source>
         <translation type="unfinished"></translation>
     </message>
@@ -320,12 +320,12 @@ Press ESC to cancel</source>
     </message>
     <message>
         <location line="+9"/>
-        <location line="+134"/>
+        <location line="+156"/>
         <source>User-interface theme</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-115"/>
+        <location line="-137"/>
         <source>Light</source>
         <translation type="unfinished"></translation>
     </message>
@@ -367,6 +367,22 @@ Press ESC to cancel</source>
     </message>
     <message>
         <location line="+5"/>
+        <location line="+17"/>
+        <source>Font scaling</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="-3"/>
+        <source>%1 points</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+0"/>
+        <source>%1 point</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+8"/>
         <location line="+18"/>
         <source>Check for updates</source>
         <translation type="unfinished"></translation>
@@ -533,7 +549,7 @@ Press ESC to cancel</source>
 <context>
     <name>CKeyQuestion</name>
     <message>
-        <location filename="../src/chrono_quick/sections_window/CKeyQuestion.qml" line="+59"/>
+        <location filename="../src/chrono_quick/sections_window/CKeyQuestion.qml" line="+60"/>
         <source>Press the new key</source>
         <translation type="unfinished"></translation>
     </message>
@@ -591,7 +607,7 @@ Press ESC to cancel</source>
 <context>
     <name>CKeyboardShortcutsSection</name>
     <message>
-        <location filename="../src/chrono_quick/sections_window/CKeyboardShortcutsSection.qml" line="+31"/>
+        <location filename="../src/chrono_quick/sections_window/CKeyboardShortcutsSection.qml" line="+32"/>
         <source>Keyboard shortcuts</source>
         <translation type="unfinished"></translation>
     </message>
@@ -660,7 +676,7 @@ Press ESC to cancel</source>
 <context>
     <name>CPreviewPanel</name>
     <message>
-        <location filename="../src/chrono_quick/preview_panel/CPreviewPanel.qml" line="+306"/>
+        <location filename="../src/chrono_quick/preview_panel/CPreviewPanel.qml" line="+323"/>
         <location line="+9"/>
         <source>Details</source>
         <translation type="unfinished"></translation>
@@ -682,7 +698,7 @@ Press ESC to cancel</source>
 <context>
     <name>CRegionalFormatsSection</name>
     <message>
-        <location filename="../src/chrono_quick/sections_window/CRegionalFormatsSection.qml" line="+35"/>
+        <location filename="../src/chrono_quick/sections_window/CRegionalFormatsSection.qml" line="+36"/>
         <source>Regional Formats</source>
         <translation type="unfinished"></translation>
     </message>
@@ -883,7 +899,7 @@ Press ESC to cancel</source>
 <context>
     <name>CSectionsWindow</name>
     <message>
-        <location filename="../src/chrono_quick/sections_window/CSectionsWindow.qml" line="+299"/>
+        <location filename="../src/chrono_quick/sections_window/CSectionsWindow.qml" line="+300"/>
         <source>Nothing found</source>
         <translation type="unfinished"></translation>
     </message>

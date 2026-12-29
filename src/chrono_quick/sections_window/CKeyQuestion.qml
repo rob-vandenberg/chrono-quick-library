@@ -18,9 +18,10 @@ import QtQuick
 import QtQuick.Layouts
 
 // --- Version ------------------------------------------------------------
-// CKeyQuestion.qml 0.0.10
+// CKeyQuestion.qml 0.0.14
 
 // --- Version history ----------------------------------------------------
+// v0.0.14: Grows with larger text
 // v0.0.10: The names of the keys follow the language
 // v0.0.2: Initial release
 
@@ -75,7 +76,7 @@ Item {
         CText { text: box.text; textFormat: Text.PlainText; wrapMode: Text.Wrap; Layout.fillWidth: true }
         Rectangle {
             id: shown
-            implicitHeight: 44 * CScale.factor
+            implicitHeight: Math.max(44 * CScale.factor, keysText.implicitHeight + 18 * CScale.factor)
             Layout.fillWidth: true
             Layout.preferredHeight: implicitHeight
             radius: 4 * CScale.factor
@@ -90,7 +91,7 @@ Item {
                 anchors.centerIn: parent
                 text: { CShortcuts.revision; return CShortcuts.text(catcher.keys) }
                 textFormat: Text.PlainText
-                font.pixelSize: 18
+                font.pixelSize: 18 + CScale.morePixels
                 color: box.CStyle.colours.fieldText
             }
         }
@@ -103,7 +104,7 @@ Item {
             wrapMode: Text.Wrap
             color: box.obstacle.canBeTaken ? box.CStyle.colours.keyFree : box.CStyle.colours.keyTaken
             Layout.fillWidth: true
-            Layout.preferredHeight: Math.max(2 * 17 * CScale.factor, implicitHeight)
+            Layout.preferredHeight: Math.max(2 * (17 + CScale.moreLine) * CScale.factor, implicitHeight)
         }
     }
     CDialogBox {
@@ -155,7 +156,7 @@ Item {
                     contentHeight: names.implicitHeight
                     Layout.fillWidth: true
                     // Ten lines, and then it scrolls.
-                    Layout.preferredHeight: Math.min(10 * 17 * CScale.factor, names.implicitHeight)
+                    Layout.preferredHeight: Math.min(10 * (17 + CScale.moreLine) * CScale.factor, names.implicitHeight)
                     CText { id: names; width: scroll.availableWidth; text: taking.list; textFormat: Text.PlainText; wrapMode: Text.WrapAtWordBoundaryOrAnywhere }
                 }
                 CText { text: taking.question; textFormat: Text.PlainText; wrapMode: Text.WrapAtWordBoundaryOrAnywhere; Layout.fillWidth: true }

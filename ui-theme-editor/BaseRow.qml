@@ -19,9 +19,10 @@ import Chrono.Quick
 import Chrono.UiThemeEditor
 
 // --- Version ------------------------------------------------------------
-// BaseRow.qml 0.0.3
+// BaseRow.qml 0.0.14
 
 // --- Version history ----------------------------------------------------
+// v0.0.14: Follows the font scaling
 // v0.0.3: Initial release
 
 // A base colour, or a gradient of two: its name, its colours, and their codes, which can be selected.
@@ -30,7 +31,7 @@ Item {
     required property var entry
     required property real nameWidth
     readonly property var keys: entry.background
-    implicitHeight: 28 * CScale.factor
+    implicitHeight: (28 + CScale.moreLine) * CScale.factor
     Component.onCompleted: if (entry.isFound) EditorWork.window.found(row)
     RowName {
         anchors.verticalCenter: parent.verticalCenter
@@ -66,7 +67,7 @@ Item {
                     selectByMouse: true
                     scale: CScale.factor
                     transformOrigin: Item.TopLeft
-                    font: Qt.application.font
+                    font: CScale.font
                     color: enabled ? code.CStyle.colours.text : code.CStyle.colours.textDisabled
                     selectionColor: code.CStyle.colours.selectionBackground
                     selectedTextColor: code.CStyle.colours.selectionText

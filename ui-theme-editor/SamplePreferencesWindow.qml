@@ -20,9 +20,10 @@ import Chrono.Quick
 import Chrono.UiThemeEditor
 
 // --- Version ------------------------------------------------------------
-// SamplePreferencesWindow.qml 0.0.3
+// SamplePreferencesWindow.qml 0.0.14
 
 // --- Version history ----------------------------------------------------
+// v0.0.14: Has a font scaling of its own, as its UI scaling
 // v0.0.3: Initial release
 
 // A window with settings as a program has it, in the colours that are edited: every kind of field, button and choice, and the pages the
@@ -109,7 +110,7 @@ CSectionsWindow {
                 width: parent.width
                 spacing: 8 * CScale.factor
                 Edges { width: parent.width; height: 4 }
-                Edges { width: parent.width; height: 28 * CScale.factor; CText { x: 8 * CScale.factor; anchors.verticalCenter: parent.verticalCenter; text: "A sunken panel" } }
+                Edges { width: parent.width; height: (28 + CScale.moreLine) * CScale.factor; CText { x: 8 * CScale.factor; anchors.verticalCenter: parent.verticalCenter; text: "A sunken panel" } }
             }
         }
     }
@@ -231,6 +232,7 @@ CSectionsWindow {
             property int theme: CProgram.System
             property bool hasCustomTheme: false
             property int scale: 100
+            property int fontScaling: 0
             property int howOften: 1
             property bool hasChanges: false
             property var updater: QtObject {

@@ -19,9 +19,10 @@ import QtQuick.Templates as T
 import Chrono.Quick
 
 // --- Version ------------------------------------------------------------
-// SampleTree.qml 0.0.3
+// SampleTree.qml 0.0.14
 
 // --- Version history ----------------------------------------------------
+// v0.0.14: Rows and columns grow with larger text
 // v0.0.3: Initial release
 
 // Groups with rows under them, in columns. Fixed: a showcase that nothing changes, with one blue row and a few grey ones. Otherwise its
@@ -37,7 +38,7 @@ T.Control {
     property var ticked: ({})
     property bool isOn: isFixed
     readonly property CColours colours: CStyle.colours
-    readonly property real rowHeight: 22 * CScale.factor
+    readonly property real rowHeight: (22 + CScale.moreLine) * CScale.factor
     readonly property var rows: {
         const list = []
         groups.forEach((group, at) => {
@@ -77,7 +78,7 @@ T.Control {
         Rectangle {
             id: header
             width: parent.width
-            height: 24 * CScale.factor
+            height: (24 + CScale.moreLine) * CScale.factor
             z: 1
             readonly property var sampleElement: ({name: "Header", roles: ["HeaderText", "HeaderTop", "HeaderBottom", "HeaderBorder"], isWhole: true})
             gradient: Gradient { GradientStop { position: 0; color: tree.colours.headerTop } GradientStop { position: 1; color: tree.colours.headerBottom } }
@@ -123,7 +124,7 @@ T.Control {
                     Item {
                         required property var modelData
                         required property int index
-                        width: index === tree.columns.length - 1 ? header.width : modelData.width * CScale.factor - (index === 0 ? all.width : 0)
+                        width: index === tree.columns.length - 1 ? header.width : modelData.width * CScale.textGrowth * CScale.factor - (index === 0 ? all.width : 0)
                         height: header.height
                         CText { x: 6 * CScale.factor; height: parent.height; verticalAlignment: Text.AlignVCenter; text: modelData.title; color: tree.colours.headerText }
                         CArrow { visible: index === 0 && tree.isFixed; anchors.right: parent.right; anchors.rightMargin: 8 * CScale.factor; anchors.verticalCenter: parent.verticalCenter; rotation: 180; color: tree.colours.headerText }
@@ -182,7 +183,7 @@ T.Control {
                         required property string modelData
                         required property int index
                         x: index === 0 ? tree.isFixed ? (row.isGroup ? 20 : 36) * CScale.factor : mark.x + mark.width + 6 * CScale.factor
-                           : tree.columns.slice(0, index).reduce((all, column) => all + column.width, 0) * CScale.factor + 6 * CScale.factor
+                           : tree.columns.slice(0, index).reduce((all, column) => all + column.width, 0) * CScale.textGrowth * CScale.factor + 6 * CScale.factor
                         height: row.height
                         verticalAlignment: Text.AlignVCenter
                         text: modelData

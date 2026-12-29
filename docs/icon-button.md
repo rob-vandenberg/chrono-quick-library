@@ -8,7 +8,7 @@ CIconButton { text: checked ? "\u25CF" : "\u25CB"; tip: qsTr("Record"); checkabl
 CIconButton { icon.source: CIcons.source("search", CStyle.colours.isDark); tip: qsTr("Search") }  // an icon
 ```
 
-`tip` is its tooltip and what a screen reader says. Always give it: the button has no words of its own. `checkable` and `checked` make it one that stays switched on. `size` is its size at 100%, 24 without it.
+`tip` is its tooltip and what a screen reader says. Always give it: the button has no words of its own. `checkable` and `checked` make it one that stays switched on. `size` is its size at 100%, 24 without it. A symbol in `text` is an icon too: it keeps its size when the text of the program is made larger or smaller.
 
 Its nine colors are in the UI theme, an icon, a background and a border for each of three states:
 

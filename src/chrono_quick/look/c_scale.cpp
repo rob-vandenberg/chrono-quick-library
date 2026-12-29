@@ -16,18 +16,21 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 #include "chrono_quick/look/c_scale.h"
 
+#include "chrono_quick/look/program_font.h"
 #include "chrono_quick/look/program_scale.h"
 
 #include <QGuiApplication>
 #include <QQmlEngine>
 #include <QWindow>
 
+#include <algorithm>
 #include <cmath>
 
 // --- Version ------------------------------------------------------------
-// c_scale.cpp 0.0.2
+// c_scale.cpp 0.0.14
 
 // --- Version history ----------------------------------------------------
+// v0.0.14: The font scaling: font, morePixels, moreLine, lineChange and textGrowth
 // v0.0.2: Initial release
 
 namespace chrono_quick {
@@ -35,6 +38,8 @@ namespace chrono_quick {
 CScale::CScale()
 {
     connect(&ProgramScaleNotifier::instance(), &ProgramScaleNotifier::changed, this, &CScale::factorChanged);
+    connect(&ProgramFontNotifier::instance(), &ProgramFontNotifier::aboutToChange, this, &CScale::textAboutToChange);
+    connect(&ProgramFontNotifier::instance(), &ProgramFontNotifier::changed, this, &CScale::textChanged);
     connect(qGuiApp, &QGuiApplication::focusWindowChanged, this, &CScale::focusWindowChanged);
 }
 
@@ -55,6 +60,31 @@ CScale* CScale::create(QQmlEngine* engine, QJSEngine* script)
 double CScale::factor()
 {
     return programScaleFactor();
+}
+
+QFont CScale::font()
+{
+    return programFont();
+}
+
+int CScale::morePixels()
+{
+    return programTextSizes().pixels;
+}
+
+double CScale::moreLine()
+{
+    return std::max(0.0, lineChange());
+}
+
+double CScale::lineChange()
+{
+    return programTextSizes().lineChange;
+}
+
+double CScale::textGrowth()
+{
+    return programTextSizes().growth;
 }
 
 QObject* CScale::focusWindow()

@@ -20,18 +20,17 @@ import QtQuick.Templates as T
 import Chrono.Quick
 
 // --- Version ------------------------------------------------------------
-// Main.qml 0.0.2
+// Main.qml 0.0.14
 
 // --- Version history ----------------------------------------------------
+// v0.0.14: A CWindow now, so it follows the font scaling; its lists are wider with larger text
 // v0.0.2: Initial release
 
-Window {
+CWindow {
     id: window
-    visible: true
-    width: 860 * CScale.factor
-    height: 560 * CScale.factor
+    firstSize: Qt.size(860 * CScale.factor, 560 * CScale.factor)
     title: "Chrono Quick Library"
-    color: CStyle.colours.windowBackground
+    Component.onCompleted: open()
     ColumnLayout {
         anchors.fill: parent
         spacing: 0
@@ -106,9 +105,9 @@ Window {
             CGroupBox {
                 title: "A list"
                 Column {
-                    CListRow { width: 180 * CScale.factor; text: "Row with the keyboard"; highlighted: true }
-                    CListRow { width: 180 * CScale.factor; text: "Selected row"; isSelected: true }
-                    CListRow { width: 180 * CScale.factor; text: "Row" }
+                    CListRow { width: 180 * CScale.textGrowth * CScale.factor; text: "Row with the keyboard"; highlighted: true }
+                    CListRow { width: 180 * CScale.textGrowth * CScale.factor; text: "Selected row"; isSelected: true }
+                    CListRow { width: 180 * CScale.textGrowth * CScale.factor; text: "Row" }
                 }
             }
             CGroupBox {

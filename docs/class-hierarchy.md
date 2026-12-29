@@ -83,7 +83,7 @@ Item
 ColumnLayout        CExactColumn        a column that is at every scale as large as at 100%, enlarged
 RowLayout           CExactRow           a row that is so too
 │                   └── CDialogButtons *   the buttons of a dialog
-└── CScaleSlider                        the slider with the UI scaling
+└── CScaleSlider                        the slider of the UI scaling and of the font scaling
 Rectangle           CButtonPanel *, CFieldPanel *, CPopupPanel *, CTickMark *, CSplitHandle *
 QtObject            CPreviewSwitch      whether a preview panel is open
 ```
@@ -93,7 +93,7 @@ QtObject            CPreviewSwitch      whether a preview panel is open
 ```
 QObject
 ├── CProgram                singleton: what the program is, and its language, theme, scaling and updater
-├── CScale                  singleton: the UI scaling
+├── CScale                  singleton: the UI scaling and the font scaling
 ├── CIcons                  singleton: the icons
 ├── CMnemonics              singleton: the letters after "&"
 ├── CWindowTools            singleton: the room on a screen, the width of a text, the flags of a dialog

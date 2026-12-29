@@ -1,6 +1,6 @@
 # Requirements of Chrono Quick Library
 
-1. The library holds the code that every Chrono program shares, once, made with Qt Quick: the controls, the Preferences window and its pages, the keyboard shortcuts, the dialog boxes and dialog windows, the blocking of the windows behind them, the windows for files and colors, the answer to a drop, the About box, the look and the UI scaling, the placing of menus and dropdown lists, the
+1. The library holds the code that every Chrono program shares, once, made with Qt Quick: the controls, the Preferences window and its pages, the keyboard shortcuts, the dialog boxes and dialog windows, the blocking of the windows behind them, the windows for files and colors, the answer to a drop, the About box, the look, the UI scaling and the font scaling, the placing of menus and dropdown lists, the
    regional formats, the import and the export, the restart, the update and the preview panel.
 2. It works on computers and on phones, with a mouse, a keyboard and touch. So nothing of Qt Widgets is in it. Linux and Windows come first.
 3. It stands beside the Chrono C++ library, which has the same windows made with Qt Widgets. New work is done here. Programs that use the other library are switched to this one in time.
@@ -24,3 +24,9 @@
     7. Certificates are always checked, against those of the system. Nothing turns that off.
     8. Several requests run at once. A reader that goes away stops its requests, and closing a program never waits for them.
     9. Reading as a browser is optional, with one line in CMake. Without it nothing is fetched, no package gets larger, and that method answers that it isn't in this build.
+15. All text of a program can be 4 points smaller to 8 points larger than its 10 points, in whole points, while it runs (`CProgram.fontScaling`):
+    1. Everything that is open follows at once. Icons, tick boxes and margins keep their size.
+    2. UI scaling enlarges everything, like the enlarge button of a photocopier. Font scaling changes only the sizes of the fonts: the window does not grow, but the elements that hold text do (tables, lists, buttons, fields and so on), and the UI around them adapts to fit the text, just as it is fitted to 10 points.
+    3. A window that can be resized never grows with the font size, not through its smallest size either: the user makes it larger. A dialog box, which can't be resized, changes its size to fit its text, also while it is open.
+    4. At 10 points every window looks as it does without the font scaling.
+    5. The page General has a slider for it, which a program can leave out.

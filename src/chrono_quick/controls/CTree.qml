@@ -18,9 +18,10 @@ import QtQuick
 import QtQuick.Templates as T
 
 // --- Version ------------------------------------------------------------
-// CTree.qml 0.0.11
+// CTree.qml 0.0.14
 
 // --- Version history ----------------------------------------------------
+// v0.0.14: Rows grow with larger text
 // v0.0.11: The menu key and Shift+F10 ask for the menu of a row
 // v0.0.2: Initial release
 
@@ -142,7 +143,7 @@ T.Control {
         } else
             event.accepted = false
     }
-    readonly property real rowHeight: 22 * CScale.factor
+    readonly property real rowHeight: (22 + CScale.moreLine) * CScale.factor
     padding: 1
     background: Rectangle {
         color: tree.colours.listRowBackground

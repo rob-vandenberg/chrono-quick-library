@@ -18,16 +18,17 @@ import QtQuick
 import QtQuick.Templates as T
 
 // --- Version ------------------------------------------------------------
-// CTabButton.qml 0.0.2
+// CTabButton.qml 0.0.14
 
 // --- Version history ----------------------------------------------------
+// v0.0.14: Higher with larger text
 // v0.0.2: Initial release
 
 // One tab of a CTabBar.
 T.TabButton {
     id: tab
     implicitWidth: implicitContentWidth + leftPadding + rightPadding
-    implicitHeight: 28 * CScale.factor
+    implicitHeight: (28 + CScale.moreLine) * CScale.factor
     width: implicitWidth
     padding: 4 * CScale.factor
     horizontalPadding: 12 * CScale.factor

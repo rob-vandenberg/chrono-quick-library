@@ -31,9 +31,10 @@
 #include <memory>
 
 // --- Version ------------------------------------------------------------
-// c_program.h 0.0.11
+// c_program.h 0.0.14
 
 // --- Version history ----------------------------------------------------
+// v0.0.14: fontScaling
 // v0.0.11: The first start and Restore Defaults take the language of the computer
 // v0.0.10: textsChanged()
 // v0.0.4: A restart taken back when the program stays
@@ -59,7 +60,7 @@ struct ProgramFacts
     QSettings* settings = nullptr;  // outlives the program's windows
     // The beginning of the names of its translations: ":/i18n/chrono-example_" for ":/i18n/chrono-example_nl.qm". Empty: English only.
     QString translations;
-    // The names in the settings of what General keeps: "<group>/language", "<group>/theme", "<group>/scale".
+    // The names in the settings of what General keeps: "<group>/language", "<group>/theme", "<group>/scale", "<group>/fontScaling".
     QString settingsGroup = QStringLiteral("program");
     bool hasUpdater = true;
     // Whether the theme is that of the whole program; false for a program that gives its windows colours of their own (`colours`).
@@ -69,7 +70,7 @@ struct ProgramFacts
     bool hasLanguages = true;
 };
 
-// The program: what it is, and its language, theme, UI scaling and updates, which Preferences > General shows. Every change is in use at
+// The program: what it is, and its language, theme, UI scaling, font scaling and updates, which Preferences > General shows. Every change is in use at
 // once in the whole program; save() keeps it, revert() puts back what was kept.
 class CProgram : public QObject
 {
@@ -87,6 +88,8 @@ class CProgram : public QObject
     Q_PROPERTY(QString language READ language WRITE setLanguage NOTIFY changed)
     Q_PROPERTY(ThemeChoice theme READ theme WRITE setTheme NOTIFY changed)
     Q_PROPERTY(int scale READ scale WRITE setScale NOTIFY changed)
+    // Whole points more or less than the 10 points of the program's text, -4 to 8.
+    Q_PROPERTY(int fontScaling READ fontScaling WRITE setFontScaling NOTIFY changed)
     Q_PROPERTY(bool hasCustomTheme READ hasCustomTheme NOTIFY changed)
     Q_PROPERTY(CColours* colours READ colours CONSTANT)
     Q_PROPERTY(CUpdater* updater READ updater CONSTANT)
@@ -122,6 +125,8 @@ public:
     void setTheme(ThemeChoice theme);
     int scale() const { return m_inUse.scale; }
     void setScale(int percent);
+    int fontScaling() const { return m_inUse.fontScaling; }
+    void setFontScaling(int points);
     bool hasCustomTheme() const { return m_custom->isThere(); }
     CCustomUiTheme& customTheme() { return *m_custom; }
     CColours* colours() const { return m_colours; }
@@ -174,6 +179,7 @@ private:
         QString language = QStringLiteral("en_US");
         ThemeChoice theme = System;
         int scale = 100;
+        int fontScaling = 0;
         int howOften = 0;
         bool operator==(const Values&) const = default;
     };

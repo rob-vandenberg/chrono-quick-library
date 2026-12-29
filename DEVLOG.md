@@ -2,6 +2,12 @@
 
 One entry per version, newest first. An entry is never changed later.
 
+## 0.0.14 (29 December 2026)
+
+The font scaling: all text of a program from 4 points smaller to 8 points larger while it runs, with an optional slider on the page General (D-079). What it taught: only an `ApplicationWindow` gives a changed font to everything in it, a plain
+`Window` and `Application.font` do not; such a window gives its contents a size before it is shown, which a plain one doesn't, and a preview panel that divided that size began too wide, so the contents wait for the window as before; larger text must not push a window larger through its smallest size, so an open window leaves out what its contents need more for the text; and a slider in steps
+of 1 can give a number a hair below the whole one, which becomes one less in a property that holds whole numbers.
+
 ## 0.0.13 (29 December 2026)
 
 Every program has its own copy of the library, in the folder `chrono-quick-library` inside its project, fetched from GitHub and committed with the program (D-078, in place of D-002). README.md, the requirements and the pages

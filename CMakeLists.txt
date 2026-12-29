@@ -1,10 +1,11 @@
 cmake_minimum_required(VERSION 3.21)
-project(chrono-quick-library VERSION 0.0.13 LANGUAGES CXX)
+project(chrono-quick-library VERSION 0.0.14 LANGUAGES CXX)
 
 # --- Version ------------------------------------------------------------
-# CMakeLists.txt 0.0.13
+# CMakeLists.txt 0.0.14
 
 # --- Version history ----------------------------------------------------
+# v0.0.14: The font scaling: all text of a program from 4 points smaller to 8 points larger (D-079)
 # v0.0.13: Version 0.0.13; the comments on how a program adds the library
 # v0.0.12: CWebReader; the option CHRONO_QUICK_WEB_BROWSER
 # v0.0.11: Version 0.0.11
@@ -109,6 +110,8 @@ qt_add_qml_module(chrono_quick
         src/chrono_quick/look/contrast.h
         src/chrono_quick/look/library_look.cpp
         src/chrono_quick/look/library_look.h
+        src/chrono_quick/look/program_font.cpp
+        src/chrono_quick/look/program_font.h
         src/chrono_quick/look/program_scale.cpp
         src/chrono_quick/look/program_scale.h
         src/chrono_quick/look/theme.cpp

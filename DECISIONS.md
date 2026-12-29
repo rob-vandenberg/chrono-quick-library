@@ -81,6 +81,7 @@ decisions changed. "(assistant)": taken in autonomous mode; the owner can change
 76. [D-076](decisions/D-076.md) One rule for names of files (assistant)
 77. [D-077](decisions/D-077.md) Reading websites, with Qt or as a browser
 78. [D-078](decisions/D-078.md) Every program has its own copy of the library, fetched from GitHub
+79. [D-079](decisions/D-079.md) The font scaling: all text of a program from 4 points smaller to 8 points larger
 
 ## Decisions of the Chrono C++ library that do not hold here
 

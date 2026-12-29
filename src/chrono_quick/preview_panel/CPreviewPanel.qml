@@ -17,9 +17,10 @@
 import QtQuick
 
 // --- Version ------------------------------------------------------------
-// CPreviewPanel.qml 0.0.2
+// CPreviewPanel.qml 0.0.14
 
 // --- Version history ----------------------------------------------------
+// v0.0.14: The panel is wider with larger text, also while it is open
 // v0.0.2: Initial release
 
 // A list with a preview panel at its right: a bar between them, and in the margin right of them a tab that opens and closes the panel.
@@ -39,8 +40,9 @@ Item {
     readonly property real bar: 8 * CScale.factor
     readonly property real margin: 12 * CScale.factor
     readonly property real room: width - margin
-    readonly property real line: 17 * CScale.factor
-    readonly property real least: smallestPanel * CScale.factor
+    // With larger text the panel is as much wider.
+    readonly property real line: 17 * CScale.textGrowth * CScale.factor
+    readonly property real least: smallestPanel * CScale.textGrowth * CScale.factor
     // At most half the list as it is without the panel: what a wider window has more goes to the list.
     property real most: Infinity
     readonly property real leastList: Math.max(0, room - bar - most)
@@ -78,7 +80,7 @@ Item {
         const first = mayGrow ? (room - bar) / 3 : room / 2
         const width = Math.round(Math.max(least, Math.min(panelSwitch.lines * line, most === Infinity ? first : Math.min(most, (room - bar) * 2 / 3))))
         if (most === Infinity)
-            most = mayGrow ? Math.max(width, (room - bar - width) / 2) : Math.max(least, room / 2)
+            most = mayGrow ? Math.max(width, (room - bar - width) / 2) : Math.max(least, room / 2 * CScale.textGrowth)
         listWidth = room - bar - width
         sharedAt = room
     }
@@ -191,6 +193,32 @@ Item {
         }
         owed = 0
     }
+    // Larger or smaller text: the open panel gets as much wider or narrower, and the list the rest.
+    property real sharedGrowth: 1
+    Component.onCompleted: sharedGrowth = CScale.textGrowth
+    Connections {
+        target: CScale
+        function onTextChanged() { Qt.callLater(view.followText) }
+    }
+    function followText() {
+        const change = CScale.textGrowth / sharedGrowth
+        sharedGrowth = CScale.textGrowth
+        if (change === 1)
+            return
+        most *= change
+        hasNewText = true
+        if (isReady && isOpen && visible && !isGrowing && !isSettling)
+            shareAgain()
+    }
+    // The size of the text changed since the panel and the list shared the room.
+    property bool hasNewText: false
+    function shareAgain() {
+        share()
+        // The list gave what the text needs, not the window: closing the panel doesn't take it off the window.
+        if (hasNewText && mayGrow)
+            panelSwitch.inward = panelWidth + bar - panelSwitch.extra
+        hasNewText = false
+    }
     onIsOpenChanged: if (isReady) isOpen ? openIt() : closeIt()
     onRoomChanged: {
         if (isReady && isOpen && isSettling && !fillsScreen && visible)
@@ -204,7 +232,7 @@ Item {
             visible ? Qt.callLater(openIt) : takeBack()
         // Another panel on the same switch may have got another width meanwhile.
         else if (isReady && isOpen && visible)
-            Qt.callLater(share)
+            Qt.callLater(shareAgain)
         Qt.callLater(begin)
     }
     function begin() {

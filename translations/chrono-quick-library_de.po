@@ -284,6 +284,18 @@ msgid "User-interface scaling"
 msgstr "Skalierung der Benutzeroberfläche"
 
 msgctxt "CGeneralSection|"
+msgid "Font scaling"
+msgstr "Skalierung der Schrift"
+
+msgctxt "CGeneralSection|"
+msgid "%1 point"
+msgstr "%1 Punkt"
+
+msgctxt "CGeneralSection|"
+msgid "%1 points"
+msgstr "%1 Punkt"
+
+msgctxt "CGeneralSection|"
 msgid "Check for updates"
 msgstr "Nach Updates suchen"
 

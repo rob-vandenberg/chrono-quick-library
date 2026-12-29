@@ -20,9 +20,10 @@ import Chrono.Quick
 import Chrono.UiThemeEditor
 
 // --- Version ------------------------------------------------------------
-// PickerWidths.qml 0.0.3
+// PickerWidths.qml 0.0.14
 
 // --- Version history ----------------------------------------------------
+// v0.0.14: Follows the font scaling
 // v0.0.3: Initial release
 
 // The base colours a row can follow, and how wide the dropdowns with them are: all the same, so that the columns stand in line.
@@ -35,7 +36,7 @@ QtObject {
     function widest(list) {
         let most = 0
         for (const each of list)
-            most = Math.max(most, CWindowTools.widthOf(each.name, Qt.application.font))
+            most = Math.max(most, CWindowTools.widthOf(each.name, CScale.font))
         return Math.ceil((most + 58) * CScale.factor)
     }
 }

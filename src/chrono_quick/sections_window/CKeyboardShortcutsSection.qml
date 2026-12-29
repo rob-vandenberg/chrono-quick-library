@@ -18,9 +18,10 @@ import QtQuick
 import QtQuick.Layouts
 
 // --- Version ------------------------------------------------------------
-// CKeyboardShortcutsSection.qml 0.0.10
+// CKeyboardShortcutsSection.qml 0.0.14
 
 // --- Version history ----------------------------------------------------
+// v0.0.14: Its rows grow with larger text
 // v0.0.10: The names of the keys follow the language
 // v0.0.2: Initial release
 
@@ -69,7 +70,7 @@ CSettingsSection {
         return Math.ceil((most + 1) * CScale.factor)
     }
     readonly property string noKey: qsTr("no key")
-    readonly property real side: Math.round(24 * CScale.factor)
+    readonly property real side: Math.round((24 + CScale.moreLine) * CScale.factor)
 
     CKeyQuestion { id: question; over: section.window }
     component KeyButton: CButton {
@@ -107,7 +108,7 @@ CSettingsSection {
                     text: row.modelData.name
                     textFormat: Text.PlainText
                     wrapMode: Text.Wrap
-                    topPadding: (section.side - 17 * CScale.factor) / 2
+                    topPadding: (section.side - (17 + CScale.lineChange) * CScale.factor) / 2
                     Layout.fillWidth: true
                     Layout.alignment: Qt.AlignTop
                 }

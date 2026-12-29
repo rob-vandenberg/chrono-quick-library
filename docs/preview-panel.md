@@ -29,6 +29,6 @@ Give it the room of the list and the 12 pixels (at 100%) of the margin right of 
 5. **On a page of a window with pages**: with `followsPage: true` the window is wider only while the page shows, and that width isn't in the size the window keeps. With `keepsWindowWidth: true` the panel never changes the width of its window: it takes its room from the list.
 6. **Its own background**: the panel is painted in the role `preview_background`.
 7. **Kept**: whether the panel is open, and its width in lines of text (so it scales with the program), under `<key>-open` and `<key>-width`. `isOpenAtFirst: true` opens it while nothing is kept, `lines` is its first width, 16.
-8. `smallestPanel` is the smallest width of the panel at 100%, 100 without it; dragged under half of that, it closes. The panel never takes more than half of the list.
+8. `smallestPanel` is the smallest width of the panel at 100% and text of 10 points, 100 without it; dragged under half of that, it closes. The panel never takes more than half of the list.
 
 The tests are in `tests/windows/tst_panels.qml`. It was made for a wide screen and a mouse, so a program for a phone shows details on a page of their own. On Windows it is the same.

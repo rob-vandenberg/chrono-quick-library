@@ -20,9 +20,10 @@ import Chrono.Quick
 import Chrono.UiThemeEditor
 
 // --- Version ------------------------------------------------------------
-// ThemePage.qml 0.0.3
+// ThemePage.qml 0.0.14
 
 // --- Version history ----------------------------------------------------
+// v0.0.14: Follows the font scaling, and scrolls sideways when larger text needs it
 // v0.0.3: Initial release
 
 // The rows of the group that is open, in boxes, with the names of the columns above them.
@@ -40,7 +41,7 @@ Flickable {
                               lists.some(list => list.length > 1) ? Math.max(PickerWidths.gradient, PickerWidths.patches) : 0)
         }
         const gap = 6 * CScale.factor
-        const preview = allRows.some(row => row.behind !== undefined) ? Math.ceil((CWindowTools.widthOf("Sample text", Qt.application.font) + 16) * CScale.factor) : 0
+        const preview = allRows.some(row => row.behind !== undefined) ? Math.ceil((CWindowTools.widthOf("Sample text", CScale.font) + 16) * CScale.factor) : 0
         const places = {previewWidth: preview, foregroundWidth: wide("foreground"), backgroundWidth: wide("background"), borderWidth: wide("border")}
         places.foreground = 24 * CScale.factor + (preview > 0 ? preview + gap : 0)
         places.background = places.foreground + (places.foregroundWidth > 0 ? places.foregroundWidth + gap : 0)
@@ -53,13 +54,18 @@ Flickable {
         for (const box of boxes)
             if (box.isBase)
                 for (const row of box.rows)
-                    most = Math.max(most, CWindowTools.widthOf(row.name, Qt.application.font))
+                    most = Math.max(most, CWindowTools.widthOf(row.name, CScale.font))
         return Math.ceil((most + 10) * CScale.factor)
+    }
+    // With larger text the codes of two colors can need more than the window has.
+    readonly property real basesWidth: {
+        const most = CScale.textGrowth > 1 ? boxes.reduce((most, box) => box.isBase ? Math.max(most, ...box.rows.map(row => row.background.length)) : most, 0) : 0
+        return most === 0 ? 0 : baseNames + most * (56 + 6 + 12 + CWindowTools.widthOf("#dddddd", CScale.font)) * CScale.factor
     }
     readonly property bool isClicked: ThemeEditor.group < 0
     clip: true
     boundsBehavior: Flickable.StopAtBounds
-    contentWidth: Math.max(width, columns.all + 44 * CScale.factor + (bar.visible ? bar.width : 0))
+    contentWidth: Math.max(width, Math.max(columns.all, basesWidth) + 44 * CScale.factor + (bar.visible ? bar.width : 0))
     contentHeight: content.height + 24 * CScale.factor
     T.ScrollBar.vertical: CScrollBar { id: bar }
     T.ScrollBar.horizontal: CScrollBar {}
@@ -99,7 +105,7 @@ Flickable {
                     Item {
                         visible: !box.modelData.isBase && box.modelData.rows.length > 0
                         width: parent.width
-                        height: visible ? 18 * CScale.factor : 0
+                        height: visible ? (18 + CScale.moreLine) * CScale.factor : 0
                         Repeater {
                             model: ["foreground", "background", "border"]
                             CText {

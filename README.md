@@ -2,7 +2,7 @@
 
 The windows and controls every Chrono program shares, made with Qt Quick: the main window, dialog boxes and dialog windows with their own
 modal, the Preferences window and its pages, the keyboard shortcuts, import and export, the windows for files, folders and colors, the
-controls themselves, the look and the UI scaling, the regional formats, the preview panel, the answer to a drop, the About box, the restart
+controls themselves, the look, the UI scaling and the font scaling, the regional formats, the preview panel, the answer to a drop, the About box, the restart
 and the update. C++20 and QML, Qt 6.10 or later. Nothing of Qt Widgets is in it, because it must work on computers and on phones. The version
 is in `CMakeLists.txt`.
 
@@ -22,7 +22,7 @@ The two libraries stand beside each other. New work is done here; the owner deci
 | Folder | What it is | Page |
 |---|---|---|
 | `src/chrono_quick/program/` | The program as the library knows it: name, version, settings, language, theme, scaling, updates (`CProgram`), and `-nograb` | [What a program must provide](#what-a-program-must-provide) |
-| `src/chrono_quick/look/` | The color table and its UI themes, the UI scaling, the font, the icons, window places, the letters pressed with Alt | [look and scaling](docs/look-and-scaling.md) |
+| `src/chrono_quick/look/` | The color table and its UI themes, the UI scaling, the font scaling, the font, the icons, window places, the letters pressed with Alt | [look and scaling](docs/look-and-scaling.md) |
 | `src/chrono_quick/controls/` | Every control: texts, buttons, fields, menus, lists, tables, trees, tabs, splitters | [controls](docs/controls.md), [icon button](docs/icon-button.md), [pop-up placement](docs/popup-placement.md) |
 | `src/chrono_quick/dialog/` | The main window, dialog boxes, dialog windows and our own modal | [dialog box](docs/dialog-box.md), [dialog window](docs/dialog-window.md), [message box](docs/message-box.md), [window blocker](docs/window-blocker.md) |
 | `src/chrono_quick/sections_window/` | A window with a list of sections and their pages; Preferences; Keyboard Shortcuts | [sections window](docs/sections-window.md), [Preferences window](docs/preferences-window.md), [keyboard shortcuts](docs/keyboard-shortcuts.md) |
@@ -375,7 +375,7 @@ CWindow {
 | `licenseFile` | The full path of the file with the license, or a resource | The About box shows an empty field |
 | `settings` | A `QSettings` that lives as long as the windows | Nothing is kept, and there are no updates |
 | `translations` | The beginning of the names of the program's own translations: `:/i18n/chrono-example_` for `:/i18n/chrono-example_nl.qm` ([translations](docs/translations.md)) | Only the library's texts are translated |
-| `settingsGroup` | Where language, theme and scaling are kept: `<group>/language`, `<group>/theme`, `<group>/scale` | `program` |
+| `settingsGroup` | Where language, theme and scaling are kept: `<group>/language`, `<group>/theme`, `<group>/scale`, `<group>/fontScaling` | `program` |
 | `hasUpdater` | `false` for a program that never looks for updates | `true` |
 | `isThemeOfAll` | `false` for a program that gives its windows colors of their own ([look and scaling](docs/look-and-scaling.md)) | `true` |
 | `hasLanguages` | `false` for a program in English only: General then has no Language | `true` |
@@ -387,7 +387,7 @@ the same way.
 **Colors.** No color stands in a program's code. A color is a role of the UI theme (`CStyle.colours.textSecondary`), or a color of the program's own in its
 UI theme files ([look and scaling](docs/look-and-scaling.md)).
 
-**Sizes.** Every size in QML is the size at 100% times `CScale.factor`.
+**Sizes.** Every size in QML is the size at 100% times `CScale.factor`. A fixed height or width that holds text grows with the [font scaling](docs/look-and-scaling.md#font-scaling) too.
 
 ## -nograb (every Qt program)
 
@@ -452,6 +452,7 @@ The library writes only these names in the `QSettings` of `ProgramFacts`. Everyt
 | `<group>/language` | The code: `en_US`, `nl`. `<group>` is `settingsGroup` | The program kept it itself: copy it, or set `settingsGroup` |
 | `<group>/theme` | A number: 0 light, 1 dark, 2 follow the system, 3 high-contrast light, 4 high-contrast dark, 5 custom | The same; a program that kept a word (`dark`) copies it as its number |
 | `<group>/scale` | The percentage, 50 to 200 in steps of 5 | The same |
+| `<group>/fontScaling` | The points that all text is larger, -4 to 8 | New |
 | `update/how_often_to_check`, `update/when_the_last_check_was_answered`, `update/the_skipped_version` | How often: `daily`, `weekly`, `monthly`, `quarterly`, `never`; a time as text (`2026-12-25T10:30:00+01:00`: `time.toString(Qt::ISODate)`); a version | The same names: nothing to do |
 | `regional-formats/...` | `date-order`, `date-separator`, `date-format`, `long-date-format`, `24-hour-clock`, `thousands-separator`, `decimal-separator`, `currency`, `currency-before`, `currency-space`, `first-day`, `metric`, `temperature`, and per group `date-follows-system`, `long-date-follows-system`, `time-follows-system`, `numbers-follow-system`, `first-day-follows-system`, `measurement-follows-system` | The same names. `localization/...` of older programs is taken over by itself |
 | `shortcuts/<id>` | The keys of a command as a list of texts, only where they differ from the first ones (`CCommandKeys`). `shortcuts-by-sign/<id>` names those that say what is typed ("Ctrl+Shift+*") and not a key, and `shortcuts-by-sign-are-marked` that this was worked out | The program kept them itself in its `CShortcutProgram`: keep that class, or copy them |
@@ -547,6 +548,14 @@ The library itself is part of the program file. What must stand beside it:
 ## Moving to version ...
 
 Every version that asks something of a program gets a paragraph here, newest first, in the same commit.
+
+### 0.0.14
+
+1. **The page General has a slider "Font scaling" by itself**, in every program that uses `CGeneralSection`. It makes all text of the program smaller and larger while it runs ([font scaling](docs/look-and-scaling.md#font-scaling)). UI scaling enlarges everything, like the enlarge button of a photocopier. Font scaling changes only the sizes of the fonts: the window does not grow, but the elements that hold text do, and the UI around them adapts to fit the text, just as it is fitted to 10 points now. Do points 2 to 4 for it, or write `CGeneralSection { hasFontScaling: false }`: then the slider isn't there.
+2. **The program's own rows with text grow as well: that is the default way.** The same goes for bars and fields with a fixed height or width around text: `height: 24 * CScale.factor` becomes `height: (24 + CScale.moreLine) * CScale.factor`, and `width: 80 * CScale.factor` becomes `width: 80 * CScale.textGrowth * CScale.factor`. The columns of a `CTable` and its rows do so by themselves.
+3. A text with a size of its own gets the same difference: `font.pixelSize: 15 + CScale.morePixels`. `Application.font` and `Qt.application.font` become `CScale.font`, which follows at once.
+4. A window of the program's own that is a plain `Window` doesn't follow. Make it a `CWindow` or a `CDialogWindow`. A window that can be resized never grows with the text, not through its `minimumWidth` or `minimumHeight` either: one that follows the text of its contents becomes a fixed size. A `CDialogBox` fits its text by itself.
+5. **This one counts for every program, with the slider or without it.** A `CWindow`, a `CDialog` and every window built on them have the names of Qt's `ApplicationWindow` now: `header`, `footer`, `menuBar`, `font`, `background`, `contentItem`, and `leftPadding`, `topPadding`, `rightPadding` and `bottomPadding`. A property or function of the program's own with such a name in such a window gets another name. An `id` can stay.
 
 ### 0.0.13
 

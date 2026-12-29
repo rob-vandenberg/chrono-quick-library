@@ -28,9 +28,10 @@
 #include <QtQml/qqmlregistration.h>
 
 // --- Version ------------------------------------------------------------
-// c_window_place.h 0.0.11
+// c_window_place.h 0.0.14
 
 // --- Version history ----------------------------------------------------
+// v0.0.14: The size it keeps can be asked for before it opens
 // v0.0.11: A window is brought whole on the screen when its frame is known, not after a fixed time
 // v0.0.3: A place to open at the first time
 // v0.0.2: Initial release
@@ -64,6 +65,8 @@ public:
     void componentComplete() override;
     bool nativeEventFilter(const QByteArray& type, void* message, qintptr* result) override;
 
+    // The size the user gave it, at 100%; invalid when there is none.
+    Q_INVOKABLE QSizeF keptSize();
     // Before the window shows: its size and place now.
     Q_INVOKABLE void restore();
     // Shows it as restore() left it: the window's own show() would undo "maximized".
@@ -85,6 +88,7 @@ signals:
     void firstChanged();
 
 private:
+    void read();
     void fit();
     void keepWhole();
     void lookAtFrame();

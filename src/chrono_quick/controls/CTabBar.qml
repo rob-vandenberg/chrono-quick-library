@@ -18,9 +18,10 @@ import QtQuick
 import QtQuick.Templates as T
 
 // --- Version ------------------------------------------------------------
-// CTabBar.qml 0.0.2
+// CTabBar.qml 0.0.14
 
 // --- Version history ----------------------------------------------------
+// v0.0.14: As high as its tabs with larger text
 // v0.0.2: Initial release
 
 // A row of tabs; the page of the open one stands below it (CTabPanel).
@@ -53,7 +54,7 @@ T.TabBar {
         keyNavigationEnabled: false
         model: bar.contentModel
         currentIndex: bar.currentIndex
-        implicitHeight: 28 * CScale.factor
+        implicitHeight: (28 + CScale.moreLine) * CScale.factor
         spacing: bar.spacing
         orientation: ListView.Horizontal
         boundsBehavior: Flickable.StopAtBounds
