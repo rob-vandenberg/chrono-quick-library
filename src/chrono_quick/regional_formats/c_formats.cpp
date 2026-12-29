@@ -16,6 +16,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 #include "chrono_quick/regional_formats/c_formats.h"
 
+#include "chrono_quick/program/c_program.h"
 #include "chrono_quick/program/program_settings.h"
 #include "chrono_quick/sections_window/c_settings_file.h"
 
@@ -25,9 +26,10 @@
 #include <QSettings>
 
 // --- Version ------------------------------------------------------------
-// c_formats.cpp 0.0.2
+// c_formats.cpp 0.0.10
 
 // --- Version history ----------------------------------------------------
+// v0.0.10: A text of C++ shown in QML follows a change of language at once
 // v0.0.2: Initial release
 
 namespace chrono_quick {
@@ -46,6 +48,11 @@ CFormats::CFormats(bool isPassing) : m_isPassing(isPassing)
         m_inUse.read(*settings);
     m_saved = m_inUse;
     qGuiApp->installEventFilter(this);
+    // The names of the days and the months.
+    connect(CProgram::instance(), &CProgram::textsChanged, this, [this] {
+        ++m_revision;
+        emit changed();
+    });
 }
 
 CFormats* CFormats::instance()

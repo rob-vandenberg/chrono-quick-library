@@ -178,7 +178,7 @@ if(POLICY CMP0135)
     cmake_policy(SET CMP0135 NEW)  # the files of the archive get the time of the download
 endif()
 FetchContent_Declare(chrono_quick_library
-    URL https://github.com/rob-vandenberg/chrono-quick-library/archive/refs/tags/0.0.9.tar.gz
+    URL https://github.com/rob-vandenberg/chrono-quick-library/archive/refs/tags/0.0.10.tar.gz
     URL_HASH SHA256=0000000000000000000000000000000000000000000000000000000000000000)
 if(NOT DEFINED FETCHCONTENT_SOURCE_DIR_CHRONO_QUICK_LIBRARY AND EXISTS "${CMAKE_SOURCE_DIR}/../chrono-quick-library/CMakeLists.txt")
     set(FETCHCONTENT_SOURCE_DIR_CHRONO_QUICK_LIBRARY "${CMAKE_SOURCE_DIR}/../chrono-quick-library")
@@ -199,10 +199,10 @@ target_link_libraries(chrono-example PRIVATE chrono_quick chrono_quickplugin)
    or on the Windows computer, then gets a copy of the library's folder beside the program's folder, or anywhere (a second folder that the container mounts, for example), with
    `-DFETCHCONTENT_SOURCE_DIR_CHRONO_QUICK_LIBRARY=<that folder>` for `cmake`. For packages to test only: a release waits for the tag.
 2. **The hash** is that of the archive of the tag. A version's own README can't hold it, because the hash covers the README. It is calculated
-   after the tag is on GitHub, for example for 0.0.9:
+   after the tag is on GitHub, for example for 0.0.10:
 
    ```bash
-   curl -sL https://github.com/rob-vandenberg/chrono-quick-library/archive/refs/tags/0.0.9.tar.gz | sha256sum
+   curl -sL https://github.com/rob-vandenberg/chrono-quick-library/archive/refs/tags/0.0.10.tar.gz | sha256sum
    ```
 
 3. Use the newest tag. Another tag changes both the `URL` and the `URL_HASH` line.

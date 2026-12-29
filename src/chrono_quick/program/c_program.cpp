@@ -38,9 +38,10 @@
 #include <algorithm>
 
 // --- Version ------------------------------------------------------------
-// c_program.cpp 0.0.4
+// c_program.cpp 0.0.10
 
 // --- Version history ----------------------------------------------------
+// v0.0.10: A text of C++ shown in QML follows a change of language at once
 // v0.0.4: A restart taken back when the program stays
 // v0.0.3: After a factory reset no window writes its place
 // v0.0.2: Initial release
@@ -129,6 +130,7 @@ void CProgram::start(const ProgramFacts& facts)
     if (facts.hasUpdater && !facts.repository.isEmpty() && facts.settings != nullptr && program->m_updater == nullptr) {
         program->m_updater = new CUpdater({facts.name, facts.repository, facts.version}, *facts.settings, program);
         connect(program->m_updater, &CUpdater::restartRequested, program, &CProgram::restartRequested);
+        connect(program, &CProgram::textsChanged, program->m_updater, &CUpdater::textsChanged);
     }
     program->read();
     // With System the program follows the desktop when it switches between light and dark.
@@ -208,6 +210,7 @@ void CProgram::setLanguage(const QString& code)
         return;
     m_inUse.language = code;
     useLanguage();
+    emit textsChanged();
     emit changed();
 }
 

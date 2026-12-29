@@ -1,7 +1,8 @@
 # --- Version ------------------------------------------------------------
-# CMakeLists.txt 0.0.8
+# CMakeLists.txt 0.0.10
 
 # --- Version history ----------------------------------------------------
+# v0.0.10: test_language
 # v0.0.8: test_shift_and_signs
 # v0.0.7: Folders of their own on Windows too
 # v0.0.6: test_dialogs plays the end of the session
@@ -47,7 +48,7 @@ target_compile_definitions(test_translations PRIVATE CHRONO_QUICK_LIBRARY_TRANSL
 qt_add_executable(test_in_windows test_in_windows.cpp)
 target_link_libraries(test_in_windows PRIVATE chrono_quick chrono_quickplugin Qt6::Test Qt6::QuickTest)
 # Qt splits the name of the file with the screen at a ":", so it stands there without its folder.
-foreach(name IN ITEMS settings shortcuts files exchange updates panels formats own_parts)
+foreach(name IN ITEMS settings language shortcuts files exchange updates panels formats own_parts)
     add_test(NAME test_${name} COMMAND test_in_windows -input "${CMAKE_CURRENT_SOURCE_DIR}/windows/tst_${name}.qml")
     set(home "${CMAKE_CURRENT_BINARY_DIR}/home/${name}")
     file(MAKE_DIRECTORY "${home}/config" "${home}/data" "${home}/cache")

@@ -31,9 +31,10 @@
 #include <memory>
 
 // --- Version ------------------------------------------------------------
-// c_program.h 0.0.4
+// c_program.h 0.0.10
 
 // --- Version history ----------------------------------------------------
+// v0.0.10: textsChanged()
 // v0.0.4: A restart taken back when the program stays
 // v0.0.2: Initial release
 
@@ -150,6 +151,8 @@ public:
 
 signals:
     void changed();
+    // The language is another one, and its catalogs are in use: a text that C++ gives to QML is asked again.
+    void textsChanged();
     // Before the settings are deleted: the program can delete what else belongs to a reset.
     void settingsDeleted();
     // The program ends its work and calls CProgramRestart; its main() starts it again.

@@ -35,9 +35,10 @@
 class QNetworkReply;
 
 // --- Version ------------------------------------------------------------
-// c_updater.h 0.0.2
+// c_updater.h 0.0.10
 
 // --- Version history ----------------------------------------------------
+// v0.0.10: textsChanged()
 // v0.0.2: Taken over from the library made with Qt Widgets
 
 
@@ -57,11 +58,11 @@ class CUpdater : public QObject
     Q_PROPERTY(bool canUpdate READ canUpdateItself NOTIFY stateChanged)
     Q_PROPERTY(bool isChecking READ isChecking NOTIFY stateChanged)
     // The answer of a check that stands beside Check Now or Check for Update.
-    Q_PROPERTY(QString answer READ answer NOTIFY stateChanged)
-    Q_PROPERTY(QString notInstalledWords READ notInstalledText NOTIFY stateChanged)
+    Q_PROPERTY(QString answer READ answer NOTIFY textsChanged)
+    Q_PROPERTY(QString notInstalledWords READ notInstalledText NOTIFY textsChanged)
     Q_PROPERTY(QString newVersion READ newVersion NOTIFY stateChanged)
-    Q_PROPERTY(QString message READ message NOTIFY stateChanged)
-    Q_PROPERTY(QString problem READ problem NOTIFY stateChanged)
+    Q_PROPERTY(QString message READ message NOTIFY textsChanged)
+    Q_PROPERTY(QString problem READ problem NOTIFY textsChanged)
     Q_PROPERTY(QString releasePage READ releasePage NOTIFY stateChanged)
     Q_PROPERTY(QString downloadFolder READ downloadFolder CONSTANT)
     Q_PROPERTY(double progress READ progress NOTIFY progressChanged)
@@ -162,6 +163,8 @@ public:
     void checkAutomaticallyForTests();
 signals:
     void stateChanged();
+    // What it says is another text: of another state, or in another language.
+    void textsChanged();
     void progressChanged();
     void canCancelInstallChanged();
     // A newer version was found: by an automatic check, or by hand.

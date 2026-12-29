@@ -20,7 +20,7 @@ The library is translated in 13 languages: US English, which is written in the c
    qt_add_resources(chrono-example chrono_example_translations PREFIX "/i18n" BASE "${CMAKE_CURRENT_BINARY_DIR}/i18n" FILES ${qm_files})
    ```
 
-3. **Its texts** are written in US English: `qsTr("...")` in QML, `tr()` or `QCoreApplication::translate()` in C++. A text that is made in C++ and shown in QML is a property with a signal, or is asked again after `CProgram::changed`; one that is stored stays in the old language.
+3. **Its texts** are written in US English: `qsTr("...")` in QML, `tr()` or `QCoreApplication::translate()` in C++. A text that is made in C++ and shown in QML is a property with a signal, or is asked again after `CProgram::textsChanged`; the library's own (`CStandardButton.words()`, the updater, and `CShortcuts` and `CFormats` in a binding that reads their `revision`) do that by themselves; one that is stored stays in the old language.
 4. **Gathering them**: `lupdate` over the program's own folders only, with `-extensions cpp,h,qml`, never over the library's, and `lconvert` to a `.pot` for Poedit. The library's `cmake/translations.cmake` shows how.
 5. **Another engine.** A program that shows windows with a second `QQmlEngine` calls `CProgram::follow(engine)` when that engine uses nothing of `CProgram`; one that does is followed by itself.
 6. **Languages that only the program has**: the list is that of the library. A program that is translated in fewer shows its own texts in English there, so translate it in all of them, or say `hasLanguages = false` and show English only. Another language is a question to the owner.

@@ -18,9 +18,10 @@ import QtQuick
 import QtQuick.Layouts
 
 // --- Version ------------------------------------------------------------
-// CKeyboardShortcutsSection.qml 0.0.2
+// CKeyboardShortcutsSection.qml 0.0.10
 
 // --- Version history ----------------------------------------------------
+// v0.0.10: The names of the keys follow the language
 // v0.0.2: Initial release
 
 // A page with commands and their keys: a button to remove each key and one to add a key. No key ever becomes ambiguous. "page" is one of
@@ -138,7 +139,7 @@ CSettingsSection {
                             required property int index
                             gap: 24 * CScale.factor
                             CText {
-                                text: CShortcuts.text(parent.modelData)
+                                text: { CShortcuts.revision; return CShortcuts.text(parent.modelData) }
                                 textFormat: Text.PlainText
                                 verticalAlignment: Text.AlignVCenter
                                 Layout.preferredWidth: section.keysWidth

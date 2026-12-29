@@ -16,13 +16,15 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 #pragma once
 
+#include <QJSValue>
 #include <QObject>
 #include <QtQml/qqmlregistration.h>
 
 // --- Version ------------------------------------------------------------
-// c_standard_button.h 0.0.2
+// c_standard_button.h 0.0.10
 
 // --- Version history ----------------------------------------------------
+// v0.0.10: A text of C++ shown in QML follows a change of language at once
 // v0.0.2: Initial release
 
 namespace chrono_quick {
@@ -33,6 +35,10 @@ class CStandardButton : public QObject
     Q_OBJECT
     QML_ELEMENT
     QML_SINGLETON
+
+    // words(button) in QML. A property, because a binding only follows what it reads: with the function itself the words would stay in
+    // the language they were first asked in.
+    Q_PROPERTY(QJSValue words READ wordsInQml NOTIFY wordsChanged)
 
 public:
     // The same numbers as Qt's own standard buttons.
@@ -61,12 +67,20 @@ public:
 
     explicit CStandardButton(QObject* parent = nullptr);
 
-    Q_INVOKABLE static QString words(int button);
+    static QString words(int button);
+    Q_INVOKABLE static QString wordsOf(int button) { return words(button); }
+    QJSValue wordsInQml();
     // The name of its icon, or nothing.
     Q_INVOKABLE static QString icon(int button);
     // Ok, Save, Open, Yes, Retry, Ignore and the like say yes; Cancel, Close, Abort and No say no.
     Q_INVOKABLE static bool accepts(int button);
     Q_INVOKABLE static bool rejects(int button);
+
+signals:
+    void wordsChanged();
+
+private:
+    QJSValue m_words;
 };
 
 } // namespace chrono_quick

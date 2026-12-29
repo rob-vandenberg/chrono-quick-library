@@ -16,6 +16,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 #include "chrono_quick/sections_window/c_shortcuts.h"
 
+#include "chrono_quick/program/c_program.h"
 #include "chrono_quick/sections_window/c_settings_file.h"
 #include "chrono_quick/sections_window/c_window_keys.h"
 
@@ -24,9 +25,10 @@
 #include <algorithm>
 
 // --- Version ------------------------------------------------------------
-// c_shortcuts.cpp 0.0.8
+// c_shortcuts.cpp 0.0.10
 
 // --- Version history ----------------------------------------------------
+// v0.0.10: A text of C++ shown in QML follows a change of language at once
 // v0.0.8: isSameKey() goes by the keyboard in use
 // v0.0.2: Initial release
 
@@ -76,7 +78,11 @@ bool CShortcutProgram::isInTheWay(const QKeySequence& a, const QKeySequence& b) 
     return a.count() != b.count() && isSameKey(CWindowKeys::firstOf(a), CWindowKeys::firstOf(b));
 }
 
-CShortcuts::CShortcuts(QObject* parent) : QObject(parent) {}
+CShortcuts::CShortcuts(QObject* parent) : QObject(parent)
+{
+    // The names of the keys and of the actions.
+    connect(CProgram::instance(), &CProgram::textsChanged, this, [this] { tellChanged(); });
+}
 
 CShortcuts* CShortcuts::instance()
 {

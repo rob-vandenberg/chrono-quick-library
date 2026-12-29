@@ -2,6 +2,12 @@
 
 One entry per version, newest first. An entry is never changed later.
 
+## 0.0.10 (29 December 2026)
+
+After a change of language the standard buttons (OK, Cancel, Close), the names of the keys, the names of days and months and what the updater says stayed in the old language in
+every window that was there already. What it taught: Qt works a binding out again only for `qsTr` and for properties it reads, never for what a C++ function gives back; so
+`CStandardButton.words` is a property that holds the function, and is still written `CStandardButton.words(button)`.
+
 ## 0.0.9 (29 December 2026)
 
 Ctrl+1 and Ctrl+Shift+1 are two shortcuts on a French keyboard too, where a digit needs Shift; a kept key with a digit is never dropped for it.

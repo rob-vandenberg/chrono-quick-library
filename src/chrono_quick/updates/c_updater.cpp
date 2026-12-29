@@ -44,9 +44,10 @@
 #include <utility>
 
 // --- Version ------------------------------------------------------------
-// c_updater.cpp 0.0.2
+// c_updater.cpp 0.0.10
 
 // --- Version history ----------------------------------------------------
+// v0.0.10: A text of C++ shown in QML follows a change of language at once
 // v0.0.2: Taken over from the library made with Qt Widgets
 
 
@@ -86,6 +87,7 @@ CUpdater::CUpdater(const Program &program, QSettings &records, QObject *parent)
     , m_program(program)
     , m_records(records)
 {
+    connect(this, &CUpdater::stateChanged, this, &CUpdater::textsChanged);
     findTheInstallKind();
     connect(&m_fingerprinting, &QFutureWatcher<QString>::finished, this, &CUpdater::installTheCheckedFile);
     m_hourly.setInterval(kHourMilliseconds);

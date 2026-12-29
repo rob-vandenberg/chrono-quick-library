@@ -18,9 +18,10 @@ import QtQuick
 import QtQuick.Layouts
 
 // --- Version ------------------------------------------------------------
-// CKeyQuestion.qml 0.0.2
+// CKeyQuestion.qml 0.0.10
 
 // --- Version history ----------------------------------------------------
+// v0.0.10: The names of the keys follow the language
 // v0.0.2: Initial release
 
 // Asks for a new key for an action, says what is in its way, asks before it takes the key from others, and gives it.
@@ -87,7 +88,7 @@ Item {
             CText {
                 id: keysText
                 anchors.centerIn: parent
-                text: CShortcuts.text(catcher.keys)
+                text: { CShortcuts.revision; return CShortcuts.text(catcher.keys) }
                 textFormat: Text.PlainText
                 font.pixelSize: 18
                 color: box.CStyle.colours.fieldText

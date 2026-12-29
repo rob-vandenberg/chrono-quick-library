@@ -16,12 +16,16 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 #include "chrono_quick/dialog/c_standard_button.h"
 
+#include "chrono_quick/program/c_program.h"
+
 #include <QCoreApplication>
+#include <QJSEngine>
 
 // --- Version ------------------------------------------------------------
-// c_standard_button.cpp 0.0.2
+// c_standard_button.cpp 0.0.10
 
 // --- Version history ----------------------------------------------------
+// v0.0.10: A text of C++ shown in QML follows a change of language at once
 // v0.0.2: Initial release
 
 namespace chrono_quick {
@@ -55,7 +59,21 @@ const char* englishWords(int button)
 
 } // namespace
 
-CStandardButton::CStandardButton(QObject* parent) : QObject(parent) {}
+CStandardButton::CStandardButton(QObject* parent) : QObject(parent)
+{
+    connect(CProgram::instance(), &CProgram::textsChanged, this, &CStandardButton::wordsChanged);
+}
+
+QJSValue CStandardButton::wordsInQml()
+{
+    QJSEngine* engine = qjsEngine(this);
+    if (engine != nullptr && m_words.isUndefined()) {
+        // The one that is asked has a parent, so the engine never deletes it.
+        const QJSValue maker = engine->evaluate(QStringLiteral("(function(asked) { return function(button) { return asked.wordsOf(button) } })"));
+        m_words = maker.call({engine->newQObject(new CStandardButton(this))});
+    }
+    return m_words;
+}
 
 QString CStandardButton::words(int button)
 {
