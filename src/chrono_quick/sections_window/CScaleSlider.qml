@@ -19,9 +19,10 @@ import QtQuick.Templates as T
 import QtQuick.Layouts
 
 // --- Version ------------------------------------------------------------
-// CScaleSlider.qml 0.0.2
+// CScaleSlider.qml 0.0.17
 
 // --- Version history ----------------------------------------------------
+// v0.0.17: neededTextWidth and textWidth, for sliders that stand below each other
 // v0.0.2: Initial release
 
 // A scale: the slider as long as its row, and at its right edge its value as "words" writes it, always as wide as the widest value, so
@@ -36,6 +37,9 @@ RowLayout {
     property real value: 100
     property var words: value => value + "%"
     property alias slider: slider
+    // The room its own widest value needs, and the room it keeps for it. Sliders below each other are equally long with the same room.
+    readonly property real neededTextWidth: Math.ceil(widest.advanceWidth * CScale.factor) + 1
+    property real textWidth: neededTextWidth
     signal chosen(real value)
     spacing: 8 * CScale.factor
     onValueChanged: slider.value = value
@@ -60,7 +64,7 @@ RowLayout {
         id: shown
         text: scale.words(slider.value)
         horizontalAlignment: Text.AlignRight
-        Layout.preferredWidth: Math.ceil(widest.advanceWidth * CScale.factor) + 1
+        Layout.preferredWidth: scale.textWidth
         Layout.alignment: Qt.AlignTop
         TextMetrics { id: widest; font: shown.font; text: scale.words(scale.to) }
     }

@@ -46,7 +46,7 @@ CGroupBox {
 | `CNumberField` | Whole numbers; with decimals: [below](#a-number-with-decimals). `from`, `to`, `stepSize`, `value`, `valueModified()`. Two arrows, the arrow keys, and typing; a typed number counts at Enter or when the field is left. The wheel doesn't change it |
 | `CDropDown` | `model`, `textRole`, `valueRole`, `currentIndex`, `currentValue`, `activated(index)`. As wide as its widest choice. The wheel doesn't change it. Its list opens inside the window ([pop-up placement](popup-placement.md)) |
 | `CSlider` | `from`, `to`, `stepSize`, `value`, `moved()`. `tickEvery: 10` draws a tick mark at every 10; `largerTick: 100` a larger one at that value. The wheel doesn't change it |
-| `CScaleSlider` | A `CSlider` with its value as a text at its right: `from`, `to`, `step`, `tickEvery`, `largerTick`, `value`, `words: value => value + "%"`; `chosen(value)` comes when the user lets go |
+| `CScaleSlider` | A `CSlider` with its value as a text at its right: `from`, `to`, `step`, `tickEvery`, `largerTick`, `value`, `words: value => value + "%"`; `textWidth` is the room for that text, by itself that of the widest value (`neededTextWidth`): sliders below each other get the same one; `chosen(value)` comes when the user lets go |
 
 ### A number with decimals
 

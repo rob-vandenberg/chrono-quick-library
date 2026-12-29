@@ -18,9 +18,10 @@ import QtQuick
 import QtQuick.Layouts
 
 // --- Version ------------------------------------------------------------
-// CGeneralSection.qml 0.0.14
+// CGeneralSection.qml 0.0.17
 
 // --- Version history ----------------------------------------------------
+// v0.0.17: The two sliders are equally long
 // v0.0.14: The slider "Font scaling", which hasFontScaling: false leaves out
 // v0.0.4: A name for the tests
 // v0.0.2: Initial release
@@ -41,6 +42,8 @@ CSettingsSection {
     property var mayReset: null
     // Lets the user export before a reset.
     property var exportFirst: window && window.importExport ? () => window.importExport.exportFile(window) : null
+    // The room both sliders keep for their value, so 100% and 0 points stand below each other.
+    readonly property real valueWidth: hasFontScaling ? Math.max(uiScaling.neededTextWidth, fontScaling.neededTextWidth) : uiScaling.neededTextWidth
     title: qsTr("General")
     settings: page.program
 
@@ -117,7 +120,9 @@ CSettingsSection {
             title: qsTr("User-interface scaling")
             Layout.fillWidth: true
             CScaleSlider {
+                id: uiScaling
                 width: parent.width
+                textWidth: page.valueWidth
                 largerTick: 100
                 value: page.program.scale
                 slider.Accessible.name: qsTr("User-interface scaling")
@@ -129,7 +134,9 @@ CSettingsSection {
             visible: page.hasFontScaling
             Layout.fillWidth: true
             CScaleSlider {
+                id: fontScaling
                 width: parent.width
+                textWidth: page.valueWidth
                 from: -4
                 to: 8
                 step: 1

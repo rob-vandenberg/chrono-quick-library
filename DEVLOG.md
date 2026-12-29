@@ -2,6 +2,10 @@
 
 One entry per version, newest first. An entry is never changed later.
 
+## 0.0.17 (29 December 2026)
+
+The two sliders on the page General are equally long, so 100% and 0 points stand below each other. Each kept room for its own widest value, and "+8 points" is wider than "200%"; now both keep the room of the wider one.
+
 ## 0.0.16 (29 December 2026)
 
 Two files of a trial, `p` and `p.cpp`, removed: they came into 0.0.15 by mistake, and nothing used them. What it taught: read the list of files before every commit.

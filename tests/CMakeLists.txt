@@ -1,7 +1,8 @@
 # --- Version ------------------------------------------------------------
-# CMakeLists.txt 0.0.15
+# CMakeLists.txt 0.0.17
 
 # --- Version history ----------------------------------------------------
+# v0.0.17: test_general_sliders
 # v0.0.15: test_window_order
 # v0.0.14: test_font_scaling
 # v0.0.12: test_web_reader; test_web_browser, in a build that can read as a browser
@@ -84,7 +85,7 @@ endif()
 qt_add_executable(test_in_windows test_in_windows.cpp)
 target_link_libraries(test_in_windows PRIVATE chrono_quick chrono_quickplugin Qt6::Test Qt6::QuickTest)
 # Qt splits the name of the file with the screen at a ":", so it stands there without its folder.
-foreach(name IN ITEMS settings language shortcuts files exchange updates panels formats own_parts font_scaling)
+foreach(name IN ITEMS settings language shortcuts files exchange updates panels formats own_parts font_scaling general_sliders)
     add_test(NAME test_${name} COMMAND test_in_windows -input "${CMAKE_CURRENT_SOURCE_DIR}/windows/tst_${name}.qml")
     set(home "${CMAKE_CURRENT_BINARY_DIR}/home/${name}")
     file(MAKE_DIRECTORY "${home}/config" "${home}/data" "${home}/cache")
