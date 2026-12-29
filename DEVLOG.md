@@ -2,6 +2,10 @@
 
 One entry per version, newest first. An entry is never changed later.
 
+## 0.0.16 (29 December 2026)
+
+Two files of a trial, `p` and `p.cpp`, removed: they came into 0.0.15 by mistake, and nothing used them. What it taught: read the list of files before every commit.
+
 ## 0.0.15 (29 December 2026)
 
 The windows of the UI Theme Editor: the samples Preferences and About no longer stay in front, and a program can add windows of its own (D-080). What it taught: a dialog without a window it belongs to is tied to the whole program, and `transientParent: null` doesn't prevent that, only the flags of a normal window do; and a test of the order of windows first waits until the window

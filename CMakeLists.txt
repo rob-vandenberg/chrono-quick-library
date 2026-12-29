@@ -1,10 +1,12 @@
 cmake_minimum_required(VERSION 3.21)
-project(chrono-quick-library VERSION 0.0.15 LANGUAGES CXX)
+project(chrono-quick-library VERSION 0.0.16 LANGUAGES CXX)
 
 # --- Version ------------------------------------------------------------
-# CMakeLists.txt 0.0.14
+# CMakeLists.txt 0.0.16
 
 # --- Version history ----------------------------------------------------
+# v0.0.16: Version 0.0.16
+# v0.0.15: Version 0.0.15
 # v0.0.14: The font scaling: all text of a program from 4 points smaller to 8 points larger (D-079)
 # v0.0.13: Version 0.0.13; the comments on how a program adds the library
 # v0.0.12: CWebReader; the option CHRONO_QUICK_WEB_BROWSER
