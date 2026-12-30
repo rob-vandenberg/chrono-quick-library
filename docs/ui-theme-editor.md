@@ -108,7 +108,7 @@ An application that opens the editor itself also shows its colors with every the
        qWarning("%s", qPrintable(problem));
    ```
 
-   The section is then there with every theme, the library theme too. A color that the open theme lacks shows the value of these files. That alone is no change; the next save writes it into the theme with all others. Colors that only the open theme has come after them.
+   The section is then there with every theme, the library theme too. A color that the open theme lacks shows the value of these files. That alone is no change; the next save writes it into the theme with all others. The page shows only the colors in these files. A theme can still hold colors of an older version of the application: those are not shown, since they do nothing in it, and a click doesn't find them. They stay in the theme, and every save writes them with their values unchanged, after the others. The same theme opened without the application shows them all.
 3. **A window that shows them**, given to the editor in [`ownWindows`](#the-windows-of-a-program). It takes all its colors from `ThemeEditor.colours`, so every change shows in it at once. `ofApplication()` is a function, so its binding reads `ThemeEditor.revision`:
 
    ```qml

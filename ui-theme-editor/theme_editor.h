@@ -32,9 +32,10 @@
 #include <optional>
 
 // --- Version ------------------------------------------------------------
-// theme_editor.h 0.0.19
+// theme_editor.h 0.0.21
 
 // --- Version history ----------------------------------------------------
+// v0.0.21: A colour that the program that opened the editor no longer has is not shown
 // v0.0.19: Several colours of an application in one row
 // v0.0.18: A section for every application the theme has colours of, and the themes and the windows of a program that opens the editor
 // v0.0.3: Initial release
@@ -206,6 +207,9 @@ private:
     void tellChanged();
     QVariantMap rowOf(const RoleRow& row) const;
     QVariantMap baseRow(chrono_quick::BaseColour base) const;
+    // Its colours on the page, in the order of the theme. Of the program that opened the editor only those in its own files: a theme can still
+    // hold colours of an older version, which stay in it but do nothing in the program.
+    QStringList shownColoursOf(const QString& application) const;
     // The rows of an application with several colours, as far as the theme has them.
     QList<ApplicationRow> rowsOf(const QString& application) const;
     // All rows of the application and its colours that are in no row; or only what was clicked.

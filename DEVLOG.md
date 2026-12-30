@@ -2,6 +2,10 @@
 
 One entry per version, newest first. An entry is never changed later.
 
+## 0.0.21 (30 December 2026)
+
+The page of an application that opens the UI Theme Editor leaves out colors that the application doesn't have, such as those of an older version (D-083). They stay in the theme and are only not shown, so saving, Undo and Reset defaults needed no change.
+
 ## 0.0.20 (30 December 2026)
 
 On the page of an application, the tick boxes and colors of the rows start in one line with those of the plain list. They stood 3 pixels to the right, the room for the frame of a clicked color; that room now stands outside the row.

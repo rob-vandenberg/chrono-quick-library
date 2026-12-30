@@ -85,6 +85,7 @@ decisions changed. "(assistant)": taken in autonomous mode; the owner can change
 80. [D-080](decisions/D-080.md) The windows of the UI Theme Editor: no sample stays in front, and a program can add its own
 81. [D-081](decisions/D-081.md) UI Theme Editor: the colors of any application
 82. [D-082](decisions/D-082.md) UI Theme Editor: several colors of an application in one row
+83. [D-083](decisions/D-083.md) UI Theme Editor: no colors that the application doesn't have
 
 ## Decisions of the Chrono C++ library that do not hold here
 

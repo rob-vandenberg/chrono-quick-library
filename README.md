@@ -549,6 +549,10 @@ The library itself is part of the program file. What must stand beside it:
 
 Every version that asks something of a program gets a paragraph here, newest first, in the same commit.
 
+### 0.0.21
+
+No program has to change anything. In a program that opens the UI Theme Editor, its page there shows only the colors in the files it hands over. Others in a user's theme stay in that theme.
+
 ### 0.0.19
 
 No program has to change anything.

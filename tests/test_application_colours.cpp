@@ -16,6 +16,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 #include "click_to_find.h"
 #include "editor_settings.h"
+#include "element_roles.h"
 #include "role_layout.h"
 #include "theme_editor.h"
 
@@ -39,9 +40,10 @@
 #include <memory>
 
 // --- Version ------------------------------------------------------------
-// test_application_colours.cpp 0.0.18
+// test_application_colours.cpp 0.0.21
 
 // --- Version history ----------------------------------------------------
+// v0.0.21: Colours that a program no longer has are not shown, and stay in the theme
 // v0.0.18: Initial release
 
 Q_IMPORT_QML_PLUGIN(Chrono_QuickPlugin)
@@ -61,6 +63,8 @@ private slots:
     void aChangeIsSavedAndComesBack();
     void numbersThatDoNotFitAreLeftOut();
     void aHandedOverApplicationIsInEveryTheme();
+    void coloursTheProgramNoLongerHasAreHidden_data();
+    void coloursTheProgramNoLongerHasAreHidden();
     void wrongFilesOfAnApplicationAreRefused();
     void theOpenSectionStaysValid();
     void theFilesOfAnApplicationItself();
@@ -254,7 +258,7 @@ void TestApplicationColours::aHandedOverApplicationIsInEveryTheme()
     const QString some = theme(u"some.json"_s, true, R"({"other": {"one": "#010101"}, "flight-deck": {"alarm": "#00ff00", "gauge_blue": "#0000ff"}})");
     QCOMPARE(editor.open(some, 1), QString());
     QCOMPARE(sections(editor), QStringList({u"Flight Deck"_s, u"Other"_s}));
-    QCOMPARE(rows(editor), QStringList({u"needle"_s, u"gauge_blue"_s, u"dial"_s, u"alarm"_s}));
+    QCOMPARE(rows(editor), all); // the program has no "alarm"
     QCOMPARE(editor.colour(blue), QColor(0, 0, 255));
     QCOMPARE(editor.colour(needle), QColor(255, 0, 0));
     QVERIFY(isUnchanged());
@@ -272,6 +276,97 @@ void TestApplicationColours::aHandedOverApplicationIsInEveryTheme()
     QVERIFY2(saved.has_value(), qPrintable(problem));
     QCOMPARE(saved->applicationColourNames(), QStringList({u"flight-deck/needle"_s, u"flight-deck/gauge_blue"_s, u"flight-deck/dial"_s, u"flight-deck/alarm"_s, u"other/one"_s}));
     QCOMPARE(saved->colour(u"flight-deck"_s, u"needle"_s), QColor(0, 255, 0));
+}
+
+void TestApplicationColours::coloursTheProgramNoLongerHasAreHidden_data()
+{
+    QTest::addColumn<bool>("dark");
+    QTest::addColumn<int>("space");
+    QTest::newRow("dark, HSV") << true << 0;
+    QTest::newRow("dark, RGB") << true << 1;
+    QTest::newRow("light, HSV") << false << 0;
+    QTest::newRow("light, RGB") << false << 1;
+}
+
+void TestApplicationColours::coloursTheProgramNoLongerHasAreHidden()
+{
+    QFETCH(const bool, dark);
+    QFETCH(const int, space);
+    // Of an older version: one with a value of its own, one that follows, and a row with one of them. Another application has an old name too.
+    const QString path = write(u"old.json"_s, R"({"ui-theme": {"theme": ")" + QByteArray(dark ? "dark" : "light") + R"(", "applications": {
+        "flight-deck": {"old_lamp": "#12345678", "dial": "#0000ff", "old_link": "warning", "needle": "#00ff00"},
+        "other": {"two": "#020202", "old_lamp": "#010101", "one": "accent"}}}})");
+    const QString old = u"application/flight-deck/old_lamp"_s;
+    const QString link = u"application/flight-deck/old_link"_s;
+    const QColor oldColour(0x12, 0x34, 0x56, 0x78);
+    const QStringList shown{u"needle"_s, u"gauge_blue"_s, u"dial"_s};
+    ThemeEditor editor(nullptr);
+    const QString light = theme(u"now-light.json"_s, false, gauges);
+    QCOMPARE(editor.useApplicationThemes(theme(u"now-dark.json"_s, true, gauges), light), QString());
+    QCOMPARE(editor.open(path, 1), QString());
+    openSection(editor);
+    QCOMPARE(rows(editor), shown);
+    openSection(editor, 1);
+    QCOMPARE(rows(editor), QStringList({u"two"_s, u"old_lamp"_s, u"one"_s}));
+    openSection(editor);
+
+    // Nothing in the editor touches them.
+    const auto isUntouched = [&] { return editor.colour(old) == oldColour && editor.isOwn(old) && !editor.isOwn(link) && editor.followed(link) == u"base/warning"_s; };
+    for (const bool all : {false, true}) {
+        editor.tickAll(all);
+        QCOMPARE(editor.isOwn(u"application/flight-deck/dial"_s), all);
+        QVERIFY(isUntouched());
+    }
+    editor.undo();
+    QVERIFY(isUntouched());
+    editor.resetToDefaults();
+    QVERIFY(isUntouched());
+    editor.tryColour(u"application/flight-deck/needle"_s, numbers(240, 255, 255));
+    editor.keep();
+    QVERIFY(isUntouched());
+
+    // A click: the shown one of two names; the one of the other application; with a hidden one alone, the colours of the library.
+    const auto click = [&editor](const QStringList& names) {
+        ClickedElement element;
+        element.name = u"Button"_s;
+        element.roles = {ColourRole::Text};
+        element.application.colours = names;
+        editor.show(element);
+    };
+    click({u"old_link"_s, u"needle"_s});
+    QCOMPARE(rows(editor), QStringList({u"needle"_s}));
+    click({u"old_lamp"_s});
+    QCOMPARE(rows(editor), QStringList({u"old_lamp"_s}));
+    QCOMPARE(firstBox(editor).value(u"name"_s).toString(), u"Other"_s);
+    for (const QString& name : {u"old_link"_s, u"flight-deck/old_lamp"_s}) {
+        click({name});
+        QCOMPARE(editor.page().value(u"title"_s).toString(), u"Clicked item: Button"_s);
+        QVERIFY(!firstBox(editor).contains(u"isApplication"_s));
+    }
+
+    // Saved over the file and in a new one, with the shown ones in the order of the program.
+    for (const QString& file : {path, m_folder.filePath(u"new-%1-%2.json"_s.arg(dark).arg(space))}) {
+        QCOMPARE(editor.save(file, space), QString());
+        QString problem;
+        const std::optional<ColourTable> saved = loadUiTheme(file, &problem);
+        QVERIFY2(saved.has_value(), qPrintable(problem));
+        QCOMPARE(saved->applicationColourNames(), QStringList({u"flight-deck/needle"_s, u"flight-deck/gauge_blue"_s, u"flight-deck/dial"_s, u"flight-deck/old_lamp"_s, u"flight-deck/old_link"_s,
+                                                              u"other/two"_s, u"other/old_lamp"_s, u"other/one"_s}));
+        QVERIFY(read(file).contains("\"old_lamp\": \"#12345678\""));
+        QVERIFY(read(file).contains("\"old_link\": \"warning\""));
+        // Without the program, everything is shown.
+        ThemeEditor alone(nullptr);
+        QCOMPARE(alone.open(file, space), QString());
+        openSection(alone);
+        QCOMPARE(rows(alone), shown + QStringList({u"old_lamp"_s, u"old_link"_s}));
+        QCOMPARE(alone.colour(old), oldColour);
+    }
+    // The files of the application itself show all they hold, also when the program that opened the editor has its name.
+    for (const bool side : {true, false})
+        theme(u"itself/src/ui-themes/ui-theme-%1.json"_s.arg(side ? u"dark"_s : u"light"_s), side, R"({"flight-deck": {"old_lamp": "#123456", "needle": "#00ff00"}})");
+    editor.openApplication(m_folder.filePath(u"itself"_s));
+    editor.setDark(dark);
+    QCOMPARE(rows(editor), QStringList({u"old_lamp"_s, u"needle"_s}));
 }
 
 void TestApplicationColours::wrongFilesOfAnApplicationAreRefused()
@@ -339,6 +434,15 @@ void TestApplicationColours::theFilesOfAnApplicationItself()
     QCOMPARE(rows(editor), QStringList({u"needle"_s, u"dial"_s, u"alarm"_s}));
     QVERIFY(editor.canChange() && editor.canTick());
     QCOMPARE(editor.colours()->ofApplication(u"cabin"_s, u"seat"_s), QColor(0x11, 0x22, 0x33));
+    // A name that both have, clicked in a window of that program, is its own colour.
+    ThemeEditor both(nullptr);
+    const QByteArray same = R"({"cabin": {"needle": "#112233"}})";
+    QCOMPARE(both.useApplicationThemes(theme(u"same-dark.json"_s, true, same), theme(u"same-light.json"_s, false, same)), QString());
+    both.openApplication(folder);
+    ClickedElement element;
+    element.application.colours = {u"needle"_s};
+    both.show(element);
+    QCOMPARE(firstBox(both).value(u"name"_s).toString(), u"Cabin"_s);
     for (const int locked : {0, 1, static_cast<int>(roleGroups().size()) + 2}) {
         editor.setGroup(locked);
         QCOMPARE(editor.group(), locked);

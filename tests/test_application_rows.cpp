@@ -39,9 +39,10 @@
 #include <tuple>
 
 // --- Version ------------------------------------------------------------
-// test_application_rows.cpp 0.0.20
+// test_application_rows.cpp 0.0.21
 
 // --- Version history ----------------------------------------------------
+// v0.0.21: A row has no colour that the program no longer has
 // v0.0.20: The tick boxes of the rows and of the plain list stand in one line
 // v0.0.19: Initial release
 
@@ -195,6 +196,13 @@ void TestApplicationRows::theRowsStandFirst()
     QCOMPARE(editor.open(write(u"without.json"_s, R"({"ui-theme": {"theme": "dark"}})"), 1), QString());
     QCOMPARE(shown(editor), m_all);
     QVERIFY(!editor.isUnsaved(true));
+    // Rows of a theme from an older version of the program, with a colour it no longer has.
+    ThemeEditor newer(nullptr);
+    const QByteArray now = R"({"ui-theme": {"theme": "%", "applications": {"flight-deck": {"needle": "#ff0000", "load_low": "#00c000"}}}})";
+    QCOMPARE(newer.useApplicationThemes(write(u"nd.json"_s, QByteArray(now).replace("%", "dark")), write(u"nl.json"_s, QByteArray(now).replace("%", "light"))), QString());
+    QCOMPARE(newer.open(theme(u"older.json"_s, true, rows), 1), QString());
+    openSection(newer);
+    QCOMPARE(shown(newer), QStringList({u"Load: up to 60%=load_low"_s, u"needle"_s}));
     // Without rows: the plain list.
     ThemeEditor plain(nullptr);
     QCOMPARE(plain.useApplicationThemes(theme(u"pd.json"_s, true), theme(u"pl.json"_s, false, rows)), QString());

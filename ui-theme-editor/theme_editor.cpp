@@ -38,9 +38,10 @@
 #include <functional>
 
 // --- Version ------------------------------------------------------------
-// theme_editor.cpp 0.0.19
+// theme_editor.cpp 0.0.21
 
 // --- Version history ----------------------------------------------------
+// v0.0.21: A colour that the program that opened the editor no longer has is not shown
 // v0.0.19: Several colours of an application in one row
 // v0.0.18: A section for every application the theme has colours of, and the themes and the windows of a program that opens the editor
 // v0.0.3: Initial release
@@ -324,6 +325,19 @@ QVariantMap ThemeEditor::rowOf(const RoleRow& row) const
     return map;
 }
 
+QStringList ThemeEditor::shownColoursOf(const QString& application) const
+{
+    QStringList colours = coloursOfApplication(theme(), application);
+    // The files of an application itself show all they hold.
+    if (!m_starting[0] || m_applications.contains(application))
+        return colours;
+    const QString start = application + QLatin1Char('/');
+    const QStringList& known = m_starting[0]->applicationColourNames();
+    if (std::any_of(known.begin(), known.end(), [&start](const QString& key) { return key.startsWith(start); }))
+        colours.removeIf([&](const QString& name) { return !known.contains(start + name); });
+    return colours;
+}
+
 QList<ApplicationRow> ThemeEditor::rowsOf(const QString& application) const
 {
     // The dark file of an application counts for both sides; a light one that was opened alone has only its own rows.
@@ -332,7 +346,7 @@ QList<ApplicationRow> ThemeEditor::rowsOf(const QString& application) const
                               : m_startingRows.contains(application) ? m_startingRows
                               : ofDark.contains(application)         ? ofDark
                                                                      : side().rows;
-    return rowsOfApplication(rows, application, coloursOfApplication(theme(), application));
+    return rowsOfApplication(rows, application, shownColoursOf(application));
 }
 
 QVariantMap ThemeEditor::applicationBox(const QString& application, bool isClicked) const
@@ -356,7 +370,7 @@ QVariantMap ThemeEditor::applicationBox(const QString& application, bool isClick
             continue;
         rows.append(QVariantMap{{QStringLiteral("name"), row.name}, {QStringLiteral("patches"), patches}, {QStringLiteral("isFound"), isNamed && m_isRowFramed}});
     }
-    for (const QString& name : coloursOfApplication(theme(), application)) {
+    for (const QString& name : shownColoursOf(application)) {
         if (inRows.contains(name) || (isClicked && (!m_clickedRow.isEmpty() || !m_clickedOfApplications.contains(start + name))))
             continue;
         rows.append(QVariantMap{{QStringLiteral("name"), applicationColourInWords(name)}, {QStringLiteral("codes"), name},
@@ -422,7 +436,13 @@ QVariantMap ThemeEditor::page() const
 QStringList ThemeEditor::keysNamed(const QStringList& names) const
 {
     // Those of the program that opened the editor come first in the theme, so a name alone is its colour.
-    const QStringList& all = theme().applicationColourNames();
+    QStringList all = theme().applicationColourNames();
+    QSet<QString> shown;
+    for (const QString& application : sections()) {
+        for (const QString& name : shownColoursOf(application))
+            shown.insert(application + QLatin1Char('/') + name);
+    }
+    all.removeIf([&shown](const QString& key) { return !shown.contains(key); });
     QStringList keys;
     for (const QString& name : names) {
         const auto key = std::find_if(all.begin(), all.end(), [&name](const QString& one) { return one == name || one.section(QLatin1Char('/'), 1) == name; });

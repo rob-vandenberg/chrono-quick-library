@@ -1,10 +1,11 @@
 cmake_minimum_required(VERSION 3.21)
-project(chrono-quick-library VERSION 0.0.20 LANGUAGES CXX)
+project(chrono-quick-library VERSION 0.0.21 LANGUAGES CXX)
 
 # --- Version ------------------------------------------------------------
-# CMakeLists.txt 0.0.20
+# CMakeLists.txt 0.0.21
 
 # --- Version history ----------------------------------------------------
+# v0.0.21: Version 0.0.21
 # v0.0.20: Version 0.0.20
 # v0.0.19: Version 0.0.19
 # v0.0.18: application_colour_places

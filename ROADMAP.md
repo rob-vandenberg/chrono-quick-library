@@ -14,4 +14,5 @@ The order is the owner's.
 10. Done: the windows of the UI Theme Editor, and those a program adds to it (0.0.15).
 11. Done: the colors of any application in the UI Theme Editor (0.0.18).
 12. Done: several colors of an application in one row of the UI Theme Editor (0.0.19).
-13. Later: Chrono Text and Chrono Thumbnails; a phone, for which the windows with sections need a narrow layout.
+13. Done: the page of an application without colors that it doesn't have (0.0.21).
+14. Later: Chrono Text and Chrono Thumbnails; a phone, for which the windows with sections need a narrow layout.
