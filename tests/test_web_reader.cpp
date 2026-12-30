@@ -26,6 +26,7 @@
 #include <QQmlComponent>
 #include <QQmlContext>
 #include <QQmlEngine>
+#include <QRandomGenerator>
 #include <QScopeGuard>
 #include <QSignalSpy>
 #include <QTemporaryDir>
@@ -33,9 +34,10 @@
 #include <QtQml/QQmlExtensionPlugin>
 
 // --- Version ------------------------------------------------------------
-// test_web_reader.cpp 0.0.12
+// test_web_reader.cpp 0.0.23
 
 // --- Version history ----------------------------------------------------
+// v0.0.23: Answers that break off, compressed ones too, and those that rightly have no body or another size
 // v0.0.12: Initial release
 
 Q_IMPORT_QML_PLUGIN(Chrono_QuickPlugin)
@@ -73,6 +75,8 @@ void write(const QString &path, const QByteArray &bytes)
 const QByteArray kGzip = QByteArray::fromHex(
     "1f8b08000000000002fff348cdc9c9d75128cf2fca49e1f218e58c724639a39c91cd0100524a6a1214050000");
 
+const QByteArray kGzipOfNothing = QByteArray::fromHex("1f8b08000000000002ff03000000000000000000");
+
 } // namespace
 
 class TestWebReader : public QObject
@@ -107,6 +111,12 @@ private slots:
     void a_compressed_answer_is_opened();
     void an_answer_goes_into_a_file_only_when_it_is_whole_data() { methods(); }
     void an_answer_goes_into_a_file_only_when_it_is_whole();
+    void an_answer_that_breaks_off_never_counts_as_whole_data() { methods(); }
+    void an_answer_that_breaks_off_never_counts_as_whole();
+    void a_large_compressed_answer_is_whole_or_broken_off_data() { methods(); }
+    void a_large_compressed_answer_is_whole_or_broken_off();
+    void an_answer_may_have_no_body_or_another_size_data() { methods(); }
+    void an_answer_may_have_no_body_or_another_size();
     void an_answer_that_is_too_large_is_refused_data() { methods(); }
     void an_answer_that_is_too_large_is_refused();
     void what_fails_has_its_own_reason_data() { methods(); }
@@ -465,6 +475,121 @@ void TestWebReader::an_answer_goes_into_a_file_only_when_it_is_whole()
     WebRequest request = m_reader->request(m_server->address(QStringLiteral("/whole")));
     request.file = m_folder.filePath(QStringLiteral("no such folder/file.bin"));
     QCOMPARE(answerOf(m_reader->read(request)).problem, Problem::FileNotWritten);
+}
+
+void TestWebReader::an_answer_that_breaks_off_never_counts_as_whole()
+{
+    QFETCH(Method, method);
+    WebCertificates::trustAlsoForTests(kCertificateOfTheServer);
+    CWebReader reader;
+    reader.setMethod(method);
+    const QByteArray packed = "HTTP/1.1 200 OK\r\nContent-Encoding: gzip\r\nContent-Length: " + QByteArray::number(kGzip.size()) + "\r\n\r\n";
+    const QList<std::pair<const char *, QByteArray>> answers{
+        {"nothing of the body", "HTTP/1.1 200 OK\r\nContent-Length: 10\r\n\r\n"},
+        {"half", "HTTP/1.1 200 OK\r\nContent-Length: 10\r\n\r\nhalf"},
+        {"all but one byte", "HTTP/1.1 200 OK\r\nContent-Length: 10\r\n\r\n123456789"},
+        {"half a page that is not there", "HTTP/1.1 404 Not Found\r\nContent-Length: 10\r\n\r\nhalf"},
+        {"half in chunks", "HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\na\r\nhalf"},
+        {"compressed, nothing of the body", packed},
+        {"compressed, only its beginning", packed + kGzip.left(10)},
+        {"compressed, half", packed + kGzip.left(kGzip.size() / 2)},
+        {"compressed, all but one byte", packed + kGzip.chopped(1)},
+    };
+    const QString file = m_folder.filePath(QStringLiteral("whole.bin"));
+    write(file, "the old one");
+    for (const bool isSecure : {false, true}) {
+        m_server = std::make_unique<WebServer>(isSecure);
+        for (const auto &[name, bytes] : answers) {
+            m_server->answer([bytes = bytes](QTcpSocket *socket, const auto &) { WebServer::send(socket, bytes); });
+            for (const bool intoFile : {false, true}) {
+                WebRequest request = reader.request(m_server->address());
+                if (intoFile)
+                    request.file = file;
+                const WebAnswer answer = answerOf(reader.read(request));
+                QVERIFY2(answer.problem == Problem::BrokenOff, qPrintable(QStringLiteral("%1: problem %2, status %3, secure %4, into a file %5").arg(QLatin1String(name)).arg(int(answer.problem)).arg(answer.status).arg(isSecure).arg(intoFile)));
+                QVERIFY2(answer.bytes.isEmpty() && answer.file.isEmpty(), name);
+                QCOMPARE(contentsOf(file), "the old one");
+            }
+        }
+    }
+    QCOMPARE(QDir(m_folder.path()).entryList({QStringLiteral("whole*")}, QDir::Files).size(), 1);
+}
+
+void TestWebReader::a_large_compressed_answer_is_whole_or_broken_off()
+{
+    THE_METHOD();
+    // One that hardly gets smaller and one that gets very small; both larger than what is kept on the way.
+    QRandomGenerator dice(23);
+    QByteArray noise(5 * 1024 * 1024, Qt::Uninitialized);
+    for (char &each : noise)
+        each = char(dice.bounded(256));
+    const QString file = m_folder.filePath(QStringLiteral("large.bin"));
+    for (const QByteArray &large : {noise, QByteArray(20 * 1024 * 1024, 'y')}) {
+        const QByteArray packed = qCompress(large).mid(4);  // without the size that Qt puts before it
+        const QByteArray head = "HTTP/1.1 200 OK\r\nContent-Encoding: deflate\r\nContent-Length: " + QByteArray::number(packed.size()) + "\r\n\r\n";
+        WebRequest request = m_reader->request(m_server->address());
+        request.file = file;
+        m_server->answer([&](QTcpSocket *socket, const auto &) { WebServer::send(socket, head + packed); });
+        QCOMPARE(answerOf(m_reader->read(request)).problem, Problem::NoProblem);
+        QVERIFY(contentsOf(file) == large);
+        write(file, "the old one");
+        m_server->answer([&](QTcpSocket *socket, const auto &) { WebServer::send(socket, head + packed.left(packed.size() / 2)); });
+        QCOMPARE(answerOf(m_reader->read(request)).problem, Problem::BrokenOff);
+        QCOMPARE(contentsOf(file), "the old one");
+    }
+}
+
+void TestWebReader::an_answer_may_have_no_body_or_another_size()
+{
+    THE_METHOD();
+    const QByteArray packed = "Content-Encoding: gzip\r\n";
+    const QByteArray size = "Content-Length: " + QByteArray::number(kGzip.size()) + "\r\n";
+    struct Case { const char *name; QByteArray verb; QByteArray answer; int status; QByteArray body; };
+    m_server->answer([packed](QTcpSocket *socket, const auto &) { WebServer::send(socket, WebServer::page(kGzip, packed)); });
+    const QByteArray unpacked = answerOf(m_reader->read(m_server->address())).bytes;
+    QVERIFY(unpacked.size() > kGzip.size());
+    const QList<Case> cases{
+        {"HEAD", "HEAD", "HTTP/1.1 200 OK\r\nContent-Length: 5000\r\n\r\n", 200, ""},
+        {"HEAD, compressed", "HEAD", "HTTP/1.1 200 OK\r\n" + packed + size + "\r\n", 200, ""},
+        {"204", "GET", "HTTP/1.1 204 No Content\r\n\r\n", 204, ""},
+        {"304", "GET", "HTTP/1.1 304 Not Modified\r\nContent-Length: 5000\r\n\r\n", 304, ""},
+        {"empty", "GET", "HTTP/1.1 200 OK\r\nContent-Length: 0\r\n\r\n", 200, ""},
+        {"no size", "GET", "HTTP/1.1 200 OK\r\nConnection: close\r\n\r\nall of it", 200, "all of it"},
+        {"in chunks", "GET", "HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n\r\n4\r\nall \r\n5\r\nof it\r\n0\r\n\r\n", 200, "all of it"},
+        {"compressed, no size", "GET", "HTTP/1.1 200 OK\r\nConnection: close\r\n" + packed + "\r\n" + kGzip, 200, unpacked},
+        {"compressed, in chunks", "GET", "HTTP/1.1 200 OK\r\nTransfer-Encoding: chunked\r\n" + packed + "\r\n" + QByteArray::number(kGzip.size(), 16) + "\r\n" + kGzip + "\r\n0\r\n\r\n", 200, unpacked},
+        {"compressed", "GET", "HTTP/1.1 200 OK\r\n" + packed + size + "\r\n" + kGzip, 200, unpacked},
+        {"compressed, nothing in it", "GET", "HTTP/1.1 200 OK\r\n" + packed + "Content-Length: 20\r\n\r\n" + kGzipOfNothing, 200, ""},
+        {"compressed, nothing in it, not there", "GET", "HTTP/1.1 404 Not Found\r\n" + packed + "Content-Length: 20\r\n\r\n" + kGzipOfNothing, 404, ""},
+    };
+    for (const Case &each : cases) {
+        m_server->answer([bytes = each.answer](QTcpSocket *socket, const auto &) { WebServer::send(socket, bytes); });
+        WebRequest request = m_reader->request(m_server->address());
+        request.verb = each.verb;
+        const WebAnswer answer = answerOf(m_reader->read(request));
+        QVERIFY2(answer.problem == Problem::NoProblem, each.name);
+        QCOMPARE(answer.status, each.status);
+        QCOMPARE(answer.bytes, each.body);
+    }
+    // What an answer that sends on says itself doesn't count.
+    m_server->answer([](QTcpSocket *socket, const WebServer::Request &request) {
+        WebServer::send(socket, request.path == "/end" ? WebServer::page("the end") : WebServer::page("go on", "Location: /end\r\n", "302 Found"));
+    });
+    QCOMPARE(answerOf(m_reader->read(m_server->address())).bytes, "the end");
+    // A compressed answer that comes in pieces, the end of it byte by byte.
+    m_server->answer([packed, size](QTcpSocket *socket, const auto &) {
+        socket->write("HTTP/1.1 200 OK\r\n" + packed + size + "\r\n");
+        auto *clock = new QTimer(socket);
+        QObject::connect(clock, &QTimer::timeout, socket, [socket, clock, place = qsizetype(0)]() mutable {
+            socket->write(kGzip.mid(place, 1));
+            if (++place < kGzip.size())
+                return;
+            clock->stop();
+            socket->disconnectFromHost();
+        });
+        clock->start(2);
+    });
+    QCOMPARE(answerOf(m_reader->read(m_server->address())).bytes, unpacked);
 }
 
 void TestWebReader::an_answer_that_is_too_large_is_refused()

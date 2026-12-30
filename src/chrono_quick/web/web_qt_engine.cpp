@@ -32,9 +32,10 @@
 #include <QTimer>
 
 // --- Version ------------------------------------------------------------
-// web_qt_engine.cpp 0.0.12
+// web_qt_engine.cpp 0.0.23
 
 // --- Version history ----------------------------------------------------
+// v0.0.23: An answer that is shorter than the site announced is broken off, also when Qt calls it whole
 // v0.0.12: Initial release
 
 namespace chrono_quick {
@@ -42,8 +43,47 @@ namespace chrono_quick {
 namespace {
 constexpr int kLook = 250;                        // milliseconds between two looks at the clock
 constexpr qint64 kLargestPiece = 256 * 1024;      // bytes taken at once
+constexpr qint64 kHeldBack = 16 * 1024;           // bytes: a smaller piece Qt would put in a buffer of its own first
 constexpr qint64 kLargestInQt = 4 * 1024 * 1024;  // bytes that Qt keeps for us before it waits
 }
+
+// Counts the bytes of a compressed answer as they came, before Qt opens them. Qt tells that number only with a signal of its own,
+// "readBufferFreed": each time something is read, all that came since the last time; and, between two of those, the size of a piece
+// out of which nothing could be opened, but not always. So the count is right when something was left to read at the end: read()
+// holds that back.
+class CompressedCounter : public QObject
+{
+    Q_OBJECT
+
+public:
+    explicit CompressedCounter(QNetworkReply *reply)
+        : QObject(reply)
+        , m_isTold(reply->metaObject()->indexOfSignal("readBufferFreed(qint64)") >= 0
+                   && connect(reply, SIGNAL(readBufferFreed(qint64)), this, SLOT(count(qint64)), Qt::DirectConnection))
+    {
+    }
+
+    bool isTold() const { return m_isTold; }
+    qint64 bytes() const { return m_read + m_waiting; }
+    void setReading(bool reads) { m_reads = reads; }
+
+private slots:
+    void count(qint64 size)
+    {
+        if (!m_reads) {
+            m_waiting += size;
+        } else if (size > 0) {
+            m_read += size;
+            m_waiting = 0;
+        }
+    }
+
+private:
+    bool m_isTold;
+    bool m_reads = false;
+    qint64 m_read = 0;
+    qint64 m_waiting = 0;
+};
 
 class WebQtEngine::Worker : public QObject
 {
@@ -79,6 +119,7 @@ private:
         QNetworkReply *reply = nullptr;  // null while the name of the site is asked for
         int redirects = 0;
         qint64 received = 0;
+        CompressedCounter *compressed = nullptr;  // goes with the reply
         bool certificateRefused = false;
         bool isSent = false;  // Qt sends only a few at a time to one site, and holds the others back
     };
@@ -99,6 +140,9 @@ private:
     void end(quint64 number);
     void finish(quint64 number, CWeb::Problem problem);
     static CWeb::Problem problemOf(const Running &running);
+    // Whether less came than the site announced. Qt doesn't always say so: of a compressed answer it forgets the announced size, and
+    // when all that came was there before Qt began to wait for it, the end of the connection counts as the end of the answer.
+    static bool isTooShort(const Running &running);
 
     WebListener m_listener;
     QHash<quint64, Running> m_running;
@@ -194,6 +238,7 @@ void WebQtEngine::Worker::sendNow(quint64 number)
     running.received = 0;
     running.isSent = false;
     reply->setReadBufferSize(kLargestInQt);
+    running.compressed = new CompressedCounter(reply);
 
     connect(reply, &QNetworkReply::sslErrors, this, [this, number] {
         if (const auto found = m_running.find(number); found != m_running.end())
@@ -288,8 +333,17 @@ void WebQtEngine::Worker::read(quint64 number)
     movedAt(found->request.address);
     // The size of a compressed answer says nothing about the size of what comes out of it.
     const qint64 size = found->reply->rawHeader("Content-Encoding").isEmpty() ? found->reply->rawHeader("Content-Length").toLongLong() : 0;
-    while (found->reply->bytesAvailable() > 0) {
-        const QByteArray piece = found->reply->read(kLargestPiece);
+    const bool isCompressed = found->reply->attribute(QNetworkRequest::OriginalContentLengthAttribute).isValid();
+    while (const qint64 there = found->reply->bytesAvailable()) {
+        const bool holdsBack = isCompressed && !found->reply->isFinished();
+        if (holdsBack && there <= kHeldBack) {
+            if (!sendsOn(*found))
+                found->receiver->moved(found->received + there, -1);
+            return;
+        }
+        found->compressed->setReading(true);
+        const QByteArray piece = found->reply->read(holdsBack ? qMin(kLargestPiece, there - 1) : kLargestPiece);
+        found->compressed->setReading(false);
         if (piece.isEmpty())
             return;
         if (sendsOn(*found))
@@ -341,10 +395,12 @@ void WebQtEngine::Worker::end(quint64 number)
         if (found->reply->isOpen())
             read(number);
     }
-    if (sendsOn(*found))
+    if (sendsOn(*found)) {
         goOn(number);
-    else
-        finish(number, problemOf(*found));
+        return;
+    }
+    const CWeb::Problem problem = problemOf(*found);
+    finish(number, problem == CWeb::Problem::NoProblem && isTooShort(*found) ? CWeb::Problem::BrokenOff : problem);
 }
 
 void WebQtEngine::Worker::finish(quint64 number, CWeb::Problem problem)
@@ -359,6 +415,20 @@ void WebQtEngine::Worker::finish(quint64 number, CWeb::Problem problem)
     if (running.manager != m_network)
         running.manager->deleteLater();
     running.receiver->finish(problem, running.request.address);
+}
+
+bool WebQtEngine::Worker::isTooShort(const Running &running)
+{
+    const int status = running.receiver->status();
+    if (running.request.verb == "HEAD" || status == 204 || status == 304)
+        return false;  // these announce the size of what they leave out
+    bool isAnnounced = false;
+    qint64 size = running.reply->rawHeader("Content-Length").toLongLong(&isAnnounced);
+    if (isAnnounced)
+        return running.received < size;
+    // Qt opened the answer itself: it keeps the size of the compressed bytes here.
+    size = running.reply->attribute(QNetworkRequest::OriginalContentLengthAttribute).toLongLong(&isAnnounced);
+    return isAnnounced && running.compressed->isTold() && running.compressed->bytes() < size;
 }
 
 CWeb::Problem WebQtEngine::Worker::problemOf(const Running &running)
@@ -424,3 +494,5 @@ void WebQtEngine::forgetCookies()
 }
 
 } // namespace chrono_quick
+
+#include "web_qt_engine.moc"

@@ -2,6 +2,11 @@
 
 One entry per version, newest first. An entry is never changed later.
 
+## 0.0.23 (30 December 2026)
+
+`CWebReader` refuses every answer that is shorter than the website announced, with `BrokenOff`; the old file stays. With the method QtNetwork, Qt itself called two kinds of broken-off answers whole. First, every compressed one: Qt removes the announced size of the compressed bytes, and then takes the end of the connection for the end of the answer.
+Second, now and then one over plain http: when the first part was there before Qt began to wait for it, Qt wants to send the request again when the connection closes, and at the same moment ends the reply without an error. The reader now compares the sizes itself. The method Browser already noticed every such break.
+
 ## 0.0.22 (30 December 2026)
 
 A click on a row name that two applications have finds the row of the application that opened the UI Theme Editor, as for the names of colors. And the tests with a real window manager can run at the same moment: `tests/under_kwin.sh` looked for a free screen number and only then started its X server, so two tests could choose the same one. One of the servers was refused, its
