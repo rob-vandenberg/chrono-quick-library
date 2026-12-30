@@ -34,13 +34,15 @@
 #include <QTemporaryDir>
 #include <QtTest>
 
+#include <functional>
 #include <memory>
 #include <tuple>
 
 // --- Version ------------------------------------------------------------
-// test_application_rows.cpp 0.0.19
+// test_application_rows.cpp 0.0.20
 
 // --- Version history ----------------------------------------------------
+// v0.0.20: The tick boxes of the rows and of the plain list stand in one line
 // v0.0.19: Initial release
 
 Q_IMPORT_QML_PLUGIN(Chrono_QuickPlugin)
@@ -129,6 +131,49 @@ private:
         for (QQuickItem* child : root->childItems())
             all << itemsNamed(child, name);
         return all;
+    }
+
+    // The tick boxes that stand first on their line, and the colours below them, all start where those of the plain list do.
+    static void checkInLine(QQuickWindow* window, const QByteArray& where)
+    {
+        const std::function<QQuickItem*(QQuickItem*)> colourIn = [&colourIn](QQuickItem* item) -> QQuickItem* {
+            if (item->isVisible() && (item->property("colourKey").isValid() || item->property("followed").isValid()))
+                return item;
+            for (QQuickItem* child : item->childItems()) {
+                if (QQuickItem* found = colourIn(child))
+                    return found;
+            }
+            return nullptr;
+        };
+        const auto placeOf = [](const QQuickItem* item) { return item->mapToScene(QPointF()).x(); };
+        const QList<QQuickItem*> patches = itemsNamed(window->contentItem(), u"patch"_s);
+        QList<QQuickItem*> plain;
+        for (QQuickItem* tick : itemsNamed(window->contentItem(), u"ownColours"_s)) {
+            if (!patches.contains(tick->parentItem()))
+                plain << tick;
+        }
+        QVERIFY2(!patches.isEmpty() && plain.size() == 1, where.constData());
+        const double tickAt = placeOf(plain.constFirst());
+        // The tick box of a plain row stands in its first line, the colour in the row itself.
+        const double colourAt = placeOf(colourIn(plain.constFirst()->parentItem()->parentItem()));
+        int first = 0;
+        for (QQuickItem* patch : patches) {
+            if (patch->x() > 0)
+                continue;
+            ++first;
+            const double tick = placeOf(itemsNamed(patch, u"ownColours"_s).constFirst());
+            const double colour = placeOf(colourIn(patch));
+            QVERIFY2(qAbs(tick - tickAt) < 0.01 && qAbs(colour - colourAt) < 0.01,
+                     (where + ": " + QByteArray::number(tick) + " and " + QByteArray::number(tickAt) + ", " + QByteArray::number(colour) + " and " + QByteArray::number(colourAt)).constData());
+        }
+        QVERIFY2(first >= 2, where.constData());
+        // Nothing cuts off the frame of a clicked colour.
+        const QList<QQuickItem*> frames = itemsNamed(window->contentItem(), u"patchFrame"_s);
+        QVERIFY2(!frames.isEmpty(), where.constData());
+        for (const QQuickItem* frame : frames) {
+            for (const QQuickItem* around = frame->parentItem(); around != nullptr; around = around->parentItem())
+                QVERIFY2(!around->clip() || placeOf(frame) >= placeOf(around), where.constData());
+        }
     }
 
     const QStringList m_all{u"Load: up to 60%=load_low, 61 to 80%=load_medium, above 80%=load_high"_s, u"alarm_Lamp: On=load_high, Off=dial"_s, u"needle"_s};
@@ -407,6 +452,22 @@ void TestApplicationRows::whatDoesNotFitGoesOnTheNextLine()
     element.application.colourNow = u"load_low"_s;
     editor.show(element);
     QTRY_COMPARE(itemsNamed(window->contentItem(), u"patchFrame"_s).size(), 1);
+
+    // Rows with a plain list below them: everything starts in one line. The clicked colour keeps its frame on the page of the section.
+    QCOMPARE(editor.useApplicationThemes(theme(u"line.json"_s, true, rows), theme(u"sl.json"_s, false)), QString());
+    openSection(editor);
+    for (const int percent : {100, 150}) {
+        for (const int larger : {0, 8}) {
+            setProgramScale(percent);
+            setProgramFontScaling(larger);
+            QTest::qWait(50);
+            checkInLine(window, QByteArray::number(percent) + "%, +" + QByteArray::number(larger));
+            if (QTest::currentTestFailed())
+                return;
+            if (!picture.isEmpty())
+                QVERIFY(window->grabWindow().save(picture + u"-line-%1-%2.png"_s.arg(percent).arg(larger)));
+        }
+    }
     window->setProperty("isClosingAll", true);
 }
 

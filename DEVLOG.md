@@ -2,6 +2,10 @@
 
 One entry per version, newest first. An entry is never changed later.
 
+## 0.0.20 (30 December 2026)
+
+On the page of an application, the tick boxes and colors of the rows start in one line with those of the plain list. They stood 3 pixels to the right, the room for the frame of a clicked color; that room now stands outside the row.
+
 ## 0.0.19 (30 December 2026)
 
 Several colors of an application in one row of the UI Theme Editor (D-082). What it taught: a part of a theme file that the library doesn't know is lost when the theme is saved over it, because the section is made anew, so the rows are put back as the text they were. The names in the code stand after the name of the row, as in all other rows: after each heading
