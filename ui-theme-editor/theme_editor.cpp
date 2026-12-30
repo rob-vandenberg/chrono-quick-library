@@ -38,9 +38,10 @@
 #include <functional>
 
 // --- Version ------------------------------------------------------------
-// theme_editor.cpp 0.0.21
+// theme_editor.cpp 0.0.22
 
 // --- Version history ----------------------------------------------------
+// v0.0.22: A row that two applications have is that of the program that opened the editor
 // v0.0.21: A colour that the program that opened the editor no longer has is not shown
 // v0.0.19: Several colours of an application in one row
 // v0.0.18: A section for every application the theme has colours of, and the themes and the windows of a program that opens the editor
@@ -459,7 +460,8 @@ void ThemeEditor::show(const ClickedElement& element)
     QStringList keys;
     QString clickedRow;
     if (!named.row.isEmpty()) {
-        for (const QString& application : sections()) {
+        // In the order of the theme, as for the names of colours: the program that opened the editor comes first.
+        for (const QString& application : applicationsIn(theme())) {
             for (const ApplicationRow& row : rowsOf(application)) {
                 if (!clickedRow.isEmpty() || (named.row != row.name && named.row != application + QLatin1Char('/') + row.name))
                     continue;

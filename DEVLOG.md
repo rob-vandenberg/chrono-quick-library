@@ -2,6 +2,11 @@
 
 One entry per version, newest first. An entry is never changed later.
 
+## 0.0.22 (30 December 2026)
+
+A click on a row name that two applications have finds the row of the application that opened the UI Theme Editor, as for the names of colors. And the tests with a real window manager can run at the same moment: `tests/under_kwin.sh` looked for a free screen number and only then started its X server, so two tests could choose the same one. One of the servers was refused, its
+test used the other's server without knowing it, and lost its screen when the other test ended. Now the server claims the number.
+
 ## 0.0.21 (30 December 2026)
 
 The page of an application that opens the UI Theme Editor leaves out colors that the application doesn't have, such as those of an older version (D-083). They stay in the theme and are only not shown, so saving, Undo and Reset defaults needed no change.

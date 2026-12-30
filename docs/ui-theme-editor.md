@@ -157,7 +157,7 @@ Colors that belong together can stand side by side in one row, such as those of 
    1. Empty: all is well.
    2. It starts with `Warning: `: the files are used, but something in the rows was left out. Each mistake has its own line: a color that the application doesn't have, a row without colors left, a second row with the same name, or something that isn't in the form above. A color that is in no row any more stands in the plain list.
    3. Anything else: the files are refused, for the reason it gives, and the editor has none of their colors.
-3. **Name the row** on an element of the application's window, in `applicationRow`. A click on the element shows exactly that row. When two applications have a row with the same name: `"chrono-example/Load"`. An element that names colors in `applicationColours` shows every row that has one of them, whole.
+3. **Name the row** on an element of the application's window, in `applicationRow`. A click on the element shows exactly that row. When two applications have a row with the same name, it is the row of the application that opened the editor; `"chrono-example/Load"` names one exactly. An element that names colors in `applicationColours` shows every row that has one of them, whole.
 4. **Say which color it has now**, when it changes, in `applicationColourNow`. It is read at the moment of the click, and that color gets the frame. Without it, or when that color isn't in what the click shows, the frame is around what was named: the row's name, or the colors.
 
    ```qml

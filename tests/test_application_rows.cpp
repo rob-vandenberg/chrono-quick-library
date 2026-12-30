@@ -39,9 +39,10 @@
 #include <tuple>
 
 // --- Version ------------------------------------------------------------
-// test_application_rows.cpp 0.0.21
+// test_application_rows.cpp 0.0.22
 
 // --- Version history ----------------------------------------------------
+// v0.0.22: A row that two applications have
 // v0.0.21: A row has no colour that the program no longer has
 // v0.0.20: The tick boxes of the rows and of the plain list stand in one line
 // v0.0.19: Initial release
@@ -74,6 +75,7 @@ private slots:
     void mistakesAreLeftOutAndTold();
     void aFileKeepsItsRows();
     void otherFilesWithRows();
+    void aRowThatTwoApplicationsHave();
     void aClickFindsTheRow();
     void whatDoesNotFitGoesOnTheNextLine();
 
@@ -326,6 +328,34 @@ void TestApplicationRows::otherFilesWithRows()
     QCOMPARE(editor.open(theme(u"alone.json"_s, false, rows), 1), QString());
     openSection(editor);
     QCOMPARE(shown(editor), m_all);
+}
+
+void TestApplicationRows::aRowThatTwoApplicationsHave()
+{
+    // The program that opened the editor, and the files of another application, each with a row "Load".
+    const QByteArray cabin = R"({"ui-theme": {"theme": "%", "application-rows": {"cabin": [{"name": "Load", "colors": [{"heading": "seats", "color": "seat"}]}]},
+        "applications": {"cabin": {"seat": "#112233"}}}})";
+    ThemeEditor editor(nullptr);
+    QCOMPARE(editor.useApplicationThemes(write(u"cabin-dark.json"_s, QByteArray(cabin).replace("%", "dark")), write(u"cabin-light.json"_s, QByteArray(cabin).replace("%", "light"))), QString());
+    theme(u"both/src/ui-themes/ui-theme-dark.json"_s, true, rows);
+    theme(u"both/src/ui-themes/ui-theme-light.json"_s, false);
+    editor.openApplication(m_folder.filePath(u"both"_s));
+    QVERIFY(editor.editsApplication());
+    const auto click = [&editor](const QString& row) {
+        ClickedElement element;
+        element.application.row = row;
+        editor.show(element);
+        return shown(editor);
+    };
+    const QStringList own{u"Load*: seats=seat"_s};
+    const QStringList other{u"Load*: up to 60%=load_low, 61 to 80%=load_medium, above 80%=load_high"_s};
+    for (const bool dark : {true, false}) {
+        editor.setDark(dark);
+        QCOMPARE(click(u"Load"_s), own);
+        QCOMPARE(click(u"cabin/Load"_s), own);
+        QCOMPARE(click(u"flight-deck/Load"_s), other);
+        QCOMPARE(click(u"alarm_Lamp"_s), QStringList({u"alarm_Lamp*: On=load_high, Off=dial"_s})); // only the other one has it
+    }
 }
 
 void TestApplicationRows::aClickFindsTheRow()
