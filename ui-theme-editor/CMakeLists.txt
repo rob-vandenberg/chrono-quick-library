@@ -1,7 +1,8 @@
 # --- Version ------------------------------------------------------------
-# CMakeLists.txt 0.0.15
+# CMakeLists.txt 0.0.19
 
 # --- Version history ----------------------------------------------------
+# v0.0.19: application_rows
 # v0.0.15: A program that opens the editor itself can add this folder
 # v0.0.11: The icon in the program file on Windows, and in the menu of a Linux desktop once installed
 # v0.0.7: Without the warnings of Qt's own headers on Windows
@@ -20,6 +21,7 @@ qt_add_qml_module(chrono_ui_theme_editor_parts
     VERSION 1.0
     OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}/qml/Chrono/UiThemeEditor"
     SOURCES
+        application_rows.cpp application_rows.h
         application_theme.cpp application_theme.h
         click_to_find.cpp click_to_find.h
         colour_names.cpp colour_names.h

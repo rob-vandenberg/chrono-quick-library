@@ -20,9 +20,10 @@ import Chrono.Quick
 import Chrono.UiThemeEditor
 
 // --- Version ------------------------------------------------------------
-// ThemePage.qml 0.0.18
+// ThemePage.qml 0.0.19
 
 // --- Version history ----------------------------------------------------
+// v0.0.19: Rows with several colours of an application
 // v0.0.18: The colours of an application in one plain list
 // v0.0.14: Follows the font scaling, and scrolls sideways when larger text needs it
 // v0.0.3: Initial release
@@ -47,7 +48,7 @@ Flickable {
         places.foreground = 24 * CScale.factor + (preview > 0 ? preview + gap : 0)
         places.background = places.foreground + (places.foregroundWidth > 0 ? places.foregroundWidth + gap : 0)
         places.border = places.background + (places.backgroundWidth > 0 ? places.backgroundWidth + gap : 0)
-        places.all = places.border + places.borderWidth
+        places.all = Math.max(places.border + places.borderWidth, allRows.some(row => row.patches !== undefined) ? PickerWidths.colour + 30 * CScale.factor : 0)
         return places
     }
     readonly property real baseNames: {
@@ -128,7 +129,11 @@ Flickable {
                         BaseRow { required property var modelData; entry: modelData; nameWidth: view.baseNames; width: parent.width }
                     }
                     Repeater {
-                        model: box.modelData.isBase ? [] : box.modelData.rows
+                        model: box.modelData.isApplication ? box.modelData.rows.filter(row => row.patches !== undefined) : []
+                        PatchRow { required property var modelData; entry: modelData; width: parent.width }
+                    }
+                    Repeater {
+                        model: box.modelData.isBase ? [] : box.modelData.rows.filter(row => row.patches === undefined)
                         RoleRow { required property var modelData; entry: modelData; columns: view.columns; width: parent.width }
                     }
                 }

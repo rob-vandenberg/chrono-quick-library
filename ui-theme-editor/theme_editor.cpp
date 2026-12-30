@@ -16,6 +16,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 #include "theme_editor.h"
 
+#include "application_rows.h"
 #include "application_theme.h"
 #include "colour_names.h"
 #include "element_roles.h"
@@ -37,9 +38,10 @@
 #include <functional>
 
 // --- Version ------------------------------------------------------------
-// theme_editor.cpp 0.0.18
+// theme_editor.cpp 0.0.19
 
 // --- Version history ----------------------------------------------------
+// v0.0.19: Several colours of an application in one row
 // v0.0.18: A section for every application the theme has colours of, and the themes and the windows of a program that opens the editor
 // v0.0.3: Initial release
 
@@ -171,8 +173,20 @@ QString ThemeEditor::useApplicationThemes(const QString& darkFile, const QString
     const auto names = [](const chrono_quick::ColourTable& theme) { return QSet<QString>(theme.applicationColourNames().begin(), theme.applicationColourNames().end()); };
     if (names(*themes[0]) != names(*themes[1]))
         return QStringLiteral("%1 and %2 name different colors.").arg(darkFile, lightFile);
+    // What is wrong in the rows refuses nothing: it is left out.
+    QStringList mistakes;
+    const QJsonObject rows = applicationRowsIn(darkFile, &mistakes);
+    for (auto application = rows.begin(); application != rows.end(); ++application) {
+        QStringList colours;
+        for (const QString& key : themes[0]->applicationColourNames()) {
+            if (key.section(QLatin1Char('/'), 0, 0) == application.key())
+                colours.append(key.section(QLatin1Char('/'), 1));
+        }
+        rowsOfApplication(rows, application.key(), colours, &mistakes);
+    }
     const QString open = openSection();
     m_starting = themes;
+    m_startingRows = rows;
     for (Side& side : m_sides) {
         for (EditedTheme* theme : {&side.theme, &side.kept, &side.defaults})
             complete(*theme);
@@ -180,7 +194,7 @@ QString ThemeEditor::useApplicationThemes(const QString& darkFile, const QString
     keepSection(open);
     emit pageChanged();
     tellChanged();
-    return {};
+    return mistakes.isEmpty() ? QString() : QStringLiteral("Warning: %1 is used, but not all of its \"application-rows\":\n").arg(darkFile) + mistakes.join(QLatin1Char('\n'));
 }
 
 void ThemeEditor::complete(EditedTheme& theme) const
@@ -310,20 +324,48 @@ QVariantMap ThemeEditor::rowOf(const RoleRow& row) const
     return map;
 }
 
-QVariantMap ThemeEditor::applicationBox(const QString& application, const QStringList& keys) const
+QList<ApplicationRow> ThemeEditor::rowsOf(const QString& application) const
 {
+    // The dark file of an application counts for both sides; a light one that was opened alone has only its own rows.
+    const QJsonObject& ofDark = m_sides[0].rows;
+    const QJsonObject& rows = m_applications.contains(application) ? ofDark
+                              : m_startingRows.contains(application) ? m_startingRows
+                              : ofDark.contains(application)         ? ofDark
+                                                                     : side().rows;
+    return rowsOfApplication(rows, application, coloursOfApplication(theme(), application));
+}
+
+QVariantMap ThemeEditor::applicationBox(const QString& application, bool isClicked) const
+{
+    const QString start = application + QLatin1Char('/');
     QVariantList rows;
+    QStringList inRows;
+    for (const ApplicationRow& row : rowsOf(application)) {
+        const bool isNamed = m_clickedRow == start + row.name;
+        bool hasClicked = false;
+        QVariantList patches;
+        for (const ApplicationPatch& patch : row.patches) {
+            const QString name = start + patch.colour;
+            hasClicked = hasClicked || m_clickedOfApplications.contains(name);
+            inRows.append(patch.colour);
+            patches.append(QVariantMap{{QStringLiteral("heading"), patch.heading}, {QStringLiteral("codes"), patch.colour},
+                                       {QStringLiteral("key"), QStringLiteral("application/") + name},
+                                       {QStringLiteral("isFound"), m_framedOfApplications.contains(name)}});
+        }
+        if (isClicked && !(m_clickedRow.isEmpty() ? hasClicked : isNamed))
+            continue;
+        rows.append(QVariantMap{{QStringLiteral("name"), row.name}, {QStringLiteral("patches"), patches}, {QStringLiteral("isFound"), isNamed && m_isRowFramed}});
+    }
     for (const QString& name : coloursOfApplication(theme(), application)) {
-        const bool isClicked = m_clickedOfApplications.contains(application + QLatin1Char('/') + name);
-        if (!keys.isEmpty() && !keys.contains(application + QLatin1Char('/') + name))
+        if (inRows.contains(name) || (isClicked && (!m_clickedRow.isEmpty() || !m_clickedOfApplications.contains(start + name))))
             continue;
         rows.append(QVariantMap{{QStringLiteral("name"), applicationColourInWords(name)}, {QStringLiteral("codes"), name},
-                                {QStringLiteral("foreground"), QStringList{QStringLiteral("application/") + application + QLatin1Char('/') + name}},
-                                {QStringLiteral("isFound"), isClicked}});
+                                {QStringLiteral("foreground"), QStringList{QStringLiteral("application/") + start + name}},
+                                {QStringLiteral("isFound"), m_framedOfApplications.contains(start + name)}});
     }
     QVariantMap all = box(applicationInWords(application), rows);
     all.insert(QStringLiteral("isApplication"), true);
-    all.insert(QStringLiteral("isPlain"), keys.isEmpty());
+    all.insert(QStringLiteral("isPlain"), !isClicked);
     return all;
 }
 
@@ -352,7 +394,7 @@ QVariantMap ThemeEditor::page() const
         }
         if (!m_clickedOfApplications.isEmpty()) {
             for (const QString& application : sections()) {
-                const QVariantMap clicked = applicationBox(application, m_clickedOfApplications);
+                const QVariantMap clicked = applicationBox(application, true);
                 if (!clicked.value(QStringLiteral("rows")).toList().isEmpty())
                     boxes.append(clicked);
             }
@@ -392,19 +434,46 @@ QStringList ThemeEditor::keysNamed(const QStringList& names) const
 
 void ThemeEditor::show(const ClickedElement& element)
 {
-    if (const QStringList keys = keysNamed(element.applicationColours); !keys.isEmpty()) {
+    const NamedByElement& named = element.application;
+    const QString now = keysNamed({named.colourNow}).value(0);
+    QStringList keys;
+    QString clickedRow;
+    if (!named.row.isEmpty()) {
+        for (const QString& application : sections()) {
+            for (const ApplicationRow& row : rowsOf(application)) {
+                if (!clickedRow.isEmpty() || (named.row != row.name && named.row != application + QLatin1Char('/') + row.name))
+                    continue;
+                clickedRow = application + QLatin1Char('/') + row.name;
+                for (const ApplicationPatch& patch : row.patches)
+                    keys.append(application + QLatin1Char('/') + patch.colour);
+            }
+        }
+    }
+    if (clickedRow.isEmpty())
+        keys = keysNamed(named.colours);
+    // The colour of the moment alone is what the element names.
+    if (keys.isEmpty() && !now.isEmpty())
+        keys.append(now);
+    if (!keys.isEmpty()) {
         m_clicked.clear();
         m_framed.clear();
         m_clickedName.clear();
         m_clickedBase.reset();
         m_clickedOfApplications = keys;
+        m_clickedRow = clickedRow;
         m_group = -1;
+        // The colour of the moment has the frame when it is among those shown; else what was named has it.
+        const bool showsNow = !now.isEmpty() && shownKeys().contains(QStringLiteral("application/") + now);
+        m_isRowFramed = !showsNow;
+        m_framedOfApplications = showsNow ? QStringList{now} : clickedRow.isEmpty() ? keys : QStringList();
         emit pageChanged();
         return;
     }
     if (element.roles.isEmpty() && !element.base)
         return;
     m_clickedOfApplications.clear();
+    m_framedOfApplications.clear();
+    m_clickedRow.clear();
     m_clicked = element.roles;
     m_framed = element.part.isEmpty() ? element.roles : element.part;
     m_clickedName = element.name;
@@ -552,6 +621,8 @@ QStringList ThemeEditor::shownKeys() const
         for (const QVariant& row : one.toMap().value(QStringLiteral("rows")).toList()) {
             for (const char* column : {"foreground", "background", "border"})
                 keys.append(row.toMap().value(QLatin1String(column)).toStringList());
+            for (const QVariant& patch : row.toMap().value(QStringLiteral("patches")).toList())
+                keys.append(patch.toMap().value(QStringLiteral("key")).toString());
         }
     }
     return keys;
@@ -615,7 +686,7 @@ std::optional<EditedTheme> ThemeEditor::themeIn(const QString& path, ColourSpace
     return theme;
 }
 
-void ThemeEditor::begin(const EditedTheme& theme, const QString& file)
+void ThemeEditor::begin(const EditedTheme& theme, const QString& file, const QJsonObject& rows)
 {
     // As it was opened: nothing to save, a fresh Undo, and Reset defaults comes back to it.
     Side& side = sideOf(theme.isDark());
@@ -624,6 +695,7 @@ void ThemeEditor::begin(const EditedTheme& theme, const QString& file)
     side.kept = side.theme;
     side.defaults = side.theme;
     side.file = file;
+    side.rows = rows;
     side.history.clear();
     side.isSettled = true;
 }
@@ -632,7 +704,7 @@ void ThemeEditor::start(const EditedTheme& theme, const QString& file)
 {
     const QString open = openSection();
     leaveApplication(theme.isDark());
-    begin(theme, file);
+    begin(theme, file, applicationRowsIn(file));
     if (theme.isDark() != m_isDark) {
         showSide(theme.isDark(), open);
         return;
@@ -647,7 +719,7 @@ void ThemeEditor::leaveApplication(bool newIsDark)
     if (!editsApplication())
         return;
     m_applications.clear();
-    begin(builtInTheme(!newIsDark), QString());
+    begin(builtInTheme(!newIsDark), QString(), {});
     sideOf(!newIsDark).isSettled = false;
 }
 
@@ -762,8 +834,8 @@ void ThemeEditor::openApplication(const QString& folder)
     // Files that give no colour of its own: the section has the name of the folder, and no rows.
     if (m_applications.isEmpty())
         m_applications.append(QFileInfo(folder).fileName());
-    begin(*dark, applicationThemeFile(folder, true));
-    begin(*light, applicationThemeFile(folder, false));
+    begin(*dark, applicationThemeFile(folder, true), applicationRowsIn(applicationThemeFile(folder, true)));
+    begin(*light, applicationThemeFile(folder, false), {});
     m_group = static_cast<int>(roleGroups().size()) + 1;
     emit pageChanged();
     tellChanged();

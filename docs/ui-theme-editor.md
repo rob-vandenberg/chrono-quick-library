@@ -99,7 +99,7 @@ An application that opens the editor itself also shows its colors with every the
    ```
 
    `chrono-example` becomes "Chrono Example" in the list, and `gauge_blue` the row "Gauge blue". The same files serve the application itself, through [`useApplicationColours()`](look-and-scaling.md).
-2. **Hand them over** in C++, after the `ThemeEditor` is made and before the window of the editor is loaded. The files can be in the resources of the program or on disk. The answer is empty, or says in words what is wrong with them:
+2. **Hand them over** in C++, after the `ThemeEditor` is made and before the window of the editor is loaded. The files can be in the resources of the program or on disk. The answer is empty, or says in words what is wrong with them. One that starts with `Warning: ` is about [the rows](#several-colors-in-one-row), and the files are used; any other means that they are refused:
 
    ```cpp
    ThemeEditor editor(&settings);
@@ -133,6 +133,47 @@ An application that opens the editor itself also shows its colors with every the
    1. The texts and pictures in an element belong to it. A control in it that names nothing, such as a button, is an element of its own.
    2. An element without the property, or with a name that the theme doesn't know, shows the colors of the library that it uses.
    3. The window keeps working as it does: a button that is clicked does what it does.
+
+### Several colors in one row
+
+Colors that belong together can stand side by side in one row, such as those of a meter that is green, orange or red. An application without rows has the plain list.
+
+1. **Describe the rows** in the application's own dark theme file, in the part `application-rows` beside `applications`. The dark file counts for both sides. Rows and colors keep the order of the file, and the names and headings are shown as they stand there:
+
+   ```json
+   "application-rows": {
+       "chrono-example": [
+           {"name": "Load", "colors": [
+               {"heading": "up to 60%", "color": "load_low"},
+               {"heading": "61 to 80%", "color": "load_medium"},
+               {"heading": "above 80%", "color": "load_high"}
+           ]}
+       ]
+   }
+   ```
+
+   Each `color` is a name from `applications`. One color may stand in several rows: a change in one of them shows in all. Each color has its own tick box, so one can have its own color while the next follows a base color. The rows come first on the page, then the colors that are in no row. What doesn't fit goes on the next line.
+2. **Read the answer** of `useApplicationThemes()`. There are three kinds:
+   1. Empty: all is well.
+   2. It starts with `Warning: `: the files are used, but something in the rows was left out. Each mistake has its own line: a color that the application doesn't have, a row without colors left, a second row with the same name, or something that isn't in the form above. A color that is in no row any more stands in the plain list.
+   3. Anything else: the files are refused, for the reason it gives, and the editor has none of their colors.
+3. **Name the row** on an element of the application's window, in `applicationRow`. A click on the element shows exactly that row. When two applications have a row with the same name: `"chrono-example/Load"`. An element that names colors in `applicationColours` shows every row that has one of them, whole.
+4. **Say which color it has now**, when it changes, in `applicationColourNow`. It is read at the moment of the click, and that color gets the frame. Without it, or when that color isn't in what the click shows, the frame is around what was named: the row's name, or the colors.
+
+   ```qml
+   Rectangle {
+       property int load: 70
+       readonly property string applicationRow: "Load"
+       readonly property string applicationColourNow: load <= 60 ? "load_low" : load <= 80 ? "load_medium" : "load_high"
+       width: 100
+       height: 20
+       color: { ThemeEditor.revision; return ThemeEditor.colours.ofApplication("chrono-example", applicationColourNow) }
+   }
+   ```
+
+   `applicationRow` counts before `applicationColours` when an element has both. `applicationColourNow` alone works as the name of that color.
+
+**Save** and **Save as...** write the colors, not the rows. A file that has rows keeps them, letter by letter, when it is saved over. A theme file with rows that is opened with **Open...** shows them too; mistakes in those rows are left out without a message.
 
 ## Click to find a color
 
@@ -170,7 +211,7 @@ src/ui-themes/ui-theme-dark.json
 src/ui-themes/ui-theme-light.json
 ```
 
-1. Both are loaded, and Dark and Light switch between them. The list at the left gets an entry with the name of the application, with a row for each of its colors in the order of the file, which works as every other row.
+1. Both are loaded, and Dark and Light switch between them. The list at the left gets an entry with the name of the application, with a row for each of its colors in the order of the file, which works as every other row. [Several colors in one row](#several-colors-in-one-row) are as the dark file describes them, for both.
 2. The library's own colors are shown, but can't be changed here; neither can those of another application that opened the editor.
 3. **Save** writes both files, and of each only the values that changed; all other text in them stays as it is. **Save as...** is disabled.
 4. **Load library theme** and **Open...** end it.
@@ -234,7 +275,7 @@ A UI theme file is a JSON file. Its UI theme is in a section of its own, so the 
 
 1. `program` and `version` name the program that saved it; `theme` says dark or light.
 2. `base` holds the base colors, `own` the colors that roles were given alone, `follow` the base color that each role follows. A save writes every one; a role left out has the standard one, and a base color left out is that of the built-in theme of 4.0.71, whatever the built-in themes are now.
-3. `applications` holds [the colors that only one application has](#the-colors-of-an-application), each a color or the base color it follows. A save keeps their order.
+3. `applications` holds [the colors that only one application has](#the-colors-of-an-application), each a color or the base color it follows. A save keeps their order. `application-rows` beside it, in the file of an application itself, puts [several colors in one row](#several-colors-in-one-row).
 4. A color is `#rrggbb`, or `#rrggbbaa` with its opacity last.
 5. `hsv` and `color-space` are for the UI Theme Editor alone; the library leaves them alone, and they may be missing. Hue is 0 to 359, saturation and value 0 to 255, with the opacity as a fourth number when the color is partly see-through. The numbers of an application's color count only when they give the color that `applications` has, so a color changed there by hand is the one that is shown.
 6. A file written by hand names `secluded` too, so that its shades are read with the names of today.
@@ -272,7 +313,7 @@ The editor is in `ui-theme-editor/`, a program of its own built from the library
 | `theme_editor` | `ThemeEditor`: the theme that is edited, for the windows |
 | `edited_theme`, `hsv_table_file` | A theme with its HSV numbers, and those in a file |
 | `role_layout`, `colour_names` | The groups, boxes and rows, and their names |
-| `click_to_find`, `element_roles` | What a click in a sample finds. An item that a sample draws itself names its colors in `sampleElement`, an item of a program in `applicationColours` |
-| `application_theme`, `last_themes`, `editor_settings`, `qt_platform` | The theme of an application, the files remembered, the settings, Xwayland |
+| `click_to_find`, `element_roles` | What a click in a sample finds. An item that a sample draws itself names its colors in `sampleElement`, an item of a program in `applicationColours`, `applicationRow` and `applicationColourNow` |
+| `application_theme`, `application_rows`, `last_themes`, `editor_settings`, `qt_platform` | The theme of an application, its rows of several colors, the files remembered, the settings, Xwayland |
 
-`tests/test_ui_theme_editor.cpp` tests it, `tests/test_application_colours.cpp` the colors of an application, and `tests/test_window_order.cpp` which window is in front, with a real window manager. It is in English only, looks for no updates, and is not a program for a phone. It builds and starts on Windows too.
+`tests/test_ui_theme_editor.cpp` tests it, `tests/test_application_colours.cpp` the colors of an application, `tests/test_application_rows.cpp` its rows of several colors, and `tests/test_window_order.cpp` which window is in front, with a real window manager. It is in English only, looks for no updates, and is not a program for a phone. It builds and starts on Windows too.

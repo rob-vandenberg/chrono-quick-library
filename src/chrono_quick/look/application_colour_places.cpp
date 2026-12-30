@@ -26,9 +26,10 @@
 #include <algorithm>
 
 // --- Version ------------------------------------------------------------
-// application_colour_places.cpp 0.0.18
+// application_colour_places.cpp 0.0.19
 
 // --- Version history ----------------------------------------------------
+// v0.0.19: The part with the rows of an application
 // v0.0.18: Initial release, from the editor's application_theme.cpp
 
 namespace chrono_quick {
@@ -49,6 +50,7 @@ public:
     }
 
     const QList<ApplicationColourPlace>& found() const { return m_found; }
+    QByteArray rows() const { return m_text.sliced(m_rowsFrom, m_rowsTo - m_rowsFrom); }
 
 private:
     char here() const { return m_at < m_text.size() ? m_text.at(m_at) : '\0'; }
@@ -97,6 +99,10 @@ private:
             while (here() != '\0' && !QByteArrayView(",]} \t\r\n").contains(here()))
                 ++m_at;
         }
+        if (path.size() == 2 && path.at(0) == QLatin1String(uiThemeSection) && path.at(1) == QLatin1String(applicationRowsPart)) {
+            m_rowsFrom = from;
+            m_rowsTo = m_at;
+        }
     }
 
     void keep(const QStringList& path, qsizetype from)
@@ -122,6 +128,8 @@ private:
 
     QByteArray m_text;
     qsizetype m_at = 0;
+    qsizetype m_rowsFrom = 0;
+    qsizetype m_rowsTo = 0;
     QList<ApplicationColourPlace> m_found;
     QHash<QString, qsizetype> m_turns;
 };
@@ -131,6 +139,11 @@ private:
 QList<ApplicationColourPlace> applicationColourPlaces(const QByteArray& text)
 {
     return ColourPlaces(text).found();
+}
+
+QByteArray applicationRowsText(const QByteArray& text)
+{
+    return ColourPlaces(text).rows();
 }
 
 } // namespace chrono_quick

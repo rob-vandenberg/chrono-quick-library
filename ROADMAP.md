@@ -13,4 +13,5 @@ The order is the owner's.
 9. Done: the font scaling (0.0.14).
 10. Done: the windows of the UI Theme Editor, and those a program adds to it (0.0.15).
 11. Done: the colors of any application in the UI Theme Editor (0.0.18).
-12. Later: Chrono Text and Chrono Thumbnails; a phone, for which the windows with sections need a narrow layout.
+12. Done: several colors of an application in one row of the UI Theme Editor (0.0.19).
+13. Later: Chrono Text and Chrono Thumbnails; a phone, for which the windows with sections need a narrow layout.

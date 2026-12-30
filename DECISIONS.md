@@ -84,6 +84,7 @@ decisions changed. "(assistant)": taken in autonomous mode; the owner can change
 79. [D-079](decisions/D-079.md) The font scaling: all text of a program from 4 points smaller to 8 points larger
 80. [D-080](decisions/D-080.md) The windows of the UI Theme Editor: no sample stays in front, and a program can add its own
 81. [D-081](decisions/D-081.md) UI Theme Editor: the colors of any application
+82. [D-082](decisions/D-082.md) UI Theme Editor: several colors of an application in one row
 
 ## Decisions of the Chrono C++ library that do not hold here
 

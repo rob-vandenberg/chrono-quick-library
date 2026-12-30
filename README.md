@@ -549,6 +549,13 @@ The library itself is part of the program file. What must stand beside it:
 
 Every version that asks something of a program gets a paragraph here, newest first, in the same commit.
 
+### 0.0.19
+
+No program has to change anything.
+
+1. The colors of your application can stand side by side in one row of the UI Theme Editor: describe the rows in its dark theme file, and name them on the elements of its window: [several colors in one row](docs/ui-theme-editor.md#several-colors-in-one-row).
+2. A program that treats every answer of `useApplicationThemes()` as a refusal: an answer that starts with `Warning: ` isn't one. Only a file with rows can give it.
+
 ### 0.0.18
 
 No program has to change anything.

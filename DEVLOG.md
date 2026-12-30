@@ -2,6 +2,11 @@
 
 One entry per version, newest first. An entry is never changed later.
 
+## 0.0.19 (30 December 2026)
+
+Several colors of an application in one row of the UI Theme Editor (D-082). What it taught: a part of a theme file that the library doesn't know is lost when the theme is saved over it, because the section is made anew, so the rows are put back as the text they were. The names in the code stand after the name of the row, as in all other rows: after each heading
+they pushed the third color to the next line.
+
 ## 0.0.18 (30 December 2026)
 
 The colors of any application in the UI Theme Editor (D-081). What it taught: Qt's JSON objects sort their names, at reading and at writing, so an order that counts is read from the text itself and written into it; and the light file of an application follows the order of its dark one, which a test found. An application's HSV numbers count only when they

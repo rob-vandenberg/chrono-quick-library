@@ -30,9 +30,10 @@
 #include <algorithm>
 
 // --- Version ------------------------------------------------------------
-// ui_theme_json.cpp 0.0.18
+// ui_theme_json.cpp 0.0.19
 
 // --- Version history ----------------------------------------------------
+// v0.0.19: The rows of an application stay in a file that is saved over
 // v0.0.18: The colours of applications keep the order of the file, at reading and at writing
 // v0.0.2: Taken over from the library made with Qt Widgets
 
@@ -171,10 +172,18 @@ QByteArray uiThemeJson(const QByteArray& existing, const ColourTable& table, con
             theme.insert(part.key(), part.value());
     }
     QJsonObject sections = QJsonDocument::fromJson(existing).object();
+    // How an application puts its colours in rows is no part of the table: it stays, letter by letter, in the file that has it.
+    const QLatin1String rowsPart(applicationRowsPart);
+    const QString rowsMark = QUuid::createUuid().toString();
+    const bool hasRows = sections.value(QLatin1String(uiThemeSection)).toObject().contains(rowsPart);
+    if (hasRows)
+        theme.insert(rowsPart, rowsMark);
     sections.insert(QLatin1String(uiThemeSection), theme);
     QByteArray text = QJsonDocument(sections).toJson(QJsonDocument::Indented);
     if (!table.applicationColourNames().isEmpty())
         text.replace(quoted(mark), applicationsText(table));
+    if (hasRows)
+        text.replace(quoted(rowsMark), applicationRowsText(existing));
     return text;
 }
 

@@ -16,6 +16,7 @@
 // along with this program. If not, see <https://www.gnu.org/licenses/>.
 #pragma once
 
+#include "application_rows.h"
 #include "edited_theme.h"
 #include "last_themes.h"
 
@@ -31,9 +32,10 @@
 #include <optional>
 
 // --- Version ------------------------------------------------------------
-// theme_editor.h 0.0.18
+// theme_editor.h 0.0.19
 
 // --- Version history ----------------------------------------------------
+// v0.0.19: Several colours of an application in one row
 // v0.0.18: A section for every application the theme has colours of, and the themes and the windows of a program that opens the editor
 // v0.0.3: Initial release
 
@@ -65,7 +67,8 @@ class ThemeEditor : public QObject
     Q_PROPERTY(QVariantList groups READ groups NOTIFY pageChanged)
     Q_PROPERTY(int group READ group WRITE setGroup NOTIFY pageChanged)
     // What the group shows, as {title, boxes: [{name, isBase, isApplication, isPlain, rows: [{name, codes, isFound, hasGap, foreground, background, border, text,
-    // behind}]}]}; the colours are lists of keys.
+    // behind}]}]}; the colours are lists of keys. A row of an application with several colours has, in place of the colours, patches:
+    // [{heading, codes, key, isFound}].
     Q_PROPERTY(QVariantMap page READ page NOTIFY pageChanged)
     Q_PROPERTY(bool canUndo READ canUndo NOTIFY changed)
     Q_PROPERTY(bool canRedo READ canRedo NOTIFY changed)
@@ -89,7 +92,9 @@ public:
     int revision() const { return m_revision; }
     // For a program that opens the editor, before its window is loaded: the program's own dark and light UI theme file, in its resources or
     // on disk. They say which colours it has, in the order of the dark one. These then stand in every theme; one that a theme lacks has the
-    // value it has here. Gives "" when it went well, else the reason in words, and nothing changes.
+    // value it has here. The rows for them stand in the
+    // dark one. Gives "" when it went well. An answer that starts with "Warning: " says what was left out of the rows; the files are used. Any
+    // other is the reason why they are refused, and nothing changes.
     [[nodiscard]] QString useApplicationThemes(const QString& darkFile, const QString& lightFile);
     // The windows of that program, for the click that finds a colour.
     Q_INVOKABLE void takeWindows(const QVariantList& windows);
@@ -174,6 +179,7 @@ private:
         EditedTheme kept;     // up to the last step of Undo
         EditedTheme defaults; // as opened or saved last
         QString file;
+        QJsonObject rows; // those that the file gives its applications
         QUndoStack history;
         bool isSettled = false;
 
@@ -185,7 +191,7 @@ private:
     Side& sideOf(bool dark) { return m_sides[dark ? 0 : 1]; }
     std::optional<EditedTheme> themeIn(const QString& path, ColourSpace space, QString* problem) const;
     void start(const EditedTheme& theme, const QString& file);
-    void begin(const EditedTheme& theme, const QString& file);
+    void begin(const EditedTheme& theme, const QString& file, const QJsonObject& rows);
     void leaveApplication(bool newIsDark);
     // With the colours of the program that opened the editor.
     void complete(EditedTheme& theme) const;
@@ -200,8 +206,10 @@ private:
     void tellChanged();
     QVariantMap rowOf(const RoleRow& row) const;
     QVariantMap baseRow(chrono_quick::BaseColour base) const;
-    // All colours of the application, or only those of `keys`.
-    QVariantMap applicationBox(const QString& application, const QStringList& keys = {}) const;
+    // The rows of an application with several colours, as far as the theme has them.
+    QList<ApplicationRow> rowsOf(const QString& application) const;
+    // All rows of the application and its colours that are in no row; or only what was clicked.
+    QVariantMap applicationBox(const QString& application, bool isClicked = false) const;
     QStringList shownKeys() const;
 
     std::array<Side, 2> m_sides;
@@ -213,6 +221,8 @@ private:
     QStringList m_applications;
     // The dark and the light theme of the program that opened the editor, for the names and the first values of its colours.
     std::array<std::optional<chrono_quick::ColourTable>, 2> m_starting;
+    // The rows for them, from the dark one.
+    QJsonObject m_startingRows;
     QList<QPointer<QObject>> m_windows;
     ColourSpace m_space = ColourSpace::Hsv;
     std::optional<LastThemes> m_last;
@@ -221,7 +231,10 @@ private:
     QList<chrono_quick::ColourRole> m_clicked;
     QList<chrono_quick::ColourRole> m_framed;
     std::optional<chrono_quick::BaseColour> m_clickedBase;
-    // Those of applications, by "application/name".
+    // Those of applications, by "application/name": all that were clicked, the framed ones, and the row when it was clicked by its name.
     QStringList m_clickedOfApplications;
+    QStringList m_framedOfApplications;
+    QString m_clickedRow;
+    bool m_isRowFramed = false;
     chrono_quick::CFormats m_sampleFormats{true};
 };
