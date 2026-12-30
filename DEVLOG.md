@@ -2,6 +2,14 @@
 
 One entry per version, newest first. An entry is never changed later.
 
+## 0.0.24 (30 December 2026)
+
+Reading websites closed. An answer in chunks that breaks off over plain `http` can, rarely, still count as whole with Qt's own network: it has no
+announced size, and Qt connects again without telling that to the answer, so no signal gives it away. That, and a compressed answer with nothing in
+it that comes in tiny pieces, are named in `docs/web-reader.md`, as the changelist of this version decided for what Qt can't tell; the test leaves out the first for Qt's own network over `http` only. The tests with a
+limit of 20 seconds no longer let Qt write its cache of compiled QML: it waited for the disk with every file, seconds each when the disk was busy. test_font_scaling needed
+15 of its 20 seconds and is three tests now; test_web_reader needed 15 on Windows with both methods, and each method has a run of its own now. What it taught: a test close to its limit on a quiet computer is one that fails on a busy one.
+
 ## 0.0.23 (30 December 2026)
 
 `CWebReader` refuses every answer that is shorter than the website announced, with `BrokenOff`; the old file stays. With the method QtNetwork, Qt itself called two kinds of broken-off answers whole. First, every compressed one: Qt removes the announced size of the compressed bytes, and then takes the end of the connection for the end of the answer.

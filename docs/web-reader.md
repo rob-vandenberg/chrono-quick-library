@@ -90,7 +90,7 @@ The problems, all in `CWeb`:
 | `NoConnection` | The site can't be reached, no secure connection can be made, or the proxy refuses, such as for a wrong password |
 | `CertificateRefused` | The site can't prove who it is |
 | `TimeOver` | One of the two time limits |
-| `BrokenOff` | The connection ended before the answer was complete |
+| `BrokenOff` | The connection ended before the answer was complete; [a few cases](#what-it-cant-notice) can't be noticed |
 | `TooManyRedirects`, `TooLarge` | More than the limit |
 | `FileNotWritten` | The file can't be written, or the disk is full |
 | `Stopped` | `stop()` |
@@ -100,12 +100,20 @@ The problems, all in `CWeb`:
 ## What it does by itself
 
 1. **Certificates** are always checked, against those of the system. On Linux the method Browser looks for their file when the program runs, because every distribution has it in another place; on Windows it takes those of Windows. No switch turns the check off.
-2. **A file** gets its name only when it is whole. Until then the old file of that name stays as it is. Only an answer with a status of 200 to 299 goes into the file; the page that comes with a 404 is in `bytes`.
+2. **A file** gets its name only when it is whole. Until then the old file of that name stays as it is. Of a few answers nobody can tell whether they are whole: see [What it can't notice](#what-it-cant-notice). Only an answer with a status of 200 to 299 goes into the file; the page that comes with a 404 is in `bytes`.
 3. **Cookies** belong to one reader, and each method has its own. They are in memory, and gone with the reader. `forgetCookies()` empties both. A header `Cookie` that the program gives goes along with the kept ones; with `keepsCookies: false` it goes alone.
 4. **Redirects** are followed as a browser does, also from `https` to `http`. After 301, 302 and 303 what was sent isn't sent again; after 307 and 308 it is. A header `Authorization` or `Cookie` that the program gave doesn't go along to another site.
 5. **A proxy** is the one of the program, for both methods: `QNetworkProxy::setApplicationProxy()`, or `QNetworkProxyFactory::setUseSystemConfiguration(true)` for that of the system. Without it there is none.
 6. **Names of sites** are asked for by the system with Qt. The method Browser asks the name servers that the system has set, itself. So where a firewall lets only known programs out, the program must be let out, or a request ends with `TimeOver`; a name that only the system can find, such as one that ends in `.local`, is for `CWeb.QtNetwork`.
 7. **A reader that goes away** stops its requests, and `finished` doesn't come any more. Closing the program doesn't wait for a site or a name server.
+
+## What it can't notice
+
+An answer that is shorter than the size the site announced is always `BrokenOff`. These are the cases where the announced size doesn't help:
+
+1. **An answer in chunks over plain `http`, with `CWeb.QtNetwork`.** It has no announced size. When it breaks off, Qt says so, except when its first part is already there at the moment the request has just been sent: then Qt can call it whole, and gives no sign by which it can be told from a whole one. In a trial with a server on the same computer that was 3 of 18,748 broken answers. It was not seen over `https` (0 of 4,152), nor with `CWeb.Browser`. A program that must know reads over `https`, or compares the file with a size or a checksum that it knows.
+2. **An answer without a size and not in chunks**, with both methods. There the end of the connection is the end of the answer, so nobody can tell a broken one from a whole one.
+3. **A compressed answer with nothing in it, with `CWeb.QtNetwork`.** This is the other way around: a whole one can be `BrokenOff`, when its 20 bytes come in several tiny pieces at almost the same moment, because Qt doesn't tell the size of each. From an ordinary web server they come in one piece, and it is read as it should.
 
 ## What it does not do
 

@@ -4,47 +4,11 @@ import QtTest
 import Chrono.Quick
 
 // The font scaling, changed while windows are open: all text follows at once, rows and windows grow with it, and nothing is cut off.
-TestCase {
+FontScalingCase {
     id: test
     name: "FontScaling"
-    when: windowShown
-    visible: true
-    width: 400
-    height: 300
     CImportExport { id: exchange }
-    Component {
-        id: main
-        CWindow {
-            firstSize: Qt.size(1000, 700)
-            property alias menu: menu
-            property alias drop: drop
-            property alias tip: tip
-            property alias table: table
-            property alias tree: tree
-            property alias tab: tab
-            property alias sign: sign
-            ColumnLayout {
-                anchors.fill: parent
-                CMenuBar { CMenu { id: menu; title: "&File"; CMenuItem { text: "In the menu" } } }
-                CTabBar { Layout.leftMargin: 300; CTabButton { id: tab; text: "In the tab" } CTabButton { text: "Another" } }
-                RowLayout {
-                    Layout.leftMargin: 300
-                    CButton { text: "On the button"; CToolTip { id: tip; text: "In the tooltip"; delay: 0 } }
-                    CIconButton { id: sign; text: "?" }
-                    CTickBox { text: "At the tick box" }
-                    CDropDown { id: drop; model: ["In the list", "Second"] }
-                }
-                CTree { id: tree; Layout.preferredWidth: 300; Layout.fillHeight: true; nodes: [{key: "a", text: "In the tree"}] }
-                CTable {
-                    id: table
-                    Layout.fillWidth: true
-                    Layout.fillHeight: true
-                    columns: [{title: "Name", role: "name"}, {title: "Number", role: "number", width: 80}]
-                    model: ListModel { ListElement { name: "In the table"; number: 12345678 } }
-                }
-            }
-        }
-    }
+    Component { id: main; FontScalingWindow {} }
     Component { id: preferences; CPreferencesWindow { importExport: exchange; property alias general: general; CGeneralSection { id: general } CRegionalFormatsSection {} } }
     Component { id: without; CPreferencesWindow { CGeneralSection { hasFontScaling: false } } }
     Component { id: shortcuts; CShortcutsWindow { importExport: exchange } }
@@ -52,38 +16,7 @@ TestCase {
     Component { id: colour; CColourPicker {} }
     Component { id: keyQuestion; CKeyQuestion {} }
     Component { id: box; CDialogBox { title: "Question"; text: "In the question"; buttons: [CStandardButton.Yes, CStandardButton.No] } }
-    function init() {
-        CProgram.restoreDefaults()
-        CProgram.save()
-        CProgram.scale = 100
-    }
-    function cleanup() { CProgram.revert() }
 
-    // Every text in view that shows less than it says, or is higher than the item it stands in.
-    function cutOff(item, found = []) {
-        if (!item.visible)
-            return found
-        if (item.text !== undefined && item.truncated === true)
-            found.push(item.text)
-        for (const child of item.children)
-            cutOff(child, found)
-        return found
-    }
-    // Every text in view that has another size than the program's now.
-    function otherSizes(item, found = []) {
-        if (!item.visible || item instanceof CIconButton)
-            return found
-        if (item.text !== undefined && item.text !== "" && item.font !== undefined && item.font.pointSize !== CScale.font.pointSize)
-            found.push(item.text + " " + item.font.pointSize)
-        for (const child of item.children)
-            otherSizes(child, found)
-        return found
-    }
-    function check(window, what) {
-        wait(30)
-        compare(otherSizes(window.contentItem).join(", "), "", what + " at " + CProgram.fontScaling)
-        compare(cutOff(window.contentItem).join(", "), "", what + " cut off at " + CProgram.fontScaling)
-    }
     function test_everythingOpenFollowsAtOnce_data() { return [{tag: "100%", scale: 100}, {tag: "150%", scale: 150}] }
     function test_everythingOpenFollowsAtOnce(data) {
         CProgram.scale = data.scale
@@ -148,99 +81,6 @@ TestCase {
             verify(link.y + link.height <= link.parent.height + 0.01)
         }
         window.close()
-    }
-    Component { id: files; CFileDialog {} }
-    Component {
-        id: byContents
-        CDialogWindow {
-            property alias extra: extra
-            CText { text: "The name of the file that is open" }
-            CTextField { text: "In a field"; Layout.fillWidth: true }
-            CTickBox { text: "A choice in the window" }
-            CText { id: extra; visible: false; text: "More to read" }
-        }
-    }
-    // A window that can be resized keeps its size, whatever the text does, and also what it is at least.
-    function test_aResizableWindowKeepsItsSize_data() {
-        return [{tag: "main window", maker: main}, {tag: "Preferences", maker: preferences}, {tag: "shortcuts", maker: shortcuts}, {tag: "About", maker: about},
-                {tag: "files", maker: files}, {tag: "by its contents", maker: byContents}]
-    }
-    function test_aResizableWindowKeepsItsSize(data) {
-        const window = createTemporaryObject(data.maker, test)
-        window.open()
-        tryVerify(() => window.active)
-        const size = () => [window.width, window.height].join(" ")
-        const before = size()
-        const least = Qt.size(window.minimumWidth, window.minimumHeight)
-        for (const points of [8, -4, 0, 8, 0]) {
-            CProgram.fontScaling = points
-            compare(size(), before, "at once at " + points)
-            wait(150)
-            compare(size(), before, "at " + points)
-            verify(window.minimumWidth <= least.width && window.minimumHeight <= least.height)
-        }
-        window.closeWithoutAsking ? window.closeWithoutAsking() : window.finish ? window.finish(null) : window.hide()
-    }
-    // More in it still makes it larger, and it opens fitted to its text.
-    function test_aWindowByItsContents() {
-        const window = createTemporaryObject(byContents, test)
-        window.open()
-        const before = Qt.size(window.width, window.height)
-        CProgram.fontScaling = 8
-        wait(150)
-        // Chosen again while it is open: only to the front.
-        window.open()
-        wait(150)
-        compare(Qt.size(window.width, window.height), before)
-        window.extra.visible = true
-        tryVerify(() => window.height > before.height)
-        compare(window.width, before.width)
-        window.extra.visible = false
-        window.finish(null)
-        window.open()
-        verify(window.width > before.width && window.height > before.height)
-        check(window, "opened with larger text")
-        window.finish(null)
-    }
-    // The size the user gave a window stays, also when it opens again with larger text, and it can be made smaller once the text is.
-    function test_aSizeOfTheUser() {
-        const window = createTemporaryObject(byContents, test, {placeKey: "sized-by-the-user"})
-        window.open()
-        const least = Qt.size(window.minimumWidth, window.minimumHeight)
-        window.width += 10
-        window.height += 10
-        wait(450)
-        const own = Qt.size(window.width, window.height)
-        window.finish(null)
-        CProgram.fontScaling = 8
-        window.open()
-        compare(Qt.size(window.width, window.height), own)
-        window.finish(null)
-        const other = createTemporaryObject(byContents, test)
-        other.open()
-        verify(other.minimumWidth > least.width)
-        CProgram.fontScaling = 0
-        tryVerify(() => other.minimumWidth === least.width && other.minimumHeight === least.height)
-        other.finish(null)
-    }
-    // A dialog box can't be resized, so it fits its text at every size, also while it is open.
-    function test_aDialogBoxFitsItsText() {
-        const window = createTemporaryObject(box, test, {text: "A question of some words, so many that they need more than one line in the box that asks it, also with small text."})
-        window.open()
-        tryVerify(() => window.active)
-        const heights = {}
-        for (const points of [0, 8, -4, 0]) {
-            CProgram.fontScaling = points
-            wait(150)
-            check(window, "the box")
-            compare(window.height, Math.ceil(window.wantedHeight))
-            verify(window.width >= window.buttonsWidth + 2 * window.edge)
-            if (heights[points] !== undefined)
-                compare(window.height, heights[points])
-            heights[points] = window.height
-        }
-        verify(heights[8] > heights[0] && heights[0] > heights[-4])
-        window.finish(null)
     }
     // A part of the font that a program sets itself leaves the size following.
     Component { id: bold; CWindow { CLabel { text: "Bold"; font.bold: true } } }
@@ -360,70 +200,6 @@ TestCase {
                                 : (window.table.widthOf(window.table.columns[1]) > before) === points > 0)
         }
         window.hide()
-    }
-    Component {
-        id: withPanel
-        CWindow {
-            firstSize: Qt.size(1000, 400)
-            property alias panel: panel
-            CPreviewPanel {
-                id: panel
-                anchors.fill: parent
-                keepsWindowWidth: true
-                panelSwitch: CPreviewSwitch { key: "font-scaling-panel"; isOpenAtFirst: true }
-                list: CText { text: "The list" }
-                panel: CText { text: "The panel" }
-            }
-        }
-    }
-    function test_anOpenPreviewPanel() {
-        const window = createTemporaryObject(withPanel, test)
-        window.open()
-        wait(300)
-        const before = window.panel.panelWidth
-        verify(before > 0)
-        CProgram.fontScaling = 8
-        tryVerify(() => window.panel.panelWidth > 1.5 * before)
-        compare(window.width, 1000)
-        CProgram.fontScaling = 0
-        tryCompare(window.panel, "panelWidth", before)
-        window.hide()
-    }
-    // What the text added to the panel came from the list, so closing the panel doesn't take it off the window.
-    function test_aPanelThatClosesAfterLargerText_data() { return [{tag: "larger", from: 0, to: 8}, {tag: "smaller", from: 8, to: 0}] }
-    function test_aPanelThatClosesAfterLargerText(data) {
-        CProgram.fontScaling = data.from
-        const window = createTemporaryObject(growingPanel, test)
-        window.open()
-        wait(300)
-        window.panel.panelSwitch.isOpen = true
-        wait(600)
-        const grown = window.width - 700
-        verify(grown > 0)
-        CProgram.fontScaling = data.to
-        wait(200)
-        compare(window.width, 700 + grown)
-        window.width += 20
-        wait(600)
-        window.panel.panelSwitch.isOpen = false
-        wait(200)
-        verify(window.width >= 700 && window.width <= 720, window.width)
-        window.hide()
-    }
-    Component {
-        id: growingPanel
-        CWindow {
-            firstSize: Qt.size(700, 400)
-            placeKey: "font-scaling-growing-window"
-            property alias panel: panel
-            CPreviewPanel {
-                id: panel
-                anchors.fill: parent
-                panelSwitch: CPreviewSwitch { key: "font-scaling-growing-panel"; isOpenAtFirst: false }
-                list: CText { text: "The list" }
-                panel: CText { text: "The panel" }
-            }
-        }
     }
     // A width the user gave is kept as it is at 10 points.
     function test_aWidthOfTheUser() {

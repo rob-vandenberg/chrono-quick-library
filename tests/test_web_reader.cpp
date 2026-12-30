@@ -34,9 +34,10 @@
 #include <QtQml/QQmlExtensionPlugin>
 
 // --- Version ------------------------------------------------------------
-// test_web_reader.cpp 0.0.23
+// test_web_reader.cpp 0.0.24
 
 // --- Version history ----------------------------------------------------
+// v0.0.24: Leaves out the one answer of which Qt can't tell that it broke off; can run with one method alone
 // v0.0.23: Answers that break off, compressed ones too, and those that rightly have no body or another size
 // v0.0.12: Initial release
 
@@ -145,12 +146,14 @@ private slots:
     void without_the_method_browser_it_says_so();
 
 private:
-    // Each test runs with every method that this build has.
+    // Each test runs with every method that this build has, or with the one in WEB_METHOD: each has a run of its own in tests/CMakeLists.txt.
     static void methods()
     {
         QTest::addColumn<Method>("method");
-        QTest::newRow("QtNetwork") << Method::QtNetwork;
-        if (CWebReader::hasBrowser())
+        const QByteArray only = qgetenv("WEB_METHOD");
+        if (only != "Browser")
+            QTest::newRow("QtNetwork") << Method::QtNetwork;
+        if (CWebReader::hasBrowser() && only != "QtNetwork")
             QTest::newRow("Browser") << Method::Browser;
     }
 
@@ -500,6 +503,9 @@ void TestWebReader::an_answer_that_breaks_off_never_counts_as_whole()
     for (const bool isSecure : {false, true}) {
         m_server = std::make_unique<WebServer>(isSecure);
         for (const auto &[name, bytes] : answers) {
+            // Over http Qt rarely calls this one whole, and no size was announced to tell: docs/web-reader.md, "What it can't notice".
+            if (method == Method::QtNetwork && !isSecure && bytes.contains("chunked"))
+                continue;
             m_server->answer([bytes = bytes](QTcpSocket *socket, const auto &) { WebServer::send(socket, bytes); });
             for (const bool intoFile : {false, true}) {
                 WebRequest request = reader.request(m_server->address());

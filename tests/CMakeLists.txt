@@ -1,7 +1,9 @@
 # --- Version ------------------------------------------------------------
-# CMakeLists.txt 0.0.19
+# CMakeLists.txt 0.0.24
 
 # --- Version history ----------------------------------------------------
+# v0.0.24: No test of 20 seconds waits for the disk to write a cache of QML; test_font_scaling is three tests, and test_web_reader
+#          two where there are two methods
 # v0.0.19: test_application_rows
 # v0.0.18: test_application_colours
 # v0.0.17: test_general_sliders
@@ -19,6 +21,10 @@
 
 find_package(Qt6 6.10 REQUIRED COMPONENTS Test QuickTest GuiPrivate)
 
+# Without this Qt writes the QML it compiled into the home folder of the test, and waits for the disk with each file: on a busy disk that
+# takes seconds. What was compiled with the library is still used.
+set(no_cache "QML_DISK_CACHE=aot")
+
 # Every test runs on a screen of its own, never on the desktop, with a home folder of its own.
 # USERPROFILE, APPDATA and LOCALAPPDATA are where Windows looks for them.
 function(chrono_quick_test name)
@@ -28,7 +34,7 @@ function(chrono_quick_test name)
     set(home "${CMAKE_CURRENT_BINARY_DIR}/home/${name}")
     file(MAKE_DIRECTORY "${home}/config" "${home}/data" "${home}/cache")
     set_tests_properties(${name} PROPERTIES TIMEOUT 20 ENVIRONMENT
-        "QT_QPA_PLATFORM=offscreen;HOME=${home};XDG_CONFIG_HOME=${home}/config;XDG_DATA_HOME=${home}/data;XDG_CACHE_HOME=${home}/cache;USERPROFILE=${home};APPDATA=${home}/config;LOCALAPPDATA=${home}/data")
+        "QT_QPA_PLATFORM=offscreen;${no_cache};HOME=${home};XDG_CONFIG_HOME=${home}/config;XDG_DATA_HOME=${home}/data;XDG_CACHE_HOME=${home}/cache;USERPROFILE=${home};APPDATA=${home}/config;LOCALAPPDATA=${home}/data")
 endfunction()
 
 chrono_quick_test(test_every_control)
@@ -48,6 +54,14 @@ chrono_quick_test(test_web_reader)
 # The method Browser, where the build has it. What is loaded first, OpenSSL or curl-impersonate, can only be tried once in a
 # program, so each order has a run of its own.
 if(CHRONO_QUICK_WEB_BROWSER)
+    # Each method a run of its own: the tests of the time limits wait on purpose.
+    get_test_property(test_web_reader ENVIRONMENT environment)
+    set(home "${CMAKE_CURRENT_BINARY_DIR}/home/test_web_reader")
+    file(MAKE_DIRECTORY "${home}_as_a_browser/config" "${home}_as_a_browser/data" "${home}_as_a_browser/cache")
+    string(REPLACE "${home}" "${home}_as_a_browser" as_a_browser "${environment}")
+    set_tests_properties(test_web_reader PROPERTIES ENVIRONMENT "WEB_METHOD=QtNetwork;${environment}")
+    add_test(NAME test_web_reader_as_a_browser COMMAND test_web_reader)
+    set_tests_properties(test_web_reader_as_a_browser PROPERTIES TIMEOUT 20 ENVIRONMENT "WEB_METHOD=Browser;${as_a_browser}")
     chrono_quick_test(test_web_browser)
     target_link_libraries(test_web_browser PRIVATE ${CMAKE_DL_LIBS})
     find_package(OpenSSL QUIET)
@@ -91,12 +105,13 @@ endif()
 qt_add_executable(test_in_windows test_in_windows.cpp)
 target_link_libraries(test_in_windows PRIVATE chrono_quick chrono_quickplugin Qt6::Test Qt6::QuickTest)
 # Qt splits the name of the file with the screen at a ":", so it stands there without its folder.
-foreach(name IN ITEMS settings language shortcuts files exchange updates panels formats own_parts font_scaling general_sliders)
+foreach(name IN ITEMS settings language shortcuts files exchange updates panels formats own_parts font_scaling font_scaling_windows font_scaling_panels
+        general_sliders)
     add_test(NAME test_${name} COMMAND test_in_windows -input "${CMAKE_CURRENT_SOURCE_DIR}/windows/tst_${name}.qml")
     set(home "${CMAKE_CURRENT_BINARY_DIR}/home/${name}")
     file(MAKE_DIRECTORY "${home}/config" "${home}/data" "${home}/cache")
     set_tests_properties(test_${name} PROPERTIES TIMEOUT 20 WORKING_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}" ENVIRONMENT
-        "QT_QPA_PLATFORM=offscreen:configfile=screen_1920x1080.json;HOME=${home};XDG_CONFIG_HOME=${home}/config;XDG_DATA_HOME=${home}/data;XDG_CACHE_HOME=${home}/cache;USERPROFILE=${home};APPDATA=${home}/config;LOCALAPPDATA=${home}/data")
+        "QT_QPA_PLATFORM=offscreen:configfile=screen_1920x1080.json;${no_cache};HOME=${home};XDG_CONFIG_HOME=${home}/config;XDG_DATA_HOME=${home}/data;XDG_CACHE_HOME=${home}/cache;USERPROFILE=${home};APPDATA=${home}/config;LOCALAPPDATA=${home}/data")
 endforeach()
 
 add_test(NAME test_no_widgets COMMAND "${CMAKE_COMMAND}" "-DSOURCES=${PROJECT_SOURCE_DIR}/src"
