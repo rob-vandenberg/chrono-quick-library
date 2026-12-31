@@ -18,9 +18,10 @@ import QtQuick
 import QtQuick.Layouts
 
 // --- Version ------------------------------------------------------------
-// CRegionalFormatsSection.qml 0.0.14
+// CRegionalFormatsSection.qml 0.0.25
 
 // --- Version history ----------------------------------------------------
+// v0.0.25: The spacing standard: 6 between controls and lines under one another
 // v0.0.14: Its fields are wider with larger text
 // v0.0.2: Initial release
 
@@ -52,7 +53,7 @@ CSettingsSection {
             Follow { group: box.group }
             CExactColumn {
                 id: parts
-                gap: 0
+                gap: 6 * CScale.factor
                 enabled: !page.follows(box.group)
                 Layout.fillWidth: true
             }
@@ -109,7 +110,7 @@ CSettingsSection {
                 width: parent.width
                 spacing: 18 * CScale.factor
                 CExactColumn {
-                    gap: 0
+                    gap: 6 * CScale.factor
                     Layout.alignment: Qt.AlignTop
                     Follow { group: CFormats.Date }
                     GridLayout {
@@ -169,7 +170,7 @@ CSettingsSection {
                     visible: page.hasLongDate || opacity > 0
                     columns: 2
                     columnSpacing: 18 * CScale.factor
-                    rowSpacing: 2 * CScale.factor
+                    rowSpacing: 6 * CScale.factor
                     Layout.alignment: Qt.AlignTop
                     Repeater {
                         model: ["d", "1 \u2026 31", "dd", "01 \u2026 31", "ddd", legend.names[0], "dddd", legend.names[1], "m", "1 \u2026 12",
