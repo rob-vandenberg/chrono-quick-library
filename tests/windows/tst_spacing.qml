@@ -95,6 +95,40 @@ TestCase {
         window.closeWithoutAsking()
     }
 
+    // The letters of a date format stay inside their frame in every language, beside the fields or below them.
+    Component { id: regional; CPreferencesWindow { CRegionalFormatsSection { hasLongDate: true } } }
+    function test_theLettersOfADate() {
+        const window = createTemporaryObject(regional, test)
+        CFormats.setFollowsSystem(CFormats.Date, false)
+        CFormats.setPart("dateOrder", CFormats.CustomOrder)
+        window.open()
+        window.width = window.minimumWidth
+        for (const points of [0, 8]) {
+            CProgram.fontScaling = points
+            for (const language of ["da", "de", "en_GB", "es", "fr", "it", "nl", "nb", "pt_PT", "fi", "sv", "ja", "en_US"]) {
+                CProgram.language = language
+                wait(30)
+                const group = place(all(window.contentItem, item => item instanceof CGroupBox)[0].contentItem)
+                const letters = one(window, item => item.objectName === "dateLetters"), fields = one(window, item => item.objectName === "dateFields")
+                const where = language + " " + points
+                verify(letters.opacity === 1, where)
+                verify(place(letters).right <= group.right + 0.5, where + ": the letters end at " + place(letters).right + " of " + group.right)
+                verify(place(letters).bottom <= group.bottom + 0.5, where)
+                for (const text of all(fields, item => item instanceof CText || item instanceof CTextField || item instanceof CDropDown || item instanceof CTickBox)) {
+                    const needs = text instanceof CText ? text.contentWidth : text.width
+                    verify(place(text).left + needs <= (letters.parent.isStacked ? group.right : place(letters).left) + 0.5, where + ": " + text.text)
+                }
+                if (place(letters).left < place(fields).right)
+                    compare(place(letters).top - place(fields).bottom, 18, where)
+                if (language === "en_US")
+                    compare(place(letters).top === place(fields).top, points === 0, where)
+            }
+        }
+        CProgram.language = "en_US"
+        CFormats.revert()
+        window.closeWithoutAsking()
+    }
+
     // The button for a new command of the user stands below the rows.
     Component {
         id: own

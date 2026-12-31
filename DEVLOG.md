@@ -2,6 +2,11 @@
 
 One entry per version, newest first. An entry is never changed later.
 
+## 0.0.26 (31 December 2026)
+
+Two things that ran out of their room, before the new spacing as well. On Regional Formats the list of date letters stands below the fields when the frame has no room for it beside them: with larger text, or with the longer words of a language. There a long
+example goes on at the next line, and a format field is narrower where it must be. In the sample windows of the UI Theme Editor the panel puts a value below its name when it is too narrow for both, and its links go on at the next line.
+
 ## 0.0.25 (31 December 2026)
 
 One standard for all gaps (points 16 and 17 of REQUIREMENTS.md): 6, 12, 18 or 24 at 100%, measured from the edge of what is drawn. Radio buttons, tick boxes and switches had room of their own around them, so
