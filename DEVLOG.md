@@ -2,6 +2,11 @@
 
 One entry per version, newest first. An entry is never changed later.
 
+## 0.0.28 (1 January 2027)
+
+A menu whose widest entry stands below narrower ones could make Qt warn about a binding loop in its width when it opened. Each entry gets its height while the menu opens, so the list was laid out in the middle of setting the width; its scroll bar
+came for a moment, and the room made for it changed that same width. The room now depends on whether the entries fit in the window. Comparing with the menu's own height took the warning away too, but the room still came and went while it opened.
+
 ## 0.0.27 (31 December 2026)
 
 The slider of the scroll bar stands inside the bar and no longer touches its edges: 10 wide in the bar of 14, and at least 32 long. In a very short bar it leaves some room to move, or it could not be dragged to the end. On the page
