@@ -1,10 +1,11 @@
 cmake_minimum_required(VERSION 3.21)
-project(chrono-quick-library VERSION 0.0.28 LANGUAGES CXX)
+project(chrono-quick-library VERSION 0.0.29 LANGUAGES CXX)
 
 # --- Version ------------------------------------------------------------
-# CMakeLists.txt 0.0.28
+# CMakeLists.txt 0.0.29
 
 # --- Version history ----------------------------------------------------
+# v0.0.29: Version 0.0.29
 # v0.0.28: Version 0.0.28
 # v0.0.27: Version 0.0.27
 # v0.0.26: Version 0.0.26

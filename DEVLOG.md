@@ -2,6 +2,12 @@
 
 One entry per version, newest first. An entry is never changed later.
 
+## 0.0.29 (1 January 2027)
+
+In German the buttons Import and Export below the list of sections were cut on a page with two buttons of its own. The empty item that pushes OK, Apply and Cancel to the right had the spacing of 18 on both of its sides, so 36 stayed free, and the layout took it from the
+buttons below the list. Now 18 stays free, the list and the window are 20 wider, and the second row, which only came with larger text, comes whenever one row has no room. OK and Apply give a pixel or more of the room around their words where that keeps one row.
+On the page General "Check Now" ran past the edge with the largest text in German and seven other languages; it stands below the dropdown there. So did "Import Theme..." in Dutch; it stands below "Custom".
+
 ## 0.0.28 (1 January 2027)
 
 A menu whose widest entry stands below narrower ones could make Qt warn about a binding loop in its width when it opened. Each entry gets its height while the menu opens, so the list was laid out in the middle of setting the width; its scroll bar
