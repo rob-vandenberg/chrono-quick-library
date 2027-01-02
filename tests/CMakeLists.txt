@@ -1,7 +1,8 @@
 # --- Version ------------------------------------------------------------
-# CMakeLists.txt 0.0.29
+# CMakeLists.txt 0.0.30
 
 # --- Version history ----------------------------------------------------
+# v0.0.30: test_own_update_address
 # v0.0.29: test_sidebar
 # v0.0.28: test_menus
 # v0.0.25: test_spacing
@@ -49,6 +50,7 @@ chrono_quick_test(test_contrast)
 chrono_quick_test(test_colour_table)
 chrono_quick_test(test_ui_theme_file)
 chrono_quick_test(test_update_check)
+chrono_quick_test(test_own_update_address)
 chrono_quick_test(test_program_restart)
 chrono_quick_test(test_desktop_places)
 chrono_quick_test(test_colours_in_code)

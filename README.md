@@ -69,7 +69,7 @@ is when the names differ. The third column says what the program hands in; every
 | About box | An About window with icon, name, version, copyright, link, license and Check for Update | `CAboutBox`: nothing, all of it is in `ProgramFacts` |
 | Restart | Code that starts the program again after a factory reset or an update | `CProgramRestart::ask()`, and `CProgramRestart::run()` last in `main()` |
 | Reading websites | `QNetworkAccessManager` for pages and files; code for cookies, redirects and encodings; a curl of the program's own | `CWebReader`. To read as a browser: `set(CHRONO_QUICK_WEB_BROWSER ON)` ([reading websites](docs/web-reader.md)) |
-| Updates | A check against the releases on GitHub, windows of an update, a download and an install | `CUpdateSteps` in the main window, and `CProgram.updater.startAutomaticChecks()`; the program's repository in `ProgramFacts` |
+| Updates | A check against the releases on GitHub, windows of an update, a download and an install | `CUpdateSteps` in the main window, and `CProgram.updater.startAutomaticChecks()`; the program's repository, or the address of its own list of versions, in `ProgramFacts` |
 
 ### What the library doesn't have
 
@@ -369,7 +369,7 @@ CWindow {
 |---|---|---|
 | `name` | The name people read: titles, About box, texts of the update, and the name of the program in a file of an export | Required |
 | `version` | `1.2.3`, without "v" | Required for updates |
-| `repository` | `owner/name` on GitHub | No link in the About box, no updates |
+| `repository` | `owner/name` on GitHub | No link in the About box, and no updates unless there is an `updateAddress` |
 | `firstReleaseYear` | The year in "Copyright ©" | "0" is shown |
 | `icon` | The application icon as a resource, `:/art/chrono-example.svg`; `start()` makes it the icon of every window | No icon |
 | `licenseFile` | The full path of the file with the license, or a resource | The About box shows an empty field |
@@ -377,6 +377,11 @@ CWindow {
 | `translations` | The beginning of the names of the program's own translations: `:/i18n/chrono-example_` for `:/i18n/chrono-example_nl.qm` ([translations](docs/translations.md)) | Only the library's texts are translated |
 | `settingsGroup` | Where language, theme and scaling are kept: `<group>/language`, `<group>/theme`, `<group>/scale`, `<group>/fontScaling` | `program` |
 | `hasUpdater` | `false` for a program that never looks for updates | `true` |
+| `updateAddress` | The https address of the program's own list of versions, in the place of `repository` ([a server of the program's own](docs/updates.md#a-server-of-the-programs-own)) | GitHub |
+| `updateCertificate` | A file or resource (PEM) with the certificate that is trusted for that server alone | The certificates of the system |
+| `updateSource` | What the texts call that place, such as "Example Server" | The name of the server |
+| `packageName` | The name of the package; only its own file of a version is then the update ([its exact names](docs/updates.md#the-name-of-the-package-and-its-program-file)) | The name of the repository |
+| `programFile` | The installed program file on Linux, such as `/usr/bin/chrono-example` | `/opt/<package>/<package>` |
 | `isThemeOfAll` | `false` for a program that gives its windows colors of their own ([look and scaling](docs/look-and-scaling.md)) | `true` |
 | `hasLanguages` | `false` for a program in English only: General then has no Language | `true` |
 

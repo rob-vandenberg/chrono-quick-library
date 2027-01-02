@@ -37,16 +37,19 @@
 #include <QNetworkReply>
 #include <QNetworkRequest>
 #include <QProcess>
+#include <QSslConfiguration>
 #include <QStandardPaths>
 #include <QUrl>
 #include <QtConcurrent/QtConcurrentRun>
 
+#include <algorithm>
 #include <utility>
 
 // --- Version ------------------------------------------------------------
-// c_updater.cpp 0.0.10
+// c_updater.cpp 0.0.30
 
 // --- Version history ----------------------------------------------------
+// v0.0.30: Updates from an address of the program's own, with a certificate, a name, a package and a program file of its own; checkSilently()
 // v0.0.10: A text of C++ shown in QML follows a change of language at once
 // v0.0.2: Taken over from the library made with Qt Widgets
 
@@ -60,6 +63,8 @@ constexpr int kHourMilliseconds = 60 * 60 * 1000;
 constexpr int kFirstCheckMilliseconds = 10 * 1000;
 constexpr int kWaitMilliseconds = 30 * 1000;
 constexpr uint kPackageKitSuccess = 1;
+constexpr int kMostTimesSentOn = 10;
+constexpr int kHttpsPort = 443;
 
 // Names a machine reads, so deliberately not translatable.
 const QString kPackageKit = QStringLiteral("org.freedesktop.PackageKit");
@@ -67,13 +72,13 @@ const QString kHowOften = QStringLiteral("update/how_often_to_check");
 const QString kLastAnswered = QStringLiteral("update/when_the_last_check_was_answered");
 const QString kSkippedVersion = QStringLiteral("update/the_skipped_version");
 
-QNetworkRequest githubRequest(const QUrl &address, const CUpdater::Program &program)
+QNetworkRequest requestFor(const QUrl &address, const CUpdater::Program &program)
 {
     QNetworkRequest request(address);
     // Nothing about the user: the program's name and version only.
     request.setHeader(QNetworkRequest::UserAgentHeader,
                       QStringLiteral("%1/%2").arg(QString(program.name).replace(QLatin1Char(' '), QLatin1Char('-')), program.version));
-    request.setRawHeader("Accept", "application/vnd.github+json");
+    request.setRawHeader("Accept", program.address.isEmpty() ? "application/vnd.github+json" : "application/json, */*");
     request.setTransferTimeout(kWaitMilliseconds);
     return request;
 }
@@ -88,10 +93,17 @@ CUpdater::CUpdater(const Program &program, QSettings &records, QObject *parent)
     , m_records(records)
 {
     connect(this, &CUpdater::stateChanged, this, &CUpdater::textsChanged);
+    if (hasOwnAddress() && !m_program.certificate.isEmpty()) {
+        QFile file(m_program.certificate);
+        if (file.open(QIODevice::ReadOnly))
+            m_certificates = QSslCertificate::fromData(file.readAll(), QSsl::Pem);
+        if (m_certificates.isEmpty())
+            qWarning("CUpdater: no certificate in %s, so the server of the updates is refused", qPrintable(m_program.certificate));
+    }
     findTheInstallKind();
     connect(&m_fingerprinting, &QFutureWatcher<QString>::finished, this, &CUpdater::installTheCheckedFile);
     m_hourly.setInterval(kHourMilliseconds);
-    // The requests to GitHub never go through a proxy (cpp-application-requirements.md, section 11.3 item 7).
+    // The requests never go through a proxy (cpp-application-requirements.md, section 11.3 item 7).
     m_network.setProxy(QNetworkProxy::NoProxy);
     connect(&m_hourly, &QTimer::timeout, this, [this] { check(false); });
     // It lives as long as the program, so nothing deletes it at the end.
@@ -109,9 +121,11 @@ void CUpdater::letGo()
     // Quit while a check or a download runs: the reply is let go without its
     // answer being read, so nothing is written or said during the teardown,
     // and a half-saved package is not left in Downloads.
-    if (m_reply) {
-        disconnect(m_reply, nullptr, this, nullptr);
-        m_reply->abort();
+    for (const QPointer<QNetworkReply> &reply : {m_reply, m_silentReply}) {
+        if (reply) {
+            disconnect(reply, nullptr, this, nullptr);
+            reply->abort();
+        }
     }
     if (m_partFile.isOpen()) {
         m_partFile.close();
@@ -127,7 +141,51 @@ QString CUpdater::newVersion() const
 QString CUpdater::releasePage() const
 {
     const QString page = m_offer ? m_offer->release.page : QString();
+    if (hasOwnAddress()) {
+        // Written as an address is, so nothing in it can be read as something else in the text of the link.
+        const QUrl address(page);
+        return isOnOwnServer(address) ? address.toString(QUrl::FullyEncoded) : QString();
+    }
     return page.startsWith(QStringLiteral("https://github.com/%1/releases/").arg(m_program.repository)) ? page : QString();
+}
+
+QString CUpdater::source() const
+{
+    if (!hasOwnAddress())
+        return QString();
+    return m_program.source.isEmpty() ? QUrl(m_program.address).host() : m_program.source;
+}
+
+bool CUpdater::isOnOwnServer(const QUrl &address) const
+{
+    const QUrl own(m_program.address);
+    return address.isValid() && address.scheme() == QLatin1String("https") && own.scheme() == QLatin1String("https")
+           && !address.host().isEmpty() && address.host() == own.host() && address.port(kHttpsPort) == own.port(kHttpsPort);
+}
+
+QNetworkReply *CUpdater::get(const QUrl &address)
+{
+    QNetworkRequest request = requestFor(address, m_program);
+    if (hasOwnAddress()) {
+        // Qt would take the certificate along to the next server, so the program goes there itself (nextAddress).
+        request.setAttribute(QNetworkRequest::RedirectPolicyAttribute, QNetworkRequest::ManualRedirectPolicy);
+        if (!m_program.certificate.isEmpty() && isOnOwnServer(address)) {
+            // In the place of the system's certificates; the name and the dates are checked as always.
+            QSslConfiguration ssl = request.sslConfiguration();
+            ssl.setCaCertificates(m_certificates);
+            request.setSslConfiguration(ssl);
+        }
+    }
+    return m_network.get(request);
+}
+
+QUrl CUpdater::nextAddress(const QNetworkReply *answer, int timesSentOn) const
+{
+    const QVariant target = answer->attribute(QNetworkRequest::RedirectionTargetAttribute);
+    if (!hasOwnAddress() || !target.isValid() || timesSentOn >= kMostTimesSentOn)
+        return {};
+    const QUrl next = answer->url().resolved(target.toUrl());
+    return next.isValid() && next.scheme() == QLatin1String("https") ? next : QUrl();
 }
 
 CUpdater::HowOften CUpdater::howOften() const
@@ -149,19 +207,32 @@ bool CUpdater::hasCheckAnswer() const
 
 QString CUpdater::packageName() const
 {
-    return m_program.repository.section(QLatin1Char('/'), -1);
+    return m_program.package.isEmpty() ? m_program.repository.section(QLatin1Char('/'), -1) : m_program.package;
 }
 
-QString CUpdater::installFolder() const
+QString CUpdater::packagedProgramFile() const
 {
-    return QStringLiteral("/opt/") + packageName();
+    if (packageName().isEmpty())
+        return QString();
+    return m_program.programFile.isEmpty() ? QStringLiteral("/opt/%1/%1").arg(packageName()) : m_program.programFile;
+}
+
+bool CUpdater::isInstallFolder(const QString &folder) const
+{
+    const QFileInfo file(packagedProgramFile());
+    if (file.filePath().isEmpty())
+        return false;
+    // The system says where the file itself is, which is another folder when the one in /usr/bin is a link to it.
+    const QString clean = QDir::cleanPath(folder);
+    return clean == QDir::cleanPath(file.path())
+           || (!m_program.programFile.isEmpty() && clean == QFileInfo(file.canonicalFilePath()).path());
 }
 
 QString CUpdater::installedProgramFile() const
 {
 #ifndef Q_OS_WIN
-    if (QDir::cleanPath(QCoreApplication::applicationDirPath()) == installFolder())
-        return installFolder() + QLatin1Char('/') + packageName();
+    if (isInstallFolder(QCoreApplication::applicationDirPath()))
+        return packagedProgramFile();
 #endif
     return QCoreApplication::applicationFilePath();
 }
@@ -255,29 +326,121 @@ void CUpdater::check(bool byHand)
         return;
     m_checkByHand = byHand;
     setState(State::Checking, byHand ? Text([] { return tr("Looking for a newer version…"); }) : Text());
-    QNetworkReply *answer = m_network.get(githubRequest(
-        QUrl(QStringLiteral("https://api.github.com/repos/%1/releases?per_page=30").arg(m_program.repository)), m_program));
-    m_reply = answer;
-    connect(answer, &QNetworkReply::finished, this, [this, answer] {
-        answer->deleteLater();
+    const QUrl address = addressOfTheList();
+    if (address.isEmpty()) {
+        setState(byHand ? State::Unreachable : State::Idle, byHand ? notReachedText(0) : Text());
+        return;
+    }
+    askForTheList(m_reply, address, [this](const std::optional<QByteArray> &list, int status) {
         const bool asked = m_checkByHand;
-        const QByteArray body = answer->read(kLargestAnswerBytes + 1);
-        const int status = answer->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
-        // Not GitHub's list of releases (a network's sign-in page, for one)
-        // counts as not reached.
-        const bool list = QJsonDocument::fromJson(body).isArray();
-        if (answer->error() != QNetworkReply::NoError || body.size() > kLargestAnswerBytes || !list) {
-            // An automatic check says nothing and is tried again later.
-            const Text why = [status] {
-                return status >= 400 ? tr("GitHub did not answer the question (error %1). Try again later.").arg(status)
-                       : status > 0  ? tr("GitHub could not be reached: the answer was not GitHub's. Try again later.")
-                                     : tr("GitHub could not be reached. Is this computer connected to the internet?");
-            };
-            setState(asked ? State::Unreachable : State::Idle, asked ? why : Text());
+        if (list)
+            answered(*list, asked);
+        else // an automatic check says nothing and is tried again later
+            setState(asked ? State::Unreachable : State::Idle, asked ? notReachedText(status) : Text());
+        lookAgain();
+    });
+}
+
+QUrl CUpdater::addressOfTheList() const
+{
+    if (!hasOwnAddress())
+        return QUrl(QStringLiteral("https://api.github.com/repos/%1/releases?per_page=30").arg(m_program.repository));
+    const QUrl own(m_program.address);
+    if (isOnOwnServer(own))
+        return own;
+    qWarning("CUpdater: the address of the updates is no https address: %s", qPrintable(m_program.address));
+    return {};
+}
+
+void CUpdater::askForTheList(QPointer<QNetworkReply> &place, const QUrl &address, const ListReader &read, int timesSentOn)
+{
+    QNetworkReply *answer = get(address);
+    place = answer;
+    connect(answer, &QNetworkReply::finished, this, [this, &place, answer, read, timesSentOn] {
+        answer->deleteLater();
+        if (const QUrl next = nextAddress(answer, timesSentOn); !next.isEmpty()) {
+            askForTheList(place, next, read, timesSentOn + 1);
             return;
         }
-        answered(body, asked);
+        place = nullptr;
+        const QByteArray body = answer->read(kLargestAnswerBytes + 1);
+        // Not the list of releases (a network's sign-in page, for one) counts as not reached.
+        const bool isList = answer->error() == QNetworkReply::NoError && body.size() <= kLargestAnswerBytes
+                            && QJsonDocument::fromJson(body).isArray();
+        read(isList ? std::optional(body) : std::nullopt, answer->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt());
     });
+}
+
+bool CUpdater::isPastTheOffer() const
+{
+    return m_state == State::Downloading || m_state == State::Downloaded || m_state == State::Installing || m_state == State::Installed;
+}
+
+void CUpdater::checkSilently()
+{
+    m_putAside.clear();
+    lookSilently();
+}
+
+void CUpdater::lookAgain()
+{
+    if (m_looksAgain)
+        lookSilently();
+}
+
+// It has no state of its own: an answer that stands beside Check Now stays, and so does an offer.
+void CUpdater::lookSilently()
+{
+    m_looksAgain = false;
+    if (howOften() == HowOften::Never || isPastTheOffer())
+        return;
+    if (!m_kindKnown || m_state == State::Checking || m_silentReply) {
+        m_looksAgain = true;
+        return;
+    }
+    if (m_kind == InstallKind::None)
+        return;
+    if (const QUrl address = addressOfTheList(); !address.isEmpty()) {
+        askForTheList(m_silentReply, address, [this](const std::optional<QByteArray> &list, int) {
+            if (list)
+                answeredSilently(*list);
+            lookAgain();
+        });
+    }
+}
+
+void CUpdater::answeredSilently(const QByteArray &body)
+{
+    rememberTheCheck();
+    if (m_state == State::Checking) {
+        m_looksAgain = true; // a check that began meanwhile answers first
+        return;
+    }
+    if (howOften() == HowOften::Never || isPastTheOffer())
+        return;
+    std::optional<Offer> found = newest(body, std::max(skippedVersion(), m_putAside));
+    if (!found || (m_state == State::Available && m_offer && found->release.version <= m_offer->release.version))
+        return;
+    m_offer = std::move(found);
+    // A window that is open shows the newer one by itself; after Stop the offer stands without one, and it comes now.
+    setState(State::Available, availableText());
+    emit offered(false);
+}
+
+CUpdater::Text CUpdater::notReachedText(int status) const
+{
+    if (hasOwnAddress()) {
+        return [this, status] {
+            return status >= 400 ? tr("%1 did not answer the question (error %2). Try again later.").arg(source(), QString::number(status))
+                   : status > 0  ? tr("%1 could not be reached: the answer was not a list of versions. Try again later.").arg(source())
+                                 : tr("%1 could not be reached. Is this computer connected to the network?").arg(source());
+        };
+    }
+    return [status] {
+        return status >= 400 ? tr("GitHub did not answer the question (error %1). Try again later.").arg(status)
+               : status > 0  ? tr("GitHub could not be reached: the answer was not GitHub's. Try again later.")
+                             : tr("GitHub could not be reached. Is this computer connected to the internet?");
+    };
 }
 
 bool CUpdater::automaticCheckIsDue() const
@@ -301,13 +464,22 @@ void CUpdater::checkAutomaticallyForTests()
     check(false);
 }
 
+Version CUpdater::skippedVersion() const
+{
+    return parseVersion(m_records.value(kSkippedVersion).toString()).value_or(Version{});
+}
+
+std::optional<Offer> CUpdater::newest(const QByteArray &body, const Version &skipped) const
+{
+    const Version running = parseVersion(m_program.version).value_or(Version{0, 0, 0});
+    return newestUpdate(parseReleases(body), m_kind, running, skipped, m_program.package);
+}
+
 void CUpdater::answered(const QByteArray &body, bool byHand)
 {
     rememberTheCheck();
-    const Version running = parseVersion(m_program.version).value_or(Version{0, 0, 0});
-    const Version skipped = parseVersion(m_records.value(kSkippedVersion).toString()).value_or(Version{});
     // A skipped version is only kept from the automatic check.
-    m_offer = newestUpdate(parseReleases(body), m_kind, running, byHand ? Version{} : skipped);
+    m_offer = newest(body, byHand ? Version{} : skippedVersion());
     if (m_offer) {
         setState(State::Available, availableText());
         emit offered(byHand);
@@ -336,6 +508,9 @@ void CUpdater::putAside()
     if (m_state == State::Installing || m_state == State::Installed)
         return;
     stopDownload();
+    // A silent look under way doesn't bring back at once what was closed just now.
+    if (m_offer && (m_silentReply || m_looksAgain))
+        m_putAside = m_offer->release.version;
     m_offer.reset();
     setState(State::Idle, {});
 }
@@ -344,7 +519,7 @@ void CUpdater::download()
 {
     if (!m_offer || (m_state != State::Available && m_state != State::Downloaded))
         return;
-    QString folder = QStandardPaths::writableLocation(QStandardPaths::DownloadLocation);
+    QString folder = m_folderForTests.isEmpty() ? QStandardPaths::writableLocation(QStandardPaths::DownloadLocation) : m_folderForTests;
     if (folder.isEmpty())
         folder = QDir::homePath();
     QDir().mkpath(folder);
@@ -363,14 +538,22 @@ void CUpdater::download()
     emit progressChanged();
     setState(State::Downloading, [this] { return tr("Downloading version %1").arg(newVersion()); });
 
-    QNetworkReply *file = m_network.get(githubRequest(QUrl(m_offer->file.address), m_program));
+    fetchTheFile(QUrl(m_offer->file.address));
+}
+
+void CUpdater::fetchTheFile(const QUrl &address, int timesSentOn)
+{
+    QNetworkReply *file = get(address);
     m_reply = file;
     connect(file, &QNetworkReply::readyRead, this, [this, file] {
         if (!m_offer)
             return; // put aside (Cancel) while the download ran
+        // The words beside "it is over there" are no part of the file.
+        if (hasOwnAddress() && file->attribute(QNetworkRequest::RedirectionTargetAttribute).isValid())
+            return;
         const QByteArray chunk = file->readAll();
         if (m_partFile.pos() + chunk.size() > m_offer->file.size || m_partFile.write(chunk) != chunk.size()) {
-            m_brokenOff = true; // larger than GitHub said, or the disk is full
+            m_brokenOff = true; // larger than the list said, or the disk is full
             file->abort();
             return;
         }
@@ -378,7 +561,7 @@ void CUpdater::download()
         m_progress = double(m_partFile.pos()) / double(m_offer->file.size);
         emit progressChanged();
     });
-    connect(file, &QNetworkReply::finished, this, &CUpdater::finishDownload);
+    connect(file, &QNetworkReply::finished, this, [this, file, timesSentOn] { finishDownload(file, timesSentOn); });
 }
 
 void CUpdater::stopDownload()
@@ -389,16 +572,19 @@ void CUpdater::stopDownload()
     }
 }
 
-void CUpdater::finishDownload()
+void CUpdater::finishDownload(QNetworkReply *file, int timesSentOn)
 {
-    auto *file = qobject_cast<QNetworkReply *>(sender());
-    if (file == nullptr)
-        return;
     file->deleteLater();
     if (!m_offer) {
         m_partFile.close();
         QFile::remove(m_partFile.fileName());
         return; // put aside (Cancel) while the download ran
+    }
+    if (!m_isStopped) {
+        if (const QUrl next = nextAddress(file, timesSentOn); !next.isEmpty()) {
+            fetchTheFile(next, timesSentOn + 1);
+            return;
+        }
     }
     // A connection that stands still too long ends with the same error as Stop.
     const bool stopped = m_isStopped;
@@ -424,7 +610,11 @@ void CUpdater::finishDownload()
     // A file that does not match is never kept or installed.
     if (QString::fromLatin1(m_hasher.result().toHex()) != m_offer->file.sha256) {
         QFile::remove(m_partFile.fileName());
-        setState(State::Available, offered, [] {
+        setState(State::Available, offered, [this] {
+            if (hasOwnAddress()) {
+                return tr("The downloaded file does not match the fingerprint from %1, so it was not kept and nothing was "
+                          "installed.").arg(source());
+            }
             return tr("The downloaded file does not match GitHub's fingerprint, so it was not kept and nothing was "
                       "installed.");
         });
@@ -664,7 +854,7 @@ void CUpdater::restart()
 CUpdater::InstallKind CUpdater::installKindFrom(const QString &folder, bool debRecordExists, bool rpmRecordExists) const
 {
     // Only the packaged program, never a build in a project folder.
-    if (QDir::cleanPath(folder) != installFolder())
+    if (!isInstallFolder(folder))
         return InstallKind::None;
     if (debRecordExists)
         return InstallKind::Deb;
@@ -685,7 +875,7 @@ void CUpdater::findTheInstallKind()
     m_kind = QFileInfo::exists(folder + QStringLiteral("/unins000.exe")) ? InstallKind::Setup : InstallKind::None;
 #elif defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
     m_kind = installKindFrom(folder, QFileInfo::exists(QStringLiteral("/var/lib/dpkg/info/%1.list").arg(packageName())), false);
-    if (m_kind != InstallKind::None || QDir::cleanPath(folder) != installFolder())
+    if (m_kind != InstallKind::None || !isInstallFolder(folder))
         return;
     // **Asked of the system's package records without waiting for the
     // answer**: the window comes up meanwhile, and the answer is
@@ -722,9 +912,10 @@ void CUpdater::knowTheInstallKind()
     if (std::exchange(m_checkWhenKnown, false)) {
         m_state = State::Idle;
         check(true);
-        return;
+    } else {
+        emit stateChanged();
     }
-    emit stateChanged();
+    lookAgain();
 }
 
 QString CUpdater::fingerprintOf(const QString &path)

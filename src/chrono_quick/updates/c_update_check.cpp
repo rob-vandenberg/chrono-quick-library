@@ -25,9 +25,10 @@
 #include <algorithm>
 
 // --- Version ------------------------------------------------------------
-// c_update_check.cpp 0.0.2
+// c_update_check.cpp 0.0.30
 
 // --- Version history ----------------------------------------------------
+// v0.0.30: The package by its exact name
 // v0.0.2: Taken over from the library made with Qt Widgets
 
 
@@ -201,7 +202,7 @@ QList<Release> parseReleases(const QByteArray &json)
 }
 
 std::optional<Offer> newestUpdate(const QList<Release> &releases, InstallKind kind, const Version &running,
-                                  const Version &skipped)
+                                  const Version &skipped, const QString &package)
 {
     const QString ending = packageEnding(kind);
     if (ending.isEmpty())
@@ -211,8 +212,9 @@ std::optional<Offer> newestUpdate(const QList<Release> &releases, InstallKind ki
         // A skipped version, and every version below it, is passed over.
         if (release.version <= running || release.version <= skipped)
             continue;
+        const QString name = QStringLiteral("%1-%2%3").arg(package, versionText(release.version), ending);
         for (const ReleaseFile &file : release.files) {
-            if (file.name.endsWith(ending)) {
+            if (package.isEmpty() ? file.name.endsWith(ending) : file.name == name) {
                 if (!best || release.version > best->release.version)
                     best = Offer{release, file};
                 break;

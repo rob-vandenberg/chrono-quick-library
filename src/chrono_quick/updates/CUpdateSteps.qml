@@ -18,9 +18,10 @@ import QtQuick
 import QtQuick.Layouts
 
 // --- Version ------------------------------------------------------------
-// CUpdateSteps.qml 0.0.2
+// CUpdateSteps.qml 0.0.30
 
 // --- Version history ----------------------------------------------------
+// v0.0.30: The name of the place where a program has its own versions
 // v0.0.2: Initial release
 
 // The windows of an update, one step after another: Update available, Downloading, Update downloaded, Installing and Update complete. A
@@ -173,8 +174,10 @@ Item {
             textFormat: Text.StyledText
             wrapMode: Text.Wrap
             Layout.fillWidth: true
-            text: "<a href=\"" + address + "\">" + (steps.step === CUpdater.Available ? qsTr("What is new in version %1 (on GitHub)").arg(steps.updater.newVersion)
-                  : steps.updater ? qsTr("Saved in %1").arg(steps.updater.downloadFolder.replace(/&/g, "&amp;").replace(/</g, "&lt;")) : "") + "</a>"
+            function plain(words) { return words.replace(/&/g, "&amp;").replace(/</g, "&lt;") }
+            text: "<a href=\"" + address + "\">" + (!steps.updater ? "" : steps.step !== CUpdater.Available ? qsTr("Saved in %1").arg(plain(steps.updater.downloadFolder))
+                  : steps.updater.source === "" ? qsTr("What is new in version %1 (on GitHub)").arg(steps.updater.newVersion)
+                  : qsTr("What is new in version %1 (on %2)").arg(steps.updater.newVersion).arg(plain(steps.updater.source))) + "</a>"
             activeFocusOnTab: true
             Accessible.role: Accessible.Link
             Keys.onSpacePressed: Qt.openUrlExternally(address)

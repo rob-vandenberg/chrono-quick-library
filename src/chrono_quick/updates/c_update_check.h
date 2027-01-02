@@ -25,9 +25,10 @@
 #include <optional>
 
 // --- Version ------------------------------------------------------------
-// c_update_check.h 0.0.2
+// c_update_check.h 0.0.30
 
 // --- Version history ----------------------------------------------------
+// v0.0.30: The package by its exact name
 // v0.0.2: Taken over from the library made with Qt Widgets
 
 
@@ -83,9 +84,10 @@ struct Offer {
     ReleaseFile file;
 };
 
-// The newest release above the running and the skipped version that carries a package of this kind.
+// The newest release above the running and the skipped version that carries a package of this kind. With the name of
+// the package only the file "<package>-<version><ending>" counts; without it the first with the ending.
 std::optional<Offer> newestUpdate(const QList<Release> &releases, InstallKind kind, const Version &running,
-                                  const Version &skipped);
+                                  const Version &skipped, const QString &package = {});
 
 } // namespace CUpdateCheck
 

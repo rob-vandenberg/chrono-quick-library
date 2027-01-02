@@ -89,7 +89,7 @@ TestCase {
 2. **To answer a dialog**: `dialog.press(button)` is a click on that button, `dialog.button(which)` the button itself, for `mouseClick()` or to see whether it is enabled. In a settings window `okButton` and `applyButton` are the buttons, and `closeWithoutAsking()` closes it at the end of a test.
 3. **To find an item** `findChild(window, "name")` finds it by the `objectName` the program gave it. The parts of the library have hardly any names: give the program's own controls one, and use the properties of the library's windows for the rest. An old test that looked for a button of the About box or of an update window goes: the library tests that.
 4. The program's own QML module is there when the test links the target that holds it. Put the windows of the program in a library of their own (`qt_add_library`, `qt_add_qml_module`), which the program and its tests link.
-5. **Updates**: a test never looks on GitHub: it doesn't call `startAutomaticChecks()` or `checkNow()`. The functions of `CUpdater` whose names end in `ForTests` give the answers of GitHub and of the installer.
+5. **Updates**: a test never looks on GitHub: it doesn't call `startAutomaticChecks()`, `checkNow()` or `checkSilently()`. The functions of `CUpdater` whose names end in `ForTests` give the answers of GitHub and of the installer.
 6. **The files a test opens are its own.** Never the settings, the themes or the documents of the user: with `HOME` and `XDG_CONFIG_HOME` in the `ENVIRONMENT` of the test, nothing can reach them.
 7. **`-nograb`**: a test makes a `chrono_quick::QtArguments` of `argc` and `argv` and looks for the word among its `values()`. That holds on Linux; on Windows the switch means nothing, and `values()` holds the arguments as they were given.
 

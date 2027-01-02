@@ -35,9 +35,10 @@
 #include <memory>
 
 // --- Version ------------------------------------------------------------
-// web_server.h 0.0.12
+// web_server.h 0.0.30
 
 // --- Version history ----------------------------------------------------
+// v0.0.30: Another certificate
 // v0.0.12: Initial release
 
 // Of this server only, on this computer only, made for these tests: it proves nothing to anybody else.
@@ -112,6 +113,15 @@ public:
     QUrl address(const QString &path = QStringLiteral("/")) const
     {
         return QUrl(QStringLiteral("%1://%2:%3%4").arg(QString::fromLatin1(m_scheme), m_server->serverAddress().toString()).arg(m_server->serverPort()).arg(path));
+    }
+
+    void useCertificate(const QByteArray &certificate, const QByteArray &key)
+    {
+        auto *server = static_cast<QSslServer *>(m_server);
+        QSslConfiguration ssl = server->sslConfiguration();
+        ssl.setLocalCertificate(QSslCertificate(certificate));
+        ssl.setPrivateKey(QSslKey(key, QSsl::Ec));
+        server->setSslConfiguration(ssl);
     }
 
     void answer(const Handler &handler) { m_handler = handler; }

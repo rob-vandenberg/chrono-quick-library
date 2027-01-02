@@ -39,9 +39,10 @@
 #include <algorithm>
 
 // --- Version ------------------------------------------------------------
-// c_program.cpp 0.0.14
+// c_program.cpp 0.0.30
 
 // --- Version history ----------------------------------------------------
+// v0.0.30: Updates from an address of the program's own
 // v0.0.14: fontScaling
 // v0.0.11: The first start and Restore Defaults take the language of the computer
 // v0.0.10: A text of C++ shown in QML follows a change of language at once
@@ -130,8 +131,9 @@ void CProgram::start(const ProgramFacts& facts)
         QGuiApplication::setWindowIcon(QIcon(facts.icon));
     program->m_custom = facts.settings != nullptr ? std::make_unique<CCustomUiTheme>(besideSettings(facts.settings), facts.name)
                                                   : std::make_unique<CCustomUiTheme>();
-    if (facts.hasUpdater && !facts.repository.isEmpty() && facts.settings != nullptr && program->m_updater == nullptr) {
-        program->m_updater = new CUpdater({facts.name, facts.repository, facts.version}, *facts.settings, program);
+    if (facts.hasUpdater && !(facts.repository.isEmpty() && facts.updateAddress.isEmpty()) && facts.settings != nullptr && program->m_updater == nullptr) {
+        program->m_updater = new CUpdater({facts.name, facts.repository, facts.version, facts.updateAddress, facts.updateCertificate,
+                                           facts.updateSource, facts.packageName, facts.programFile}, *facts.settings, program);
         connect(program->m_updater, &CUpdater::restartRequested, program, &CProgram::restartRequested);
         connect(program, &CProgram::textsChanged, program->m_updater, &CUpdater::textsChanged);
     }
@@ -197,7 +199,8 @@ bool CProgram::isLanguage(const QString& code) const
 
 QString CProgram::repositoryUrl() const
 {
-    return m_facts.repository.isEmpty() ? QString() : QStringLiteral("https://github.com/") + m_facts.repository;
+    // With an own address nothing leads to GitHub.
+    return m_facts.repository.isEmpty() || !m_facts.updateAddress.isEmpty() ? QString() : QStringLiteral("https://github.com/") + m_facts.repository;
 }
 
 QUrl CProgram::icon() const
@@ -431,7 +434,7 @@ void CProgram::stay()
 
 void CProgram::openRepository() const
 {
-    if (!m_facts.repository.isEmpty())
+    if (!repositoryUrl().isEmpty())
         QDesktopServices::openUrl(QUrl(repositoryUrl()));
 }
 

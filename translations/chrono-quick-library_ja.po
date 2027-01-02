@@ -830,6 +830,11 @@ msgstr "バージョン %1 の新機能 (GitHub)"
 
 #, qt-format
 msgctxt "CUpdateSteps|"
+msgid "What is new in version %1 (on %2)"
+msgstr "バージョン %1 の新機能 (%2)"
+
+#, qt-format
+msgctxt "CUpdateSteps|"
 msgid "Saved in %1"
 msgstr "%1 に保存しました"
 
@@ -1071,6 +1076,21 @@ msgstr "GitHub に接続できませんでした。このコンピューター�
 
 #, qt-format
 msgctxt "chrono_quick::CUpdater|"
+msgid "%1 did not answer the question (error %2). Try again later."
+msgstr "%1 が問い合わせに応答しませんでした (エラー %2)。後でもう一度お試しください。"
+
+#, qt-format
+msgctxt "chrono_quick::CUpdater|"
+msgid "%1 could not be reached: the answer was not a list of versions. Try again later."
+msgstr "%1 に接続できませんでした。応答がバージョンの一覧ではありませんでした。後でもう一度お試しください。"
+
+#, qt-format
+msgctxt "chrono_quick::CUpdater|"
+msgid "%1 could not be reached. Is this computer connected to the network?"
+msgstr "%1 に接続できませんでした。このコンピューターはネットワークに接続されていますか？"
+
+#, qt-format
+msgctxt "chrono_quick::CUpdater|"
 msgid "You have the newest version, %1."
 msgstr "最新のバージョン %1 を使用しています。"
 
@@ -1095,6 +1115,11 @@ msgstr "ダウンロードが完了しませんでした。何もインストー
 msgctxt "chrono_quick::CUpdater|"
 msgid "The downloaded file does not match GitHub's fingerprint, so it was not kept and nothing was installed."
 msgstr "ダウンロードしたファイルが GitHub のフィンガープリントと一致しないため、保存せず、何もインストールしていません。"
+
+#, qt-format
+msgctxt "chrono_quick::CUpdater|"
+msgid "The downloaded file does not match the fingerprint from %1, so it was not kept and nothing was installed."
+msgstr "ダウンロードしたファイルが %1 のフィンガープリントと一致しないため、保存せず、何もインストールしていません。"
 
 msgctxt "chrono_quick::CUpdater|"
 msgid "The update could not be saved. Nothing was installed. Choose Update to try again."

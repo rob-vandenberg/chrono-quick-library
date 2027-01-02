@@ -2,6 +2,12 @@
 
 One entry per version, newest first. An entry is never changed later.
 
+## 0.0.30 (2 January 2027)
+
+A program can hand in the address of its own list of versions, a certificate for that server alone, the name of the place, the name of its package and its program file. Redirects are followed by hand, so that the certificate never counts for another server.
+With the name of the package only its own file is the update; before, the first file with the right ending was taken. `checkSilently()` looks without a word, and has no state of its own, so nothing on the screen moves. The reviewers found that after Stop, where the offer stands
+without a window, a newer version was not shown; it is now. On Windows a small program updated itself from a server on the same computer, without administrator rights.
+
 ## 0.0.29 (1 January 2027)
 
 In German the buttons Import and Export below the list of sections were cut on a page with two buttons of its own. The empty item that pushes OK, Apply and Cancel to the right had the spacing of 18 on both of its sides, so 36 stayed free, and the layout took it from the

@@ -4,17 +4,17 @@
 <context>
     <name>CAboutBox</name>
     <message>
-        <location filename="../src/chrono_quick/about_box/CAboutBox.qml" line="+32"/>
+        <location filename="../src/chrono_quick/about_box/CAboutBox.qml" line="+34"/>
         <source>About %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+97"/>
+        <location line="+98"/>
         <source>License</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+27"/>
+        <location line="+26"/>
         <source>Check for Update</source>
         <translation type="unfinished"></translation>
     </message>
@@ -22,7 +22,7 @@
 <context>
     <name>CColourPicker</name>
     <message>
-        <location filename="../src/chrono_quick/color_picker/CColourPicker.qml" line="+41"/>
+        <location filename="../src/chrono_quick/color_picker/CColourPicker.qml" line="+42"/>
         <source>Choose color</source>
         <translation type="unfinished"></translation>
     </message>
@@ -134,7 +134,7 @@ Press ESC to cancel</source>
 <context>
     <name>CFileDialog</name>
     <message>
-        <location filename="../src/chrono_quick/files/CFileDialog.qml" line="+36"/>
+        <location filename="../src/chrono_quick/files/CFileDialog.qml" line="+37"/>
         <source>All files (*)</source>
         <translation type="unfinished"></translation>
     </message>
@@ -159,7 +159,7 @@ Press ESC to cancel</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+10"/>
+        <location line="+12"/>
         <source>Choose</source>
         <translation type="unfinished"></translation>
     </message>
@@ -303,12 +303,12 @@ Press ESC to cancel</source>
 <context>
     <name>CGeneralSection</name>
     <message>
-        <location filename="../src/chrono_quick/sections_window/CGeneralSection.qml" line="+36"/>
+        <location filename="../src/chrono_quick/sections_window/CGeneralSection.qml" line="+39"/>
         <source>All settings are deleted, and the program starts again.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+8"/>
+        <location line="+10"/>
         <source>General</source>
         <translation type="unfinished"></translation>
     </message>
@@ -320,12 +320,12 @@ Press ESC to cancel</source>
     </message>
     <message>
         <location line="+9"/>
-        <location line="+156"/>
+        <location line="+173"/>
         <source>User-interface theme</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-137"/>
+        <location line="-154"/>
         <source>Light</source>
         <translation type="unfinished"></translation>
     </message>
@@ -350,7 +350,7 @@ Press ESC to cancel</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+7"/>
+        <location line="+11"/>
         <source>Custom</source>
         <translation type="unfinished"></translation>
     </message>
@@ -361,13 +361,13 @@ Press ESC to cancel</source>
     </message>
     <message>
         <location line="+8"/>
-        <location line="+6"/>
+        <location line="+8"/>
         <source>User-interface scaling</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location line="+5"/>
-        <location line="+17"/>
+        <location line="+19"/>
         <source>Font scaling</source>
         <translation type="unfinished"></translation>
     </message>
@@ -383,7 +383,7 @@ Press ESC to cancel</source>
     </message>
     <message>
         <location line="+8"/>
-        <location line="+18"/>
+        <location line="+26"/>
         <source>Check for updates</source>
         <translation type="unfinished"></translation>
     </message>
@@ -413,7 +413,7 @@ Press ESC to cancel</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+9"/>
+        <location line="+10"/>
         <source>Check Now</source>
         <translation type="unfinished"></translation>
     </message>
@@ -549,7 +549,7 @@ Press ESC to cancel</source>
 <context>
     <name>CKeyQuestion</name>
     <message>
-        <location filename="../src/chrono_quick/sections_window/CKeyQuestion.qml" line="+60"/>
+        <location filename="../src/chrono_quick/sections_window/CKeyQuestion.qml" line="+61"/>
         <source>Press the new key</source>
         <translation type="unfinished"></translation>
     </message>
@@ -607,7 +607,7 @@ Press ESC to cancel</source>
 <context>
     <name>CKeyboardShortcutsSection</name>
     <message>
-        <location filename="../src/chrono_quick/sections_window/CKeyboardShortcutsSection.qml" line="+32"/>
+        <location filename="../src/chrono_quick/sections_window/CKeyboardShortcutsSection.qml" line="+34"/>
         <source>Keyboard shortcuts</source>
         <translation type="unfinished"></translation>
     </message>
@@ -627,7 +627,7 @@ Press ESC to cancel</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+79"/>
+        <location line="+120"/>
         <source>Remove %1 from %2</source>
         <translation type="unfinished"></translation>
     </message>
@@ -640,7 +640,7 @@ Press ESC to cancel</source>
 <context>
     <name>CPartsDialog</name>
     <message>
-        <location filename="../src/chrono_quick/import_export/CPartsDialog.qml" line="+76"/>
+        <location filename="../src/chrono_quick/import_export/CPartsDialog.qml" line="+77"/>
         <source>Activate theme after import</source>
         <translation type="unfinished"></translation>
     </message>
@@ -676,7 +676,7 @@ Press ESC to cancel</source>
 <context>
     <name>CPreviewPanel</name>
     <message>
-        <location filename="../src/chrono_quick/preview_panel/CPreviewPanel.qml" line="+323"/>
+        <location filename="../src/chrono_quick/preview_panel/CPreviewPanel.qml" line="+334"/>
         <location line="+9"/>
         <source>Details</source>
         <translation type="unfinished"></translation>
@@ -698,7 +698,7 @@ Press ESC to cancel</source>
 <context>
     <name>CRegionalFormatsSection</name>
     <message>
-        <location filename="../src/chrono_quick/sections_window/CRegionalFormatsSection.qml" line="+36"/>
+        <location filename="../src/chrono_quick/sections_window/CRegionalFormatsSection.qml" line="+38"/>
         <source>Regional Formats</source>
         <translation type="unfinished"></translation>
     </message>
@@ -713,12 +713,12 @@ Press ESC to cancel</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+40"/>
+        <location line="+42"/>
         <source>Date</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+16"/>
+        <location line="+25"/>
         <source>Short date</source>
         <translation type="unfinished"></translation>
     </message>
@@ -751,16 +751,16 @@ Press ESC to cancel</source>
     <message>
         <location line="+11"/>
         <location line="+3"/>
-        <location line="+7"/>
+        <location line="+10"/>
         <location line="+4"/>
-        <location line="+6"/>
+        <location line="+8"/>
         <source>Format</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-20"/>
+        <location line="-25"/>
         <location line="+3"/>
-        <location line="+6"/>
+        <location line="+9"/>
         <source>Separator</source>
         <translation type="unfinished"></translation>
     </message>
@@ -770,7 +770,7 @@ Press ESC to cancel</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+35"/>
+        <location line="+38"/>
         <source>Time</source>
         <translation type="unfinished"></translation>
     </message>
@@ -899,7 +899,7 @@ Press ESC to cancel</source>
 <context>
     <name>CSectionsWindow</name>
     <message>
-        <location filename="../src/chrono_quick/sections_window/CSectionsWindow.qml" line="+300"/>
+        <location filename="../src/chrono_quick/sections_window/CSectionsWindow.qml" line="+304"/>
         <source>Nothing found</source>
         <translation type="unfinished"></translation>
     </message>
@@ -907,7 +907,7 @@ Press ESC to cancel</source>
 <context>
     <name>CSettingsWindow</name>
     <message>
-        <location filename="../src/chrono_quick/sections_window/CSettingsWindow.qml" line="+42"/>
+        <location filename="../src/chrono_quick/sections_window/CSettingsWindow.qml" line="+43"/>
         <source>Save the changes?</source>
         <translation type="unfinished"></translation>
     </message>
@@ -923,7 +923,7 @@ Press ESC to cancel</source>
     </message>
     <message>
         <location line="+9"/>
-        <location line="+45"/>
+        <location line="+59"/>
         <source>Restore Defaults</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1007,7 +1007,7 @@ Press ESC to cancel</source>
 <context>
     <name>CUpdateSteps</name>
     <message>
-        <location filename="../src/chrono_quick/updates/CUpdateSteps.qml" line="+104"/>
+        <location filename="../src/chrono_quick/updates/CUpdateSteps.qml" line="+105"/>
         <source>Skip This Update</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1089,12 +1089,17 @@ The partially downloaded file has been removed.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+23"/>
+        <location line="+25"/>
         <source>What is new in version %1 (on GitHub)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location line="+1"/>
+        <source>What is new in version %1 (on %2)</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="-2"/>
         <source>Saved in %1</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1511,7 +1516,7 @@ The partially downloaded file has been removed.</source>
 <context>
     <name>chrono_quick::CUpdater</name>
     <message>
-        <location filename="../src/chrono_quick/updates/c_updater.cpp" line="+195"/>
+        <location filename="../src/chrono_quick/updates/c_updater.cpp" line="+265"/>
         <source>Version %1 is available. You have version %2.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1528,7 +1533,22 @@ The partially downloaded file has been removed.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+15"/>
+        <location line="+43"/>
+        <source>%1 did not answer the question (error %2). Try again later.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>%1 could not be reached: the answer was not a list of versions. Try again later.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>%1 could not be reached. Is this computer connected to the network?</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+4"/>
         <source>GitHub did not answer the question (error %1). Try again later.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1543,7 +1563,7 @@ The partially downloaded file has been removed.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="+42"/>
+        <location line="+37"/>
         <source>You have the newest version, %1.</source>
         <translation type="unfinished"></translation>
     </message>
@@ -1554,23 +1574,28 @@ The partially downloaded file has been removed.</source>
     </message>
     <message>
         <location line="+8"/>
-        <location line="+83"/>
+        <location line="+102"/>
         <source>Downloading version %1</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-30"/>
+        <location line="-34"/>
         <source>The download did not complete: the update could not be written, so check the free space in your Downloads folder. Nothing was installed. Choose Update to try again.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
         <location line="+2"/>
-        <location line="+36"/>
+        <location line="+40"/>
         <source>The download did not complete. Nothing was installed. Choose Update to try again.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location line="-27"/>
+        <location line="-30"/>
+        <source>The downloaded file does not match the fingerprint from %1, so it was not kept and nothing was installed.</source>
+        <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <location line="+3"/>
         <source>The downloaded file does not match GitHub&apos;s fingerprint, so it was not kept and nothing was installed.</source>
         <translation type="unfinished"></translation>
     </message>

@@ -832,6 +832,11 @@ msgstr "Nytt i versjon %1 (på GitHub)"
 
 #, qt-format
 msgctxt "CUpdateSteps|"
+msgid "What is new in version %1 (on %2)"
+msgstr "Nytt i versjon %1 (på %2)"
+
+#, qt-format
+msgctxt "CUpdateSteps|"
 msgid "Saved in %1"
 msgstr "Lagret i %1"
 
@@ -1073,6 +1078,21 @@ msgstr "Kunne ikke nå GitHub. Er denne datamaskinen koblet til Internett?"
 
 #, qt-format
 msgctxt "chrono_quick::CUpdater|"
+msgid "%1 did not answer the question (error %2). Try again later."
+msgstr "%1 svarte ikke på forespørselen (feil %2). Prøv igjen senere."
+
+#, qt-format
+msgctxt "chrono_quick::CUpdater|"
+msgid "%1 could not be reached: the answer was not a list of versions. Try again later."
+msgstr "Kunne ikke nå %1: svaret var ikke en liste over versjoner. Prøv igjen senere."
+
+#, qt-format
+msgctxt "chrono_quick::CUpdater|"
+msgid "%1 could not be reached. Is this computer connected to the network?"
+msgstr "Kunne ikke nå %1. Er denne datamaskinen koblet til nettverket?"
+
+#, qt-format
+msgctxt "chrono_quick::CUpdater|"
 msgid "You have the newest version, %1."
 msgstr "Du har den nyeste versjonen, %1."
 
@@ -1097,6 +1117,11 @@ msgstr "Nedlastingen ble ikke fullført. Ingenting ble installert. Velg Oppdater
 msgctxt "chrono_quick::CUpdater|"
 msgid "The downloaded file does not match GitHub's fingerprint, so it was not kept and nothing was installed."
 msgstr "Den nedlastede filen stemmer ikke med GitHubs fingeravtrykk, så den ble ikke beholdt, og ingenting ble installert."
+
+#, qt-format
+msgctxt "chrono_quick::CUpdater|"
+msgid "The downloaded file does not match the fingerprint from %1, so it was not kept and nothing was installed."
+msgstr "Den nedlastede filen stemmer ikke med fingeravtrykket fra %1, så den ble ikke beholdt, og ingenting ble installert."
 
 msgctxt "chrono_quick::CUpdater|"
 msgid "The update could not be saved. Nothing was installed. Choose Update to try again."

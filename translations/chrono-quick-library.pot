@@ -5,28 +5,28 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "X-Qt-Contexts: true\n"
 
-#: ../src/chrono_quick/about_box/CAboutBox.qml:32
+#: ../src/chrono_quick/about_box/CAboutBox.qml:34
 #, qt-format
 msgctxt "CAboutBox|"
 msgid "About %1"
 msgstr ""
 
-#: ../src/chrono_quick/about_box/CAboutBox.qml:129
+#: ../src/chrono_quick/about_box/CAboutBox.qml:132
 msgctxt "CAboutBox|"
 msgid "License"
 msgstr ""
 
-#: ../src/chrono_quick/about_box/CAboutBox.qml:156
+#: ../src/chrono_quick/about_box/CAboutBox.qml:158
 msgctxt "CAboutBox|"
 msgid "Check for Update"
 msgstr ""
 
-#: ../src/chrono_quick/color_picker/CColourPicker.qml:41
+#: ../src/chrono_quick/color_picker/CColourPicker.qml:42
 msgctxt "CColourPicker|"
 msgid "Choose color"
 msgstr ""
 
-#: ../src/chrono_quick/color_picker/CColourPicker.qml:107
+#: ../src/chrono_quick/color_picker/CColourPicker.qml:108
 #, qt-format
 msgctxt "CColourPicker|"
 msgid ""
@@ -34,413 +34,413 @@ msgid ""
 "Press ESC to cancel"
 msgstr ""
 
-#: ../src/chrono_quick/color_picker/CColourPicker.qml:140
+#: ../src/chrono_quick/color_picker/CColourPicker.qml:141
 msgctxt "CColourPicker|"
 msgid "&Basic colors"
 msgstr ""
 
-#: ../src/chrono_quick/color_picker/CColourPicker.qml:144
+#: ../src/chrono_quick/color_picker/CColourPicker.qml:145
 msgctxt "CColourPicker|"
 msgid "Basic colors"
 msgstr ""
 
-#: ../src/chrono_quick/color_picker/CColourPicker.qml:150
+#: ../src/chrono_quick/color_picker/CColourPicker.qml:151
 msgctxt "CColourPicker|"
 msgid "&Pick Screen Color"
 msgstr ""
 
-#: ../src/chrono_quick/color_picker/CColourPicker.qml:159
+#: ../src/chrono_quick/color_picker/CColourPicker.qml:160
 msgctxt "CColourPicker|"
 msgid "&Custom colors"
 msgstr ""
 
-#: ../src/chrono_quick/color_picker/CColourPicker.qml:165
+#: ../src/chrono_quick/color_picker/CColourPicker.qml:166
 msgctxt "CColourPicker|"
 msgid "Custom colors"
 msgstr ""
 
-#: ../src/chrono_quick/color_picker/CColourPicker.qml:171
+#: ../src/chrono_quick/color_picker/CColourPicker.qml:172
 msgctxt "CColourPicker|"
 msgid "&Add to Custom Colors"
 msgstr ""
 
-#: ../src/chrono_quick/color_picker/CColourPicker.qml:191
+#: ../src/chrono_quick/color_picker/CColourPicker.qml:192
 msgctxt "CColourPicker|"
 msgid "Hue and saturation"
 msgstr ""
 
-#: ../src/chrono_quick/color_picker/CColourPicker.qml:244
+#: ../src/chrono_quick/color_picker/CColourPicker.qml:245
 msgctxt "CColourPicker|"
 msgid "Value"
 msgstr ""
 
-#: ../src/chrono_quick/color_picker/CColourPicker.qml:284
+#: ../src/chrono_quick/color_picker/CColourPicker.qml:285
 msgctxt "CColourPicker|"
 msgid "New and old color"
 msgstr ""
 
-#: ../src/chrono_quick/color_picker/CColourPicker.qml:289
+#: ../src/chrono_quick/color_picker/CColourPicker.qml:290
 msgctxt "CColourPicker|"
 msgid "Click to go back to the old color"
 msgstr ""
 
-#: ../src/chrono_quick/color_picker/CColourPicker.qml:317
 #: ../src/chrono_quick/color_picker/CColourPicker.qml:318
+#: ../src/chrono_quick/color_picker/CColourPicker.qml:319
 msgctxt "CColourPicker|"
 msgid "Hu&e:"
 msgstr ""
 
-#: ../src/chrono_quick/color_picker/CColourPicker.qml:319
 #: ../src/chrono_quick/color_picker/CColourPicker.qml:320
+#: ../src/chrono_quick/color_picker/CColourPicker.qml:321
 msgctxt "CColourPicker|"
 msgid "&Red:"
 msgstr ""
 
-#: ../src/chrono_quick/color_picker/CColourPicker.qml:321
 #: ../src/chrono_quick/color_picker/CColourPicker.qml:322
+#: ../src/chrono_quick/color_picker/CColourPicker.qml:323
 msgctxt "CColourPicker|"
 msgid "&Sat:"
 msgstr ""
 
-#: ../src/chrono_quick/color_picker/CColourPicker.qml:323
 #: ../src/chrono_quick/color_picker/CColourPicker.qml:324
+#: ../src/chrono_quick/color_picker/CColourPicker.qml:325
 msgctxt "CColourPicker|"
 msgid "&Green:"
 msgstr ""
 
-#: ../src/chrono_quick/color_picker/CColourPicker.qml:325
 #: ../src/chrono_quick/color_picker/CColourPicker.qml:326
+#: ../src/chrono_quick/color_picker/CColourPicker.qml:327
 msgctxt "CColourPicker|"
 msgid "&Val:"
 msgstr ""
 
-#: ../src/chrono_quick/color_picker/CColourPicker.qml:327
 #: ../src/chrono_quick/color_picker/CColourPicker.qml:328
+#: ../src/chrono_quick/color_picker/CColourPicker.qml:329
 msgctxt "CColourPicker|"
 msgid "Bl&ue:"
 msgstr ""
 
-#: ../src/chrono_quick/color_picker/CColourPicker.qml:329
 #: ../src/chrono_quick/color_picker/CColourPicker.qml:330
+#: ../src/chrono_quick/color_picker/CColourPicker.qml:331
 msgctxt "CColourPicker|"
 msgid "A&lpha channel:"
 msgstr ""
 
-#: ../src/chrono_quick/color_picker/CColourPicker.qml:331
-#: ../src/chrono_quick/color_picker/CColourPicker.qml:336
+#: ../src/chrono_quick/color_picker/CColourPicker.qml:332
+#: ../src/chrono_quick/color_picker/CColourPicker.qml:337
 msgctxt "CColourPicker|"
 msgid "&HTML:"
 msgstr ""
 
-#: ../src/chrono_quick/files/CFileDialog.qml:36
+#: ../src/chrono_quick/files/CFileDialog.qml:37
 msgctxt "CFileDialog|"
 msgid "All files (*)"
 msgstr ""
 
-#: ../src/chrono_quick/files/CFileDialog.qml:58
+#: ../src/chrono_quick/files/CFileDialog.qml:59
 msgctxt "CFileDialog|"
 msgid "Save file"
 msgstr ""
 
-#: ../src/chrono_quick/files/CFileDialog.qml:58
+#: ../src/chrono_quick/files/CFileDialog.qml:59
 msgctxt "CFileDialog|"
 msgid "Choose folder"
 msgstr ""
 
-#: ../src/chrono_quick/files/CFileDialog.qml:58
+#: ../src/chrono_quick/files/CFileDialog.qml:59
 msgctxt "CFileDialog|"
 msgid "Open file"
 msgstr ""
 
-#: ../src/chrono_quick/files/CFileDialog.qml:58
+#: ../src/chrono_quick/files/CFileDialog.qml:59
 msgctxt "CFileDialog|"
 msgid "Open files"
 msgstr ""
 
-#: ../src/chrono_quick/files/CFileDialog.qml:68
+#: ../src/chrono_quick/files/CFileDialog.qml:71
 msgctxt "CFileDialog|"
 msgid "Choose"
 msgstr ""
 
-#: ../src/chrono_quick/files/CFileDialog.qml:180
-#: ../src/chrono_quick/files/CFileDialog.qml:207
-#: ../src/chrono_quick/files/CFileDialog.qml:287
+#: ../src/chrono_quick/files/CFileDialog.qml:183
+#: ../src/chrono_quick/files/CFileDialog.qml:210
+#: ../src/chrono_quick/files/CFileDialog.qml:290
 #, qt-format
 msgctxt "CFileDialog|"
 msgid "The folder %1 isn't there."
 msgstr ""
 
-#: ../src/chrono_quick/files/CFileDialog.qml:182
+#: ../src/chrono_quick/files/CFileDialog.qml:185
 msgctxt "CFileDialog|"
 msgid "A file can't have this name."
 msgstr ""
 
-#: ../src/chrono_quick/files/CFileDialog.qml:207
+#: ../src/chrono_quick/files/CFileDialog.qml:210
 #, qt-format
 msgctxt "CFileDialog|"
 msgid "The file %1 isn't there."
 msgstr ""
 
-#: ../src/chrono_quick/files/CFileDialog.qml:271
+#: ../src/chrono_quick/files/CFileDialog.qml:274
 msgctxt "CFileDialog|"
 msgid "Back"
 msgstr ""
 
-#: ../src/chrono_quick/files/CFileDialog.qml:272
+#: ../src/chrono_quick/files/CFileDialog.qml:275
 msgctxt "CFileDialog|"
 msgid "Forward"
 msgstr ""
 
-#: ../src/chrono_quick/files/CFileDialog.qml:273
+#: ../src/chrono_quick/files/CFileDialog.qml:276
 msgctxt "CFileDialog|"
 msgid "One folder up"
 msgstr ""
 
-#: ../src/chrono_quick/files/CFileDialog.qml:278
-#: ../src/chrono_quick/files/CFileDialog.qml:395
+#: ../src/chrono_quick/files/CFileDialog.qml:281
+#: ../src/chrono_quick/files/CFileDialog.qml:398
 msgctxt "CFileDialog|"
 msgid "Folder"
 msgstr ""
 
-#: ../src/chrono_quick/files/CFileDialog.qml:292
-#: ../src/chrono_quick/files/CFileDialog.qml:444
+#: ../src/chrono_quick/files/CFileDialog.qml:295
+#: ../src/chrono_quick/files/CFileDialog.qml:447
 msgctxt "CFileDialog|"
 msgid "New folder"
 msgstr ""
 
-#: ../src/chrono_quick/files/CFileDialog.qml:313
+#: ../src/chrono_quick/files/CFileDialog.qml:316
 msgctxt "CFileDialog|"
 msgid "Places"
 msgstr ""
 
-#: ../src/chrono_quick/files/CFileDialog.qml:342
+#: ../src/chrono_quick/files/CFileDialog.qml:345
 msgctxt "CFileDialog|"
 msgid "This folder can't be read."
 msgstr ""
 
-#: ../src/chrono_quick/files/CFileDialog.qml:342
+#: ../src/chrono_quick/files/CFileDialog.qml:345
 msgctxt "CFileDialog|"
 msgid "Nothing to show here"
 msgstr ""
 
-#: ../src/chrono_quick/files/CFileDialog.qml:343
+#: ../src/chrono_quick/files/CFileDialog.qml:346
 msgctxt "CFileDialog|"
 msgid "Files"
 msgstr ""
 
-#: ../src/chrono_quick/files/CFileDialog.qml:344
-#: ../src/chrono_quick/files/CFileDialog.qml:345
+#: ../src/chrono_quick/files/CFileDialog.qml:347
+#: ../src/chrono_quick/files/CFileDialog.qml:348
 msgctxt "CFileDialog|"
 msgid "Name"
 msgstr ""
 
-#: ../src/chrono_quick/files/CFileDialog.qml:344
-#: ../src/chrono_quick/files/CFileDialog.qml:346
+#: ../src/chrono_quick/files/CFileDialog.qml:347
+#: ../src/chrono_quick/files/CFileDialog.qml:349
 msgctxt "CFileDialog|"
 msgid "Date modified"
 msgstr ""
 
-#: ../src/chrono_quick/files/CFileDialog.qml:345
+#: ../src/chrono_quick/files/CFileDialog.qml:348
 msgctxt "CFileDialog|"
 msgid "Size"
 msgstr ""
 
-#: ../src/chrono_quick/files/CFileDialog.qml:346
+#: ../src/chrono_quick/files/CFileDialog.qml:349
 msgctxt "CFileDialog|"
 msgid "Type"
 msgstr ""
 
-#: ../src/chrono_quick/files/CFileDialog.qml:390
+#: ../src/chrono_quick/files/CFileDialog.qml:393
 msgctxt "CFileDialog|"
 msgid "Folder:"
 msgstr ""
 
-#: ../src/chrono_quick/files/CFileDialog.qml:390
+#: ../src/chrono_quick/files/CFileDialog.qml:393
 msgctxt "CFileDialog|"
 msgid "File name:"
 msgstr ""
 
-#: ../src/chrono_quick/files/CFileDialog.qml:395
+#: ../src/chrono_quick/files/CFileDialog.qml:398
 msgctxt "CFileDialog|"
 msgid "File name"
 msgstr ""
 
-#: ../src/chrono_quick/files/CFileDialog.qml:403
+#: ../src/chrono_quick/files/CFileDialog.qml:406
 msgctxt "CFileDialog|"
 msgid "Files of type:"
 msgstr ""
 
-#: ../src/chrono_quick/files/CFileDialog.qml:409
+#: ../src/chrono_quick/files/CFileDialog.qml:412
 msgctxt "CFileDialog|"
 msgid "Files of type"
 msgstr ""
 
-#: ../src/chrono_quick/files/CFileDialog.qml:415
+#: ../src/chrono_quick/files/CFileDialog.qml:418
 msgctxt "CFileDialog|"
 msgid "Show hidden files"
 msgstr ""
 
-#: ../src/chrono_quick/files/CFileDialog.qml:432
+#: ../src/chrono_quick/files/CFileDialog.qml:435
 msgctxt "CFileDialog|"
 msgid "Replace the file?"
 msgstr ""
 
-#: ../src/chrono_quick/files/CFileDialog.qml:433
+#: ../src/chrono_quick/files/CFileDialog.qml:436
 #, qt-format
 msgctxt "CFileDialog|"
 msgid ""
 "There is already a file \"%1\". Its content is lost when you replace it."
 msgstr ""
 
-#: ../src/chrono_quick/files/CFileDialog.qml:434
+#: ../src/chrono_quick/files/CFileDialog.qml:437
 msgctxt "CFileDialog|"
 msgid "Replace"
 msgstr ""
 
-#: ../src/chrono_quick/files/CFileDialog.qml:445
+#: ../src/chrono_quick/files/CFileDialog.qml:448
 msgctxt "CFileDialog|"
 msgid "The name of the new folder:"
 msgstr ""
 
-#: ../src/chrono_quick/sections_window/CGeneralSection.qml:36
+#: ../src/chrono_quick/sections_window/CGeneralSection.qml:39
 msgctxt "CGeneralSection|"
 msgid "All settings are deleted, and the program starts again."
 msgstr ""
 
-#: ../src/chrono_quick/sections_window/CGeneralSection.qml:44
+#: ../src/chrono_quick/sections_window/CGeneralSection.qml:49
 msgctxt "CGeneralSection|"
 msgid "General"
 msgstr ""
 
-#: ../src/chrono_quick/sections_window/CGeneralSection.qml:58
-#: ../src/chrono_quick/sections_window/CGeneralSection.qml:66
+#: ../src/chrono_quick/sections_window/CGeneralSection.qml:63
+#: ../src/chrono_quick/sections_window/CGeneralSection.qml:71
 msgctxt "CGeneralSection|"
 msgid "Language"
 msgstr ""
 
-#: ../src/chrono_quick/sections_window/CGeneralSection.qml:75
-#: ../src/chrono_quick/sections_window/CGeneralSection.qml:231
+#: ../src/chrono_quick/sections_window/CGeneralSection.qml:80
+#: ../src/chrono_quick/sections_window/CGeneralSection.qml:253
 msgctxt "CGeneralSection|"
 msgid "User-interface theme"
 msgstr ""
 
-#: ../src/chrono_quick/sections_window/CGeneralSection.qml:94
+#: ../src/chrono_quick/sections_window/CGeneralSection.qml:99
 msgctxt "CGeneralSection|"
 msgid "Light"
 msgstr ""
 
-#: ../src/chrono_quick/sections_window/CGeneralSection.qml:95
+#: ../src/chrono_quick/sections_window/CGeneralSection.qml:100
 msgctxt "CGeneralSection|"
 msgid "High-contrast light"
 msgstr ""
 
-#: ../src/chrono_quick/sections_window/CGeneralSection.qml:96
+#: ../src/chrono_quick/sections_window/CGeneralSection.qml:101
 msgctxt "CGeneralSection|"
 msgid "Dark"
 msgstr ""
 
-#: ../src/chrono_quick/sections_window/CGeneralSection.qml:97
+#: ../src/chrono_quick/sections_window/CGeneralSection.qml:102
 msgctxt "CGeneralSection|"
 msgid "High-contrast dark"
 msgstr ""
 
-#: ../src/chrono_quick/sections_window/CGeneralSection.qml:98
+#: ../src/chrono_quick/sections_window/CGeneralSection.qml:103
 msgctxt "CGeneralSection|"
 msgid "Follow the system"
 msgstr ""
 
-#: ../src/chrono_quick/sections_window/CGeneralSection.qml:105
+#: ../src/chrono_quick/sections_window/CGeneralSection.qml:114
 msgctxt "CGeneralSection|"
 msgid "Custom"
 msgstr ""
 
-#: ../src/chrono_quick/sections_window/CGeneralSection.qml:109
+#: ../src/chrono_quick/sections_window/CGeneralSection.qml:118
 msgctxt "CGeneralSection|"
 msgid "Import Theme..."
 msgstr ""
 
-#: ../src/chrono_quick/sections_window/CGeneralSection.qml:117
-#: ../src/chrono_quick/sections_window/CGeneralSection.qml:123
+#: ../src/chrono_quick/sections_window/CGeneralSection.qml:126
+#: ../src/chrono_quick/sections_window/CGeneralSection.qml:134
 msgctxt "CGeneralSection|"
 msgid "User-interface scaling"
 msgstr ""
 
-#: ../src/chrono_quick/sections_window/CGeneralSection.qml:128
-#: ../src/chrono_quick/sections_window/CGeneralSection.qml:145
+#: ../src/chrono_quick/sections_window/CGeneralSection.qml:139
+#: ../src/chrono_quick/sections_window/CGeneralSection.qml:158
 msgctxt "CGeneralSection|"
 msgid "Font scaling"
 msgstr ""
 
-#: ../src/chrono_quick/sections_window/CGeneralSection.qml:142
+#: ../src/chrono_quick/sections_window/CGeneralSection.qml:155
 #, qt-format
 msgctxt "CGeneralSection|"
 msgid "%1 points"
 msgstr ""
 
-#: ../src/chrono_quick/sections_window/CGeneralSection.qml:142
+#: ../src/chrono_quick/sections_window/CGeneralSection.qml:155
 #, qt-format
 msgctxt "CGeneralSection|"
 msgid "%1 point"
 msgstr ""
 
-#: ../src/chrono_quick/sections_window/CGeneralSection.qml:150
-#: ../src/chrono_quick/sections_window/CGeneralSection.qml:168
+#: ../src/chrono_quick/sections_window/CGeneralSection.qml:163
+#: ../src/chrono_quick/sections_window/CGeneralSection.qml:189
 msgctxt "CGeneralSection|"
 msgid "Check for updates"
 msgstr ""
 
-#: ../src/chrono_quick/sections_window/CGeneralSection.qml:164
+#: ../src/chrono_quick/sections_window/CGeneralSection.qml:185
 msgctxt "CGeneralSection|"
 msgid "Daily"
 msgstr ""
 
-#: ../src/chrono_quick/sections_window/CGeneralSection.qml:164
+#: ../src/chrono_quick/sections_window/CGeneralSection.qml:185
 msgctxt "CGeneralSection|"
 msgid "Weekly"
 msgstr ""
 
-#: ../src/chrono_quick/sections_window/CGeneralSection.qml:164
+#: ../src/chrono_quick/sections_window/CGeneralSection.qml:185
 msgctxt "CGeneralSection|"
 msgid "Monthly"
 msgstr ""
 
-#: ../src/chrono_quick/sections_window/CGeneralSection.qml:164
+#: ../src/chrono_quick/sections_window/CGeneralSection.qml:185
 msgctxt "CGeneralSection|"
 msgid "Quarterly"
 msgstr ""
 
-#: ../src/chrono_quick/sections_window/CGeneralSection.qml:164
+#: ../src/chrono_quick/sections_window/CGeneralSection.qml:185
 msgctxt "CGeneralSection|"
 msgid "Never"
 msgstr ""
 
-#: ../src/chrono_quick/sections_window/CGeneralSection.qml:173
+#: ../src/chrono_quick/sections_window/CGeneralSection.qml:195
 msgctxt "CGeneralSection|"
 msgid "Check Now"
 msgstr ""
 
-#: ../src/chrono_quick/sections_window/CGeneralSection.qml:195
-#: ../src/chrono_quick/sections_window/CGeneralSection.qml:213
+#: ../src/chrono_quick/sections_window/CGeneralSection.qml:217
+#: ../src/chrono_quick/sections_window/CGeneralSection.qml:235
 msgctxt "CGeneralSection|"
 msgid "Factory reset"
 msgstr ""
 
-#: ../src/chrono_quick/sections_window/CGeneralSection.qml:199
+#: ../src/chrono_quick/sections_window/CGeneralSection.qml:221
 msgctxt "CGeneralSection|"
 msgid "Delete All Settings"
 msgstr ""
 
-#: ../src/chrono_quick/sections_window/CGeneralSection.qml:215
+#: ../src/chrono_quick/sections_window/CGeneralSection.qml:237
 msgctxt "CGeneralSection|"
 msgid "Reset"
 msgstr ""
 
-#: ../src/chrono_quick/sections_window/CGeneralSection.qml:216
+#: ../src/chrono_quick/sections_window/CGeneralSection.qml:238
 msgctxt "CGeneralSection|"
 msgid "Export First..."
 msgstr ""
 
-#: ../src/chrono_quick/sections_window/CGeneralSection.qml:232
+#: ../src/chrono_quick/sections_window/CGeneralSection.qml:254
 #, qt-format
 msgctxt "CGeneralSection|"
 msgid ""
@@ -549,108 +549,108 @@ msgctxt "CImportExport|"
 msgid "Rename"
 msgstr ""
 
-#: ../src/chrono_quick/sections_window/CKeyQuestion.qml:60
+#: ../src/chrono_quick/sections_window/CKeyQuestion.qml:61
 msgctxt "CKeyQuestion|"
 msgid "Press the new key"
 msgstr ""
 
-#: ../src/chrono_quick/sections_window/CKeyQuestion.qml:62
+#: ../src/chrono_quick/sections_window/CKeyQuestion.qml:63
 #, qt-format
 msgctxt "CKeyQuestion|"
 msgid "Press a key for \"%1\""
 msgstr ""
 
-#: ../src/chrono_quick/sections_window/CKeyQuestion.qml:98
+#: ../src/chrono_quick/sections_window/CKeyQuestion.qml:99
 msgctxt "CKeyQuestion|"
 msgid "You can also press two keys in a row."
-msgstr ""
-
-#: ../src/chrono_quick/sections_window/CKeyQuestion.qml:123
-#, qt-format
-msgctxt "CKeyQuestion|"
-msgid "This key has already been assigned to %1!"
-msgstr ""
-
-#: ../src/chrono_quick/sections_window/CKeyQuestion.qml:123
-#, qt-format
-msgctxt "CKeyQuestion|"
-msgid "%1 has already been assigned to %2!"
 msgstr ""
 
 #: ../src/chrono_quick/sections_window/CKeyQuestion.qml:124
 #, qt-format
 msgctxt "CKeyQuestion|"
-msgid "Multiple keys that start with %1 have been assigned to"
+msgid "This key has already been assigned to %1!"
+msgstr ""
+
+#: ../src/chrono_quick/sections_window/CKeyQuestion.qml:124
+#, qt-format
+msgctxt "CKeyQuestion|"
+msgid "%1 has already been assigned to %2!"
 msgstr ""
 
 #: ../src/chrono_quick/sections_window/CKeyQuestion.qml:125
+#, qt-format
+msgctxt "CKeyQuestion|"
+msgid "Multiple keys that start with %1 have been assigned to"
+msgstr ""
+
+#: ../src/chrono_quick/sections_window/CKeyQuestion.qml:126
 msgctxt "CKeyQuestion|"
 msgid "This key has already been assigned to"
 msgstr ""
 
-#: ../src/chrono_quick/sections_window/CKeyQuestion.qml:125
+#: ../src/chrono_quick/sections_window/CKeyQuestion.qml:126
 #, qt-format
 msgctxt "CKeyQuestion|"
 msgid "%1 has already been assigned to"
 msgstr ""
 
-#: ../src/chrono_quick/sections_window/CKeyQuestion.qml:128
+#: ../src/chrono_quick/sections_window/CKeyQuestion.qml:129
 #, qt-format
 msgctxt "CKeyQuestion|"
 msgid "Are you sure you want to re-assign it to %1?"
 msgstr ""
 
-#: ../src/chrono_quick/sections_window/CKeyQuestion.qml:129
+#: ../src/chrono_quick/sections_window/CKeyQuestion.qml:130
 #, qt-format
 msgctxt "CKeyQuestion|"
 msgid "Are you sure you want to re-assign %1 to %2?"
 msgstr ""
 
-#: ../src/chrono_quick/sections_window/CKeyQuestion.qml:132
+#: ../src/chrono_quick/sections_window/CKeyQuestion.qml:133
 msgctxt "CKeyQuestion|"
 msgid "Keyboard shortcuts"
 msgstr ""
 
-#: ../src/chrono_quick/sections_window/CKeyboardShortcutsSection.qml:32
+#: ../src/chrono_quick/sections_window/CKeyboardShortcutsSection.qml:34
 msgctxt "CKeyboardShortcutsSection|"
 msgid "Keyboard shortcuts"
 msgstr ""
 
-#: ../src/chrono_quick/sections_window/CKeyboardShortcutsSection.qml:38
+#: ../src/chrono_quick/sections_window/CKeyboardShortcutsSection.qml:40
 msgctxt "CKeyboardShortcutsSection|"
 msgid "Restore Keyboard shortcuts"
 msgstr ""
 
-#: ../src/chrono_quick/sections_window/CKeyboardShortcutsSection.qml:39
+#: ../src/chrono_quick/sections_window/CKeyboardShortcutsSection.qml:41
 msgctxt "CKeyboardShortcutsSection|"
 msgid ""
 "This resets ALL keyboard shortcuts to their defaults, not just those on the "
 "current page."
 msgstr ""
 
-#: ../src/chrono_quick/sections_window/CKeyboardShortcutsSection.qml:72
+#: ../src/chrono_quick/sections_window/CKeyboardShortcutsSection.qml:74
 msgctxt "CKeyboardShortcutsSection|"
 msgid "no key"
 msgstr ""
 
-#: ../src/chrono_quick/sections_window/CKeyboardShortcutsSection.qml:151
+#: ../src/chrono_quick/sections_window/CKeyboardShortcutsSection.qml:194
 #, qt-format
 msgctxt "CKeyboardShortcutsSection|"
 msgid "Remove %1 from %2"
 msgstr ""
 
-#: ../src/chrono_quick/sections_window/CKeyboardShortcutsSection.qml:163
+#: ../src/chrono_quick/sections_window/CKeyboardShortcutsSection.qml:206
 #, qt-format
 msgctxt "CKeyboardShortcutsSection|"
 msgid "Add a key to %1"
 msgstr ""
 
-#: ../src/chrono_quick/import_export/CPartsDialog.qml:76
+#: ../src/chrono_quick/import_export/CPartsDialog.qml:77
 msgctxt "CPartsDialog|"
 msgid "Activate theme after import"
 msgstr ""
 
-#: ../src/chrono_quick/import_export/CPartsDialog.qml:83
+#: ../src/chrono_quick/import_export/CPartsDialog.qml:84
 msgctxt "CPartsDialog|"
 msgid "Preview"
 msgstr ""
@@ -676,8 +676,8 @@ msgctxt "CPreferencesWindow|"
 msgid "Export settings, themes and shortcuts to a file."
 msgstr ""
 
-#: ../src/chrono_quick/preview_panel/CPreviewPanel.qml:323
-#: ../src/chrono_quick/preview_panel/CPreviewPanel.qml:332
+#: ../src/chrono_quick/preview_panel/CPreviewPanel.qml:334
+#: ../src/chrono_quick/preview_panel/CPreviewPanel.qml:343
 msgctxt "CPreviewPanel|"
 msgid "Details"
 msgstr ""
@@ -692,188 +692,188 @@ msgctxt "CRegionalFormats|"
 msgid "PM"
 msgstr ""
 
-#: ../src/chrono_quick/sections_window/CRegionalFormatsSection.qml:36
+#: ../src/chrono_quick/sections_window/CRegionalFormatsSection.qml:38
 msgctxt "CRegionalFormatsSection|"
 msgid "Regional Formats"
 msgstr ""
 
-#: ../src/chrono_quick/sections_window/CRegionalFormatsSection.qml:40
+#: ../src/chrono_quick/sections_window/CRegionalFormatsSection.qml:42
 #, qt-format
 msgctxt "CRegionalFormatsSection|"
 msgid "Example: %1"
 msgstr ""
 
-#: ../src/chrono_quick/sections_window/CRegionalFormatsSection.qml:65
+#: ../src/chrono_quick/sections_window/CRegionalFormatsSection.qml:67
 msgctxt "CRegionalFormatsSection|"
 msgid "Follow the system"
 msgstr ""
 
-#: ../src/chrono_quick/sections_window/CRegionalFormatsSection.qml:105
+#: ../src/chrono_quick/sections_window/CRegionalFormatsSection.qml:109
 msgctxt "CRegionalFormatsSection|"
 msgid "Date"
 msgstr ""
 
-#: ../src/chrono_quick/sections_window/CRegionalFormatsSection.qml:121
+#: ../src/chrono_quick/sections_window/CRegionalFormatsSection.qml:134
 msgctxt "CRegionalFormatsSection|"
 msgid "Short date"
 msgstr ""
 
-#: ../src/chrono_quick/sections_window/CRegionalFormatsSection.qml:122
-#: ../src/chrono_quick/sections_window/CRegionalFormatsSection.qml:127
+#: ../src/chrono_quick/sections_window/CRegionalFormatsSection.qml:135
+#: ../src/chrono_quick/sections_window/CRegionalFormatsSection.qml:140
 msgctxt "CRegionalFormatsSection|"
 msgid "Order"
 msgstr ""
 
-#: ../src/chrono_quick/sections_window/CRegionalFormatsSection.qml:125
+#: ../src/chrono_quick/sections_window/CRegionalFormatsSection.qml:138
 msgctxt "CRegionalFormatsSection|"
 msgid "DD-MM-YYYY"
 msgstr ""
 
-#: ../src/chrono_quick/sections_window/CRegionalFormatsSection.qml:125
+#: ../src/chrono_quick/sections_window/CRegionalFormatsSection.qml:138
 msgctxt "CRegionalFormatsSection|"
 msgid "MM-DD-YYYY"
 msgstr ""
 
-#: ../src/chrono_quick/sections_window/CRegionalFormatsSection.qml:125
+#: ../src/chrono_quick/sections_window/CRegionalFormatsSection.qml:138
 msgctxt "CRegionalFormatsSection|"
 msgid "YYYY-MM-DD"
 msgstr ""
 
-#: ../src/chrono_quick/sections_window/CRegionalFormatsSection.qml:125
+#: ../src/chrono_quick/sections_window/CRegionalFormatsSection.qml:138
 msgctxt "CRegionalFormatsSection|"
 msgid "Custom"
 msgstr ""
 
-#: ../src/chrono_quick/sections_window/CRegionalFormatsSection.qml:136
-#: ../src/chrono_quick/sections_window/CRegionalFormatsSection.qml:139
-#: ../src/chrono_quick/sections_window/CRegionalFormatsSection.qml:146
-#: ../src/chrono_quick/sections_window/CRegionalFormatsSection.qml:150
-#: ../src/chrono_quick/sections_window/CRegionalFormatsSection.qml:156
+#: ../src/chrono_quick/sections_window/CRegionalFormatsSection.qml:149
+#: ../src/chrono_quick/sections_window/CRegionalFormatsSection.qml:152
+#: ../src/chrono_quick/sections_window/CRegionalFormatsSection.qml:162
+#: ../src/chrono_quick/sections_window/CRegionalFormatsSection.qml:166
+#: ../src/chrono_quick/sections_window/CRegionalFormatsSection.qml:174
 msgctxt "CRegionalFormatsSection|"
 msgid "Format"
 msgstr ""
 
-#: ../src/chrono_quick/sections_window/CRegionalFormatsSection.qml:136
-#: ../src/chrono_quick/sections_window/CRegionalFormatsSection.qml:139
-#: ../src/chrono_quick/sections_window/CRegionalFormatsSection.qml:145
+#: ../src/chrono_quick/sections_window/CRegionalFormatsSection.qml:149
+#: ../src/chrono_quick/sections_window/CRegionalFormatsSection.qml:152
+#: ../src/chrono_quick/sections_window/CRegionalFormatsSection.qml:161
 msgctxt "CRegionalFormatsSection|"
 msgid "Separator"
 msgstr ""
 
-#: ../src/chrono_quick/sections_window/CRegionalFormatsSection.qml:149
+#: ../src/chrono_quick/sections_window/CRegionalFormatsSection.qml:165
 msgctxt "CRegionalFormatsSection|"
 msgid "Long date"
 msgstr ""
 
-#: ../src/chrono_quick/sections_window/CRegionalFormatsSection.qml:184
+#: ../src/chrono_quick/sections_window/CRegionalFormatsSection.qml:203
 msgctxt "CRegionalFormatsSection|"
 msgid "Time"
 msgstr ""
 
-#: ../src/chrono_quick/sections_window/CRegionalFormatsSection.qml:185
+#: ../src/chrono_quick/sections_window/CRegionalFormatsSection.qml:204
 msgctxt "CRegionalFormatsSection|"
 msgid "12-hour clock"
 msgstr ""
 
-#: ../src/chrono_quick/sections_window/CRegionalFormatsSection.qml:186
+#: ../src/chrono_quick/sections_window/CRegionalFormatsSection.qml:205
 msgctxt "CRegionalFormatsSection|"
 msgid "24-hour clock"
 msgstr ""
 
-#: ../src/chrono_quick/sections_window/CRegionalFormatsSection.qml:190
+#: ../src/chrono_quick/sections_window/CRegionalFormatsSection.qml:209
 msgctxt "CRegionalFormatsSection|"
 msgid "Numbers"
 msgstr ""
 
-#: ../src/chrono_quick/sections_window/CRegionalFormatsSection.qml:195
-#: ../src/chrono_quick/sections_window/CRegionalFormatsSection.qml:196
+#: ../src/chrono_quick/sections_window/CRegionalFormatsSection.qml:214
+#: ../src/chrono_quick/sections_window/CRegionalFormatsSection.qml:215
 msgctxt "CRegionalFormatsSection|"
 msgid "Thousands separator"
 msgstr ""
 
-#: ../src/chrono_quick/sections_window/CRegionalFormatsSection.qml:197
-#: ../src/chrono_quick/sections_window/CRegionalFormatsSection.qml:198
+#: ../src/chrono_quick/sections_window/CRegionalFormatsSection.qml:216
+#: ../src/chrono_quick/sections_window/CRegionalFormatsSection.qml:217
 msgctxt "CRegionalFormatsSection|"
 msgid "Decimal separator"
 msgstr ""
 
-#: ../src/chrono_quick/sections_window/CRegionalFormatsSection.qml:199
-#: ../src/chrono_quick/sections_window/CRegionalFormatsSection.qml:200
+#: ../src/chrono_quick/sections_window/CRegionalFormatsSection.qml:218
+#: ../src/chrono_quick/sections_window/CRegionalFormatsSection.qml:219
 msgctxt "CRegionalFormatsSection|"
 msgid "Currency"
 msgstr ""
 
-#: ../src/chrono_quick/sections_window/CRegionalFormatsSection.qml:201
+#: ../src/chrono_quick/sections_window/CRegionalFormatsSection.qml:220
 msgctxt "CRegionalFormatsSection|"
 msgid "Currency position"
 msgstr ""
 
-#: ../src/chrono_quick/sections_window/CRegionalFormatsSection.qml:205
+#: ../src/chrono_quick/sections_window/CRegionalFormatsSection.qml:224
 msgctxt "CRegionalFormatsSection|"
 msgid "Before"
 msgstr ""
 
-#: ../src/chrono_quick/sections_window/CRegionalFormatsSection.qml:206
+#: ../src/chrono_quick/sections_window/CRegionalFormatsSection.qml:225
 msgctxt "CRegionalFormatsSection|"
 msgid "After"
 msgstr ""
 
-#: ../src/chrono_quick/sections_window/CRegionalFormatsSection.qml:211
+#: ../src/chrono_quick/sections_window/CRegionalFormatsSection.qml:230
 msgctxt "CRegionalFormatsSection|"
 msgid "Space between currency and number"
 msgstr ""
 
-#: ../src/chrono_quick/sections_window/CRegionalFormatsSection.qml:221
+#: ../src/chrono_quick/sections_window/CRegionalFormatsSection.qml:240
 msgctxt "CRegionalFormatsSection|"
 msgid "First day of the week"
 msgstr ""
 
-#: ../src/chrono_quick/sections_window/CRegionalFormatsSection.qml:223
+#: ../src/chrono_quick/sections_window/CRegionalFormatsSection.qml:242
 msgctxt "CRegionalFormatsSection|"
 msgid "Saturday"
 msgstr ""
 
-#: ../src/chrono_quick/sections_window/CRegionalFormatsSection.qml:224
+#: ../src/chrono_quick/sections_window/CRegionalFormatsSection.qml:243
 msgctxt "CRegionalFormatsSection|"
 msgid "Sunday"
 msgstr ""
 
-#: ../src/chrono_quick/sections_window/CRegionalFormatsSection.qml:225
+#: ../src/chrono_quick/sections_window/CRegionalFormatsSection.qml:244
 msgctxt "CRegionalFormatsSection|"
 msgid "Monday"
 msgstr ""
 
-#: ../src/chrono_quick/sections_window/CRegionalFormatsSection.qml:229
+#: ../src/chrono_quick/sections_window/CRegionalFormatsSection.qml:248
 msgctxt "CRegionalFormatsSection|"
 msgid "Measurement system"
 msgstr ""
 
-#: ../src/chrono_quick/sections_window/CRegionalFormatsSection.qml:230
+#: ../src/chrono_quick/sections_window/CRegionalFormatsSection.qml:249
 msgctxt "CRegionalFormatsSection|"
 msgid "Metric system"
 msgstr ""
 
-#: ../src/chrono_quick/sections_window/CRegionalFormatsSection.qml:231
+#: ../src/chrono_quick/sections_window/CRegionalFormatsSection.qml:250
 msgctxt "CRegionalFormatsSection|"
 msgid "Imperial system"
 msgstr ""
 
-#: ../src/chrono_quick/sections_window/CRegionalFormatsSection.qml:235
+#: ../src/chrono_quick/sections_window/CRegionalFormatsSection.qml:254
 msgctxt "CRegionalFormatsSection|"
 msgid "Temperature"
 msgstr ""
 
-#: ../src/chrono_quick/sections_window/CRegionalFormatsSection.qml:236
+#: ../src/chrono_quick/sections_window/CRegionalFormatsSection.qml:255
 msgctxt "CRegionalFormatsSection|"
 msgid "Celsius"
 msgstr ""
 
-#: ../src/chrono_quick/sections_window/CRegionalFormatsSection.qml:237
+#: ../src/chrono_quick/sections_window/CRegionalFormatsSection.qml:256
 msgctxt "CRegionalFormatsSection|"
 msgid "Fahrenheit"
 msgstr ""
 
-#: ../src/chrono_quick/sections_window/CRegionalFormatsSection.qml:238
+#: ../src/chrono_quick/sections_window/CRegionalFormatsSection.qml:257
 msgctxt "CRegionalFormatsSection|"
 msgid "Kelvin"
 msgstr ""
@@ -888,43 +888,43 @@ msgctxt "CSearchField|"
 msgid "Clear"
 msgstr ""
 
-#: ../src/chrono_quick/sections_window/CSectionsWindow.qml:300
+#: ../src/chrono_quick/sections_window/CSectionsWindow.qml:304
 msgctxt "CSectionsWindow|"
 msgid "Nothing found"
 msgstr ""
 
-#: ../src/chrono_quick/sections_window/CSettingsWindow.qml:42
+#: ../src/chrono_quick/sections_window/CSettingsWindow.qml:43
 msgctxt "CSettingsWindow|"
 msgid "Save the changes?"
 msgstr ""
 
-#: ../src/chrono_quick/sections_window/CSettingsWindow.qml:121
+#: ../src/chrono_quick/sections_window/CSettingsWindow.qml:122
 msgctxt "CSettingsWindow|"
 msgid "Import..."
 msgstr ""
 
-#: ../src/chrono_quick/sections_window/CSettingsWindow.qml:128
+#: ../src/chrono_quick/sections_window/CSettingsWindow.qml:129
 msgctxt "CSettingsWindow|"
 msgid "Export..."
 msgstr ""
 
-#: ../src/chrono_quick/sections_window/CSettingsWindow.qml:137
-#: ../src/chrono_quick/sections_window/CSettingsWindow.qml:182
+#: ../src/chrono_quick/sections_window/CSettingsWindow.qml:138
+#: ../src/chrono_quick/sections_window/CSettingsWindow.qml:197
 msgctxt "CSettingsWindow|"
 msgid "Restore Defaults"
 msgstr ""
 
-#: ../src/chrono_quick/sections_window/CSettingsWindow.qml:179
+#: ../src/chrono_quick/sections_window/CSettingsWindow.qml:194
 msgctxt "CSettingsWindow|"
 msgid "Restore defaults"
 msgstr ""
 
-#: ../src/chrono_quick/sections_window/CSettingsWindow.qml:181
+#: ../src/chrono_quick/sections_window/CSettingsWindow.qml:196
 msgctxt "CSettingsWindow|"
 msgid "Restore the default values on this page?"
 msgstr ""
 
-#: ../src/chrono_quick/sections_window/CSettingsWindow.qml:193
+#: ../src/chrono_quick/sections_window/CSettingsWindow.qml:208
 #, qt-format
 msgctxt "CSettingsWindow|"
 msgid ""
@@ -932,17 +932,17 @@ msgid ""
 "program ends."
 msgstr ""
 
-#: ../src/chrono_quick/sections_window/CSettingsWindow.qml:199
+#: ../src/chrono_quick/sections_window/CSettingsWindow.qml:214
 msgctxt "CSettingsWindow|"
 msgid "Unsaved changes"
 msgstr ""
 
-#: ../src/chrono_quick/sections_window/CSettingsWindow.qml:201
+#: ../src/chrono_quick/sections_window/CSettingsWindow.qml:216
 msgctxt "CSettingsWindow|"
 msgid "Discard"
 msgstr ""
 
-#: ../src/chrono_quick/sections_window/CSettingsWindow.qml:202
+#: ../src/chrono_quick/sections_window/CSettingsWindow.qml:217
 msgctxt "CSettingsWindow|"
 msgid "Save"
 msgstr ""
@@ -988,97 +988,103 @@ msgctxt "CTextMenu|"
 msgid "Select All"
 msgstr ""
 
-#: ../src/chrono_quick/updates/CUpdateSteps.qml:104
+#: ../src/chrono_quick/updates/CUpdateSteps.qml:105
 msgctxt "CUpdateSteps|"
 msgid "Skip This Update"
 msgstr ""
 
-#: ../src/chrono_quick/updates/CUpdateSteps.qml:105
+#: ../src/chrono_quick/updates/CUpdateSteps.qml:106
 msgctxt "CUpdateSteps|"
 msgid "Update"
 msgstr ""
 
-#: ../src/chrono_quick/updates/CUpdateSteps.qml:106
+#: ../src/chrono_quick/updates/CUpdateSteps.qml:107
 msgctxt "CUpdateSteps|"
 msgid "Stop"
 msgstr ""
 
-#: ../src/chrono_quick/updates/CUpdateSteps.qml:107
+#: ../src/chrono_quick/updates/CUpdateSteps.qml:108
 msgctxt "CUpdateSteps|"
 msgid "Install"
 msgstr ""
 
-#: ../src/chrono_quick/updates/CUpdateSteps.qml:108
+#: ../src/chrono_quick/updates/CUpdateSteps.qml:109
 msgctxt "CUpdateSteps|"
 msgid "Restart"
 msgstr ""
 
-#: ../src/chrono_quick/updates/CUpdateSteps.qml:109
+#: ../src/chrono_quick/updates/CUpdateSteps.qml:110
 msgctxt "CUpdateSteps|"
 msgid "Later"
 msgstr ""
 
-#: ../src/chrono_quick/updates/CUpdateSteps.qml:109
+#: ../src/chrono_quick/updates/CUpdateSteps.qml:110
 msgctxt "CUpdateSteps|"
 msgid "Close"
 msgstr ""
 
-#: ../src/chrono_quick/updates/CUpdateSteps.qml:112
+#: ../src/chrono_quick/updates/CUpdateSteps.qml:113
 msgctxt "CUpdateSteps|"
 msgid "Downloading update"
 msgstr ""
 
-#: ../src/chrono_quick/updates/CUpdateSteps.qml:112
+#: ../src/chrono_quick/updates/CUpdateSteps.qml:113
 msgctxt "CUpdateSteps|"
 msgid "Update downloaded"
 msgstr ""
 
-#: ../src/chrono_quick/updates/CUpdateSteps.qml:113
+#: ../src/chrono_quick/updates/CUpdateSteps.qml:114
 msgctxt "CUpdateSteps|"
 msgid "Installing update"
 msgstr ""
 
-#: ../src/chrono_quick/updates/CUpdateSteps.qml:113
+#: ../src/chrono_quick/updates/CUpdateSteps.qml:114
 msgctxt "CUpdateSteps|"
 msgid "Update complete"
 msgstr ""
 
-#: ../src/chrono_quick/updates/CUpdateSteps.qml:113
+#: ../src/chrono_quick/updates/CUpdateSteps.qml:114
 msgctxt "CUpdateSteps|"
 msgid "Update available"
 msgstr ""
 
-#: ../src/chrono_quick/updates/CUpdateSteps.qml:148
+#: ../src/chrono_quick/updates/CUpdateSteps.qml:149
 msgctxt "CUpdateSteps|"
 msgid "Installation cancelled"
 msgstr ""
 
-#: ../src/chrono_quick/updates/CUpdateSteps.qml:148
+#: ../src/chrono_quick/updates/CUpdateSteps.qml:149
 msgctxt "CUpdateSteps|"
 msgid ""
 "The installation has been cancelled.\n"
 "The update has not been installed."
 msgstr ""
 
-#: ../src/chrono_quick/updates/CUpdateSteps.qml:153
+#: ../src/chrono_quick/updates/CUpdateSteps.qml:154
 msgctxt "CUpdateSteps|"
 msgid "Download stopped"
 msgstr ""
 
-#: ../src/chrono_quick/updates/CUpdateSteps.qml:153
+#: ../src/chrono_quick/updates/CUpdateSteps.qml:154
 msgctxt "CUpdateSteps|"
 msgid ""
 "The download has been stopped.\n"
 "The partially downloaded file has been removed."
 msgstr ""
 
-#: ../src/chrono_quick/updates/CUpdateSteps.qml:176
+#: ../src/chrono_quick/updates/CUpdateSteps.qml:179
 #, qt-format
 msgctxt "CUpdateSteps|"
 msgid "What is new in version %1 (on GitHub)"
 msgstr ""
 
-#: ../src/chrono_quick/updates/CUpdateSteps.qml:177
+#: ../src/chrono_quick/updates/CUpdateSteps.qml:180
+#, qt-format
+msgctxt "CUpdateSteps|"
+msgid "What is new in version %1 (on %2)"
+msgstr ""
+
+#: ../src/chrono_quick/updates/CUpdateSteps.qml:178
 #, qt-format
 msgctxt "CUpdateSteps|"
 msgid "Saved in %1"
@@ -1512,63 +1518,83 @@ msgctxt "chrono_quick::CShortcuts|"
 msgid "%1 is the first key of %2."
 msgstr ""
 
-#: ../src/chrono_quick/updates/c_updater.cpp:195
+#: ../src/chrono_quick/updates/c_updater.cpp:265
 #, qt-format
 msgctxt "chrono_quick::CUpdater|"
 msgid "Version %1 is available. You have version %2."
 msgstr ""
 
-#: ../src/chrono_quick/updates/c_updater.cpp:201
+#: ../src/chrono_quick/updates/c_updater.cpp:271
 #, qt-format
 msgctxt "chrono_quick::CUpdater|"
 msgid "Version %1 was downloaded and verified."
 msgstr ""
 
-#: ../src/chrono_quick/updates/c_updater.cpp:221
-#: ../src/chrono_quick/updates/c_updater.cpp:243
-#: ../src/chrono_quick/updates/c_updater.cpp:257
+#: ../src/chrono_quick/updates/c_updater.cpp:291
+#: ../src/chrono_quick/updates/c_updater.cpp:313
+#: ../src/chrono_quick/updates/c_updater.cpp:327
 msgctxt "chrono_quick::CUpdater|"
 msgid "Looking for a newer version…"
 msgstr ""
 
-#: ../src/chrono_quick/updates/c_updater.cpp:272
+#: ../src/chrono_quick/updates/c_updater.cpp:370
+#, qt-format
+msgctxt "chrono_quick::CUpdater|"
+msgid "%1 did not answer the question (error %2). Try again later."
+msgstr ""
+
+#: ../src/chrono_quick/updates/c_updater.cpp:371
+#, qt-format
+msgctxt "chrono_quick::CUpdater|"
+msgid ""
+"%1 could not be reached: the answer was not a list of versions. Try again "
+"later."
+msgstr ""
+
+#: ../src/chrono_quick/updates/c_updater.cpp:372
+#, qt-format
+msgctxt "chrono_quick::CUpdater|"
+msgid "%1 could not be reached. Is this computer connected to the network?"
+msgstr ""
+
+#: ../src/chrono_quick/updates/c_updater.cpp:376
 #, qt-format
 msgctxt "chrono_quick::CUpdater|"
 msgid "GitHub did not answer the question (error %1). Try again later."
 msgstr ""
 
-#: ../src/chrono_quick/updates/c_updater.cpp:273
+#: ../src/chrono_quick/updates/c_updater.cpp:377
 msgctxt "chrono_quick::CUpdater|"
 msgid ""
 "GitHub could not be reached: the answer was not GitHub's. Try again later."
 msgstr ""
 
-#: ../src/chrono_quick/updates/c_updater.cpp:274
+#: ../src/chrono_quick/updates/c_updater.cpp:378
 msgctxt "chrono_quick::CUpdater|"
 msgid ""
 "GitHub could not be reached. Is this computer connected to the internet?"
 msgstr ""
 
-#: ../src/chrono_quick/updates/c_updater.cpp:316
+#: ../src/chrono_quick/updates/c_updater.cpp:415
 #, qt-format
 msgctxt "chrono_quick::CUpdater|"
 msgid "You have the newest version, %1."
 msgstr ""
 
-#: ../src/chrono_quick/updates/c_updater.cpp:356
+#: ../src/chrono_quick/updates/c_updater.cpp:455
 #, qt-format
 msgctxt "chrono_quick::CUpdater|"
 msgid "The update could not be saved in %1. Choose Update to try again."
 msgstr ""
 
-#: ../src/chrono_quick/updates/c_updater.cpp:364
-#: ../src/chrono_quick/updates/c_updater.cpp:447
+#: ../src/chrono_quick/updates/c_updater.cpp:463
+#: ../src/chrono_quick/updates/c_updater.cpp:565
 #, qt-format
 msgctxt "chrono_quick::CUpdater|"
 msgid "Downloading version %1"
 msgstr ""
 
-#: ../src/chrono_quick/updates/c_updater.cpp:417
+#: ../src/chrono_quick/updates/c_updater.cpp:531
 msgctxt "chrono_quick::CUpdater|"
 msgid ""
 "The download did not complete: the update could not be written, so check the "
@@ -1576,43 +1602,51 @@ msgid ""
 "try again."
 msgstr ""
 
-#: ../src/chrono_quick/updates/c_updater.cpp:419
-#: ../src/chrono_quick/updates/c_updater.cpp:455
+#: ../src/chrono_quick/updates/c_updater.cpp:533
+#: ../src/chrono_quick/updates/c_updater.cpp:573
 msgctxt "chrono_quick::CUpdater|"
 msgid ""
 "The download did not complete. Nothing was installed. Choose Update to try "
 "again."
 msgstr ""
 
-#: ../src/chrono_quick/updates/c_updater.cpp:428
+#: ../src/chrono_quick/updates/c_updater.cpp:543
+#, qt-format
+msgctxt "chrono_quick::CUpdater|"
+msgid ""
+"The downloaded file does not match the fingerprint from %1, so it was not "
+"kept and nothing was installed."
+msgstr ""
+
+#: ../src/chrono_quick/updates/c_updater.cpp:546
 msgctxt "chrono_quick::CUpdater|"
 msgid ""
 "The downloaded file does not match GitHub's fingerprint, so it was not kept "
 "and nothing was installed."
 msgstr ""
 
-#: ../src/chrono_quick/updates/c_updater.cpp:437
+#: ../src/chrono_quick/updates/c_updater.cpp:555
 msgctxt "chrono_quick::CUpdater|"
 msgid ""
 "The update could not be saved. Nothing was installed. Choose Update to try "
 "again."
 msgstr ""
 
-#: ../src/chrono_quick/updates/c_updater.cpp:479
+#: ../src/chrono_quick/updates/c_updater.cpp:597
 msgctxt "chrono_quick::CUpdater|"
 msgid ""
 "The update has changed since it was checked, so it was not installed. Choose "
 "Update to download it again."
 msgstr ""
 
-#: ../src/chrono_quick/updates/c_updater.cpp:491
+#: ../src/chrono_quick/updates/c_updater.cpp:609
 msgctxt "chrono_quick::CUpdater|"
 msgid ""
 "The setup could not be started. It is still in its folder; choose Install to "
 "try again."
 msgstr ""
 
-#: ../src/chrono_quick/updates/c_updater.cpp:506
+#: ../src/chrono_quick/updates/c_updater.cpp:624
 #, qt-format
 msgctxt "chrono_quick::CUpdater|"
 msgid ""
@@ -1620,25 +1654,25 @@ msgid ""
 "try again."
 msgstr ""
 
-#: ../src/chrono_quick/updates/c_updater.cpp:518
-#: ../src/chrono_quick/updates/c_updater.cpp:641
+#: ../src/chrono_quick/updates/c_updater.cpp:636
+#: ../src/chrono_quick/updates/c_updater.cpp:759
 #, qt-format
 msgctxt "chrono_quick::CUpdater|"
 msgid "Installing version %1."
 msgstr ""
 
-#: ../src/chrono_quick/updates/c_updater.cpp:586
+#: ../src/chrono_quick/updates/c_updater.cpp:704
 msgctxt "chrono_quick::CUpdater|"
 msgid "The update was not installed. Choose Install to try again."
 msgstr ""
 
-#: ../src/chrono_quick/updates/c_updater.cpp:587
+#: ../src/chrono_quick/updates/c_updater.cpp:705
 #, qt-format
 msgctxt "chrono_quick::CUpdater|"
 msgid "The update was not installed: %1. Choose Install to try again."
 msgstr ""
 
-#: ../src/chrono_quick/updates/c_updater.cpp:592
+#: ../src/chrono_quick/updates/c_updater.cpp:710
 #, qt-format
 msgctxt "chrono_quick::CUpdater|"
 msgid ""
@@ -1646,7 +1680,7 @@ msgid ""
 "Restart to use the new version."
 msgstr ""
 
-#: ../src/chrono_quick/updates/c_updater.cpp:676
+#: ../src/chrono_quick/updates/c_updater.cpp:794
 #, qt-format
 msgctxt "chrono_quick::CUpdater|"
 msgid ""

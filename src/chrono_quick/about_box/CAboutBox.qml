@@ -19,9 +19,10 @@ import QtQuick.Layouts
 import QtQuick.Templates as T
 
 // --- Version ------------------------------------------------------------
-// CAboutBox.qml 0.0.25
+// CAboutBox.qml 0.0.30
 
 // --- Version history ----------------------------------------------------
+// v0.0.30: Check for Update also for a program with an update address of its own
 // v0.0.25: 6 between the button and the answer; the scroll bar has its own width
 // v0.0.14: Its texts follow the font scaling, and its lines and buttons have room for them
 // v0.0.2: Initial release
@@ -153,7 +154,7 @@ CDialogWindow {
         gap: 6 * CScale.factor
         Layout.fillWidth: true
         CButton {
-            visible: box.checksForUpdate && CProgram.repositoryUrl !== ""
+            visible: box.checksForUpdate && box.updater !== null
             text: qsTr("Check for Update")
             Layout.preferredWidth: Math.max(150 * CScale.factor, implicitWidth)
             Layout.preferredHeight: Math.max(36 * CScale.factor, implicitHeight)

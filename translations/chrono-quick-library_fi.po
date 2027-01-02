@@ -832,6 +832,11 @@ msgstr "Uutta versiossa %1 (GitHubissa)"
 
 #, qt-format
 msgctxt "CUpdateSteps|"
+msgid "What is new in version %1 (on %2)"
+msgstr "Uutta versiossa %1 (palvelimella %2)"
+
+#, qt-format
+msgctxt "CUpdateSteps|"
 msgid "Saved in %1"
 msgstr "Tallennettu kansioon %1"
 
@@ -1073,6 +1078,21 @@ msgstr "GitHubiin ei saatu yhteyttä. Onko tämä tietokone yhteydessä internet
 
 #, qt-format
 msgctxt "chrono_quick::CUpdater|"
+msgid "%1 did not answer the question (error %2). Try again later."
+msgstr "%1 ei vastannut kyselyyn (virhe %2). Yritä myöhemmin uudelleen."
+
+#, qt-format
+msgctxt "chrono_quick::CUpdater|"
+msgid "%1 could not be reached: the answer was not a list of versions. Try again later."
+msgstr "Palvelimeen %1 ei saatu yhteyttä: vastaus ei ollut versioluettelo. Yritä myöhemmin uudelleen."
+
+#, qt-format
+msgctxt "chrono_quick::CUpdater|"
+msgid "%1 could not be reached. Is this computer connected to the network?"
+msgstr "Palvelimeen %1 ei saatu yhteyttä. Onko tämä tietokone yhteydessä verkkoon?"
+
+#, qt-format
+msgctxt "chrono_quick::CUpdater|"
 msgid "You have the newest version, %1."
 msgstr "Sinulla on uusin versio, %1."
 
@@ -1097,6 +1117,11 @@ msgstr "Lataus ei valmistunut. Mitään ei asennettu. Yritä uudelleen valitsema
 msgctxt "chrono_quick::CUpdater|"
 msgid "The downloaded file does not match GitHub's fingerprint, so it was not kept and nothing was installed."
 msgstr "Ladattu tiedosto ei vastaa GitHubin sormenjälkeä, joten sitä ei säilytetty eikä mitään asennettu."
+
+#, qt-format
+msgctxt "chrono_quick::CUpdater|"
+msgid "The downloaded file does not match the fingerprint from %1, so it was not kept and nothing was installed."
+msgstr "Ladattu tiedosto ei vastaa palvelimen %1 antamaa sormenjälkeä, joten sitä ei säilytetty eikä mitään asennettu."
 
 msgctxt "chrono_quick::CUpdater|"
 msgid "The update could not be saved. Nothing was installed. Choose Update to try again."

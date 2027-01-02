@@ -31,9 +31,10 @@
 #include <memory>
 
 // --- Version ------------------------------------------------------------
-// c_program.h 0.0.14
+// c_program.h 0.0.30
 
 // --- Version history ----------------------------------------------------
+// v0.0.30: ProgramFacts: updateAddress, updateCertificate, updateSource, packageName and programFile
 // v0.0.14: fontScaling
 // v0.0.11: The first start and Restore Defaults take the language of the computer
 // v0.0.10: textsChanged()
@@ -63,6 +64,14 @@ struct ProgramFacts
     // The names in the settings of what General keeps: "<group>/language", "<group>/theme", "<group>/scale", "<group>/fontScaling".
     QString settingsGroup = QStringLiteral("program");
     bool hasUpdater = true;
+    // For a program whose new versions stand on a server of its own (docs/updates.md). Nothing in its windows then names GitHub.
+    QString updateAddress = {};      // the https address of its list of versions, in the place of the repository
+    QString updateCertificate = {};  // a file (PEM) with the certificate that is trusted for that server alone; empty: those of the system
+    QString updateSource = {};       // what the texts call that place, as in "Example Server"; empty: the name of the server
+    // For a package that isn't named like the repository, or isn't installed in /opt/<package>/<package>. With a name only the file
+    // "<packageName>-<version>-amd64.deb" (-x86_64.rpm, -x64-setup.exe) of a version is the update.
+    QString packageName = {};
+    QString programFile = {};        // the installed one, as in "/usr/bin/chrono-example"
     // Whether the theme is that of the whole program; false for a program that gives its windows colours of their own (`colours`).
     bool isThemeOfAll = true;
     // Without a kept choice the program starts in the language of the computer, when it is one of the library's; else in US English.

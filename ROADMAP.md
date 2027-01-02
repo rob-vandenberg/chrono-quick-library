@@ -16,4 +16,5 @@ The order is the owner's.
 12. Done: several colors of an application in one row of the UI Theme Editor (0.0.19).
 13. Done: the page of an application without colors that it doesn't have (0.0.21).
 14. Done: one standard for the gaps in all windows, and the new scroll bar (0.0.25).
-15. Later: Chrono Text and Chrono Thumbnails; a phone, for which the windows with sections need a narrow layout.
+15. Done: updates from a server of the program's own, and a silent check (0.0.30).
+16. Later: Chrono Text and Chrono Thumbnails; a phone, for which the windows with sections need a narrow layout.

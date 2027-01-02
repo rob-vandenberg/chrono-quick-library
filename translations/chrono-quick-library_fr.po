@@ -832,6 +832,11 @@ msgstr "Nouveautés de la version %1 (sur GitHub)"
 
 #, qt-format
 msgctxt "CUpdateSteps|"
+msgid "What is new in version %1 (on %2)"
+msgstr "Nouveautés de la version %1 (sur %2)"
+
+#, qt-format
+msgctxt "CUpdateSteps|"
 msgid "Saved in %1"
 msgstr "Enregistrée dans %1"
 
@@ -1073,6 +1078,21 @@ msgstr "GitHub n'a pas pu être joint. Cet ordinateur est-il connecté à Intern
 
 #, qt-format
 msgctxt "chrono_quick::CUpdater|"
+msgid "%1 did not answer the question (error %2). Try again later."
+msgstr "%1 n'a pas répondu à la demande (erreur %2). Réessayez plus tard."
+
+#, qt-format
+msgctxt "chrono_quick::CUpdater|"
+msgid "%1 could not be reached: the answer was not a list of versions. Try again later."
+msgstr "Impossible de joindre %1 : la réponse n'était pas une liste de versions. Réessayez plus tard."
+
+#, qt-format
+msgctxt "chrono_quick::CUpdater|"
+msgid "%1 could not be reached. Is this computer connected to the network?"
+msgstr "Impossible de joindre %1. Cet ordinateur est-il connecté au réseau ?"
+
+#, qt-format
+msgctxt "chrono_quick::CUpdater|"
 msgid "You have the newest version, %1."
 msgstr "Vous avez la version la plus récente, %1."
 
@@ -1097,6 +1117,11 @@ msgstr "Le téléchargement n'a pas abouti. Rien n'a été installé. Choisissez
 msgctxt "chrono_quick::CUpdater|"
 msgid "The downloaded file does not match GitHub's fingerprint, so it was not kept and nothing was installed."
 msgstr "Le fichier téléchargé ne correspond pas à l'empreinte de GitHub : il n'a pas été conservé et rien n'a été installé."
+
+#, qt-format
+msgctxt "chrono_quick::CUpdater|"
+msgid "The downloaded file does not match the fingerprint from %1, so it was not kept and nothing was installed."
+msgstr "Le fichier téléchargé ne correspond pas à l'empreinte fournie par %1 : il n'a pas été conservé et rien n'a été installé."
 
 msgctxt "chrono_quick::CUpdater|"
 msgid "The update could not be saved. Nothing was installed. Choose Update to try again."

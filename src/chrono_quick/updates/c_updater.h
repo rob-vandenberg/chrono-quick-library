@@ -26,6 +26,7 @@
 #include <QObject>
 #include <QPointer>
 #include <QSettings>
+#include <QSslCertificate>
 #include <QTimer>
 #include <QtQml/qqmlregistration.h>
 
@@ -35,9 +36,10 @@
 class QNetworkReply;
 
 // --- Version ------------------------------------------------------------
-// c_updater.h 0.0.10
+// c_updater.h 0.0.30
 
 // --- Version history ----------------------------------------------------
+// v0.0.30: Updates from an address of the program's own, with a certificate, a name, a package and a program file of its own; checkSilently()
 // v0.0.10: textsChanged()
 // v0.0.2: Taken over from the library made with Qt Widgets
 
@@ -47,7 +49,8 @@ namespace chrono_quick {
 // **The update** (cpp-application-requirements.md, section 11): it knows how this copy was installed, looks on GitHub for
 // a newer release carrying that package (by itself as Preferences > General says, or when asked), downloads it into the
 // Downloads folder, checks it against GitHub's SHA-256 fingerprint, installs it through the system's software
-// installer, and asks for the restart. Nothing of it waits on the thread that draws the windows.
+// installer, and asks for the restart. A program with a list of versions at an address of its own has that in the place
+// of GitHub. Nothing of it waits on the thread that draws the windows.
 class CUpdater : public QObject
 {
     Q_OBJECT
@@ -64,6 +67,8 @@ class CUpdater : public QObject
     Q_PROPERTY(QString message READ message NOTIFY textsChanged)
     Q_PROPERTY(QString problem READ problem NOTIFY textsChanged)
     Q_PROPERTY(QString releasePage READ releasePage NOTIFY stateChanged)
+    // What the texts call the place of an own address; empty for GitHub.
+    Q_PROPERTY(QString source READ source CONSTANT)
     Q_PROPERTY(QString downloadFolder READ downloadFolder CONSTANT)
     Q_PROPERTY(double progress READ progress NOTIFY progressChanged)
     Q_PROPERTY(bool canCancelInstall READ canCancelInstall NOTIFY canCancelInstallChanged)
@@ -72,12 +77,18 @@ public:
     using HowOften = CUpdateCheck::HowOften;
     using InstallKind = CUpdateCheck::InstallKind;
 
-    // What a program hands in. The package's name is the repository's own name ("owner/chrono-example" gives
-    // chrono-example), installed in /opt/<package>/<package>.
+    // What a program hands in. Without `package` its name is the repository's own name ("owner/chrono-example" gives
+    // chrono-example), and without `programFile` it is installed in /opt/<package>/<package>.
     struct Program {
         QString name;        // the display name, as in "Chrono Example"
         QString repository;  // on GitHub, as in "owner/name"
         QString version;     // without "v" in front
+        // The https address of its own list of versions, in the form of GitHub's; in the place of the repository.
+        QString address = {};
+        QString certificate = {};  // a file with the certificate (PEM) that is trusted for the server of `address` alone
+        QString source = {};       // what the texts call that place; empty: the name of the server
+        QString package = {};      // only "<package>-<version>-amd64.deb" and the like is then its update
+        QString programFile = {};  // the installed one, "/usr/bin/chrono-example"
     };
 
     enum class State { Idle, Checking, Current, Unreachable, NotInstalled, Available, Downloading, Downloaded, Installing, Installed };
@@ -106,8 +117,10 @@ public:
     // date, GitHub not reached, not installed from a package. A found update is offered in its own window instead.
     bool hasCheckAnswer() const;
     QString newVersion() const;
-    // The new version's release notes on GitHub; empty unless it is a page of this program's own releases.
+    // The new version's release notes; empty unless it is a page of this program's own releases on GitHub, or an https
+    // page on the server of its own address.
     QString releasePage() const;
+    QString source() const;
     // 0 to 1 while downloading.
     double progress() const { return m_progress; }
     // The folder the update is saved in, as the system writes it.
@@ -119,6 +132,11 @@ public:
     Q_INVOKABLE void startAutomaticChecks();
     // Looks on GitHub now (Check Now, Check for Update), whatever the setting.
     Q_INVOKABLE void checkNow();
+    // A program asks for it at any moment, for example when its server says that there is a new version, whether or not an
+    // automatic check is due. Only a new version is seen: it is offered as by an automatic check, or takes the place of an
+    // older one whose offer still stands. Nothing with Never, and nothing from the click on Update on. While another check
+    // runs, and before the package records have answered, it waits for that.
+    Q_INVOKABLE void checkSilently();
     // The offered version is not offered again by the automatic check.
     Q_INVOKABLE void skipThisVersion();
     // Cancel: the offer is put aside until the next check, a download under way stops.
@@ -147,6 +165,8 @@ public:
     // as downloaded to this file; the system's installer answers an install that is running. No test ever reaches
     // the network or installs anything.
     void answerForTests(const QByteArray &releasesJson, bool byHand);
+    // Saved there, never in the Downloads folder of the user, which a test can't move on Windows.
+    void downloadToForTests(const QString &folder) { m_folderForTests = folder; }
     void setInstallKindForTests(InstallKind kind);
     // The package records are asked, and answer with `kind`.
     void installKindAskedForTests() { m_kindKnown = false; }
@@ -188,7 +208,28 @@ private:
     // The time GitHub answered, so the next automatic check waits as long as How often says.
     void rememberTheCheck();
     void answered(const QByteArray &body, bool byHand);
-    void finishDownload();
+    bool hasOwnAddress() const { return !m_program.address.isEmpty(); }
+    bool isOnOwnServer(const QUrl &address) const;
+    // The only way out to the network.
+    QNetworkReply *get(const QUrl &address);
+    // With an own address: where the answer sends the program on to, when that is allowed; empty otherwise.
+    QUrl nextAddress(const QNetworkReply *answer, int timesSentOn) const;
+    Text notReachedText(int status) const;
+    // Empty, with a warning for the developer, when the own address isn't https.
+    QUrl addressOfTheList() const;
+    // Gets the list, or nothing with the status of the answer, 0 without one.
+    using ListReader = std::function<void(const std::optional<QByteArray> &list, int status)>;
+    // `place`, a member, holds the question while it is under way.
+    void askForTheList(QPointer<QNetworkReply> &place, const QUrl &address, const ListReader &read, int timesSentOn = 0);
+    CUpdateCheck::Version skippedVersion() const;
+    std::optional<CUpdateCheck::Offer> newest(const QByteArray &body, const CUpdateCheck::Version &skipped) const;
+    void lookSilently();
+    void lookAgain();
+    void answeredSilently(const QByteArray &body);
+    // From the click on Update on.
+    bool isPastTheOffer() const;
+    void fetchTheFile(const QUrl &address, int timesSentOn = 0);
+    void finishDownload(QNetworkReply *file, int timesSentOn);
     void findTheInstallKind();
     // The package records have answered; a check asked for meanwhile runs now.
     void knowTheInstallKind();
@@ -199,7 +240,9 @@ private:
     void setInstallerAllowsCancel(bool isAllowed);
     void installed(bool succeeded, const QString &details);
     QString packageName() const;
-    QString installFolder() const;
+    // The program file as it is installed; empty when nobody said which package it is.
+    QString packagedProgramFile() const;
+    bool isInstallFolder(const QString &folder) const;
 #if defined(Q_OS_LINUX) && !defined(Q_OS_ANDROID)
     void watchPackageKit(const QString &transactionPath);
 #endif
@@ -220,10 +263,15 @@ private:
     Text m_problem;
     std::optional<CUpdateCheck::Offer> m_offer;
     QNetworkAccessManager m_network;
+    QList<QSslCertificate> m_certificates;  // of the own address
     QPointer<QNetworkReply> m_reply;
+    QPointer<QNetworkReply> m_silentReply;
+    bool m_looksAgain = false;         // a silent check was asked for that couldn't run yet
+    CUpdateCheck::Version m_putAside;  // closed while a silent check was under way
     QFile m_partFile;
     QCryptographicHash m_hasher{QCryptographicHash::Sha256};
     QString m_downloadedPath;
+    QString m_folderForTests;
     QFutureWatcher<QString> m_fingerprinting;
     double m_progress = 0;
     QTimer m_hourly;
